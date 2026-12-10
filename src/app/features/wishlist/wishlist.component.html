@@ -1,0 +1,19 @@
+<div class="container-page pt-6">
+  <h1 class="section-title mb-4">Your Wishlist</h1>
+  @if (wishlist.count()) {
+    <ul class="product-grid">
+      @for (product of wishlist.products(); track product.id) {
+        <li class="flex flex-col gap-2">
+          <app-product-card [product]="product" class="grow" />
+          <button type="button" class="btn-outline w-full" [attr.aria-label]="'Move to cart: ' + product.name" (click)="moveToCart(product)">Move to Cart</button>
+        </li>
+      }
+    </ul>
+  } @else {
+    <div class="panel p-10 text-center">
+      <p class="font-semibold">Nothing saved yet.</p>
+      <p class="mt-1 text-sm text-muted">Tap the heart on a product to keep it here.</p>
+      <a routerLink="/shop" class="btn-primary mt-4">Browse products</a>
+    </div>
+  }
+</div>

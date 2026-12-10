@@ -1,0 +1,9 @@
+<div class="container-page max-w-3xl pt-6">
+  <h1 class="section-title">My Account</h1>
+  <p class="mb-5 text-sm text-muted">Sign-in is not connected yet. Your cart and wishlist are saved in this browser.</p>
+  <div class="grid gap-4 sm:grid-cols-3">
+    <a routerLink="/cart" class="panel p-5 hover:border-primary"><span class="block text-2xl font-bold">{{ cart.totalQuantity() }}</span><span class="text-sm">Items in cart</span></a>
+    <a routerLink="/wishlist" class="panel p-5 hover:border-primary"><span class="block text-2xl font-bold">{{ wishlist.count() }}</span><span class="text-sm">Saved in wishlist</span></a>
+    <a routerLink="/orders" class="panel p-5 hover:border-primary"><span class="block text-2xl font-bold">Orders</span><span class="text-sm">View and track orders</span></a>
+  </div>
+</div>

@@ -1,0 +1,14 @@
+<nav aria-label="Product categories" class="rounded-2xl bg-section py-5 lg:flex lg:h-[170px] lg:flex-col lg:justify-center">
+  <ul class="flex gap-2 overflow-x-auto px-3 pb-1 md:grid md:grid-cols-4 md:gap-y-5 md:overflow-visible lg:grid-cols-7">
+    @for (category of products.categories(); track category.id) {
+      <li class="w-[88px] shrink-0 md:w-auto">
+        <a routerLink="/shop" [queryParams]="{ category: category.id }" class="group flex flex-col items-center gap-2.5 text-center">
+          <span class="category-icon transition group-hover:-translate-y-1">
+            <svg [lucideIcon]="category.icon" [size]="44" [strokeWidth]="1.4"></svg>
+          </span>
+          <span class="text-xs font-medium sm:text-sm">{{ category.name }}</span>
+        </a>
+      </li>
+    }
+  </ul>
+</nav>

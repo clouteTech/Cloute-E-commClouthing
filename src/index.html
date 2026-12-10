@@ -1,11 +1,21 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="ocean">
 <head>
   <meta charset="utf-8">
-  <title>ClouteEcommerce</title>
+  <title>CLOUTE Technology | Online Store</title>
   <base href="/">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <link rel="icon" type="image/x-icon" href="favicon.ico">
+  <meta name="description" content="Discover premium products for your everyday life at CLOUTE Technology.">
+  <link rel="icon" type="image/png" href="favicon.png">
+  <script>
+    // Apply the saved theme before Angular boots, so a refresh never flashes the default colours.
+    try {
+      var saved = localStorage.getItem('cloute.theme');
+      if (saved === 'ocean' || saved === 'forest' || saved === 'earth') {
+        document.documentElement.setAttribute('data-theme', saved);
+      }
+    } catch (e) {}
+  </script>
 </head>
 <body>
   <app-root></app-root>

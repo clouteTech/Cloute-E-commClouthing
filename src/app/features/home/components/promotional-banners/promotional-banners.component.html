@@ -1,0 +1,21 @@
+<div class="grid gap-4 md:grid-cols-2 lg:gap-5">
+  <article class="group relative h-56 overflow-hidden rounded-2xl bg-deep text-white lg:h-[252px]">
+    <img src="/assets/images/banners/promo-headphones.webp" alt="Black wireless headphones" loading="lazy" class="absolute inset-0 size-full object-cover transition duration-500 group-hover:scale-105" />
+    <div class="absolute inset-0 bg-gradient-to-r from-black/35 to-transparent to-60%"></div>
+    <div class="relative flex h-full flex-col justify-center px-7">
+      <h2 class="font-display text-[28px] font-bold sm:text-[32px]">Up to 50% OFF</h2>
+      <p class="mt-1.5 text-[15px]">On Selected Items</p>
+      <a routerLink="/shop" [queryParams]="{ category: 'electronics' }" class="btn-light mt-4 self-start py-3">Shop the Offer <svg lucideArrowRight [size]="16"></svg></a>
+    </div>
+  </article>
+
+  <article class="group relative h-56 overflow-hidden rounded-2xl bg-white lg:h-[252px]">
+    <img src="/assets/images/banners/promo-home.webp" alt="Bright living room with a sofa and coffee table" loading="lazy" class="absolute inset-y-0 right-0 h-full w-[65%] object-cover object-bottom [mask-image:linear-gradient(to_right,transparent,black_40%)] transition duration-500 group-hover:scale-105" />
+    <div class="absolute inset-0 bg-gradient-to-r from-white/70 via-white/30 to-transparent to-65%"></div>
+    <div class="relative flex h-full flex-col justify-center px-7">
+      <h2 class="font-display text-[26px] font-bold text-primary sm:text-[32px]">Upgrade Your Home</h2>
+      <p class="mt-1.5 text-[15px]">Stylish. Modern. Affordable.</p>
+      <a routerLink="/shop" [queryParams]="{ category: 'home-living' }" class="btn-primary mt-4 self-start py-3">Shop Home <svg lucideArrowRight [size]="16"></svg></a>
+    </div>
+  </article>
+</div>

@@ -1,0 +1,49 @@
+<header class="relative border-b border-header-line bg-header text-on-header">
+  <div class="container-page flex flex-wrap items-center gap-x-2 py-2.5 md:h-[88px] md:flex-nowrap md:gap-x-4 md:py-0">
+    <button
+      type="button"
+      class="-ml-1 grid size-9 place-items-center rounded-full hover:bg-current/10 lg:hidden"
+      aria-controls="main-navigation"
+      [attr.aria-expanded]="navigation.mobileMenuOpen()"
+      aria-label="Menu"
+      (click)="navigation.toggleMenu()"
+    >
+      @if (navigation.mobileMenuOpen()) {
+        <svg lucideX [size]="22"></svg>
+      } @else {
+        <svg lucideMenu [size]="22"></svg>
+      }
+    </button>
+
+    <a routerLink="/" class="flex shrink-0 items-center gap-2" aria-label="CLOUTE Technology home">
+      <img src="/assets/images/logo/cloute-logo.png" alt="" width="84" height="52" class="h-7 w-auto sm:h-12 lg:h-11 xl:h-[52px]" />
+      <span class="leading-none">
+        <span class="block text-[15px] font-bold sm:text-[23px]">CLOUTE</span>
+        <span class="mt-1 block text-[10px] font-semibold sm:text-base">Technology</span>
+      </span>
+    </a>
+
+    <app-navbar class="lg:ml-2 xl:ml-6" />
+
+    <app-search-bar class="order-last mt-2.5 w-full md:order-none md:mt-0 md:min-w-0 md:flex-1 lg:ml-2 xl:ml-6" />
+
+    <div class="ml-auto flex items-center gap-0.5 sm:gap-1.5 lg:ml-2 xl:ml-6">
+      <app-theme-switcher />
+      <a routerLink="/account" class="grid size-8 place-items-center rounded-full hover:bg-current/10 sm:size-9" aria-label="My account">
+        <svg lucideUser [size]="25"></svg>
+      </a>
+      <a routerLink="/wishlist" class="relative grid size-8 place-items-center rounded-full hover:bg-current/10 sm:size-9" [attr.aria-label]="'Wishlist, ' + wishlist.count() + ' items'">
+        <svg lucideHeart [size]="25"></svg>
+        @if (wishlist.count()) {
+          <span class="absolute -right-0.5 -top-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-primary px-1 text-[10px] font-bold text-white ring-1 ring-white">{{ wishlist.count() }}</span>
+        }
+      </a>
+      <a routerLink="/cart" class="relative grid size-8 place-items-center rounded-full hover:bg-current/10 sm:size-9" [attr.aria-label]="'Cart, ' + cart.totalQuantity() + ' items'">
+        <svg lucideShoppingCart [size]="25"></svg>
+        @if (cart.totalQuantity()) {
+          <span data-testid="cart-count" class="absolute -right-0.5 -top-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-primary px-1 text-[10px] font-bold text-white ring-1 ring-white">{{ cart.totalQuantity() }}</span>
+        }
+      </a>
+    </div>
+  </div>
+</header>

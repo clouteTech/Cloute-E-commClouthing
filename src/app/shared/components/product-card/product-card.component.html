@@ -1,0 +1,35 @@
+<article class="group relative flex h-full flex-col overflow-hidden rounded-xl border border-line bg-card transition hover:-translate-y-1 hover:shadow-md">
+  <a [routerLink]="['/product', product().id]" class="block aspect-[174/137] overflow-hidden bg-section">
+    <img [src]="product().image" [alt]="product().name" loading="lazy" class="size-full transition duration-300 group-hover:scale-105" [class]="product().fit === 'contain' ? 'object-contain' : 'object-cover'" />
+  </a>
+
+  <button
+    type="button"
+    class="absolute right-2 top-2 grid size-8 place-items-center rounded-full bg-white text-primary shadow-sm hover:scale-110"
+    [attr.aria-pressed]="saved()"
+    [attr.aria-label]="(saved() ? 'Remove from wishlist: ' : 'Add to wishlist: ') + product().name"
+    (click)="wishlist.toggle(product())"
+  >
+    <svg lucideHeart [size]="16" [class]="saved() ? 'fill-current' : ''"></svg>
+  </button>
+
+  <div class="flex grow flex-col p-3">
+    <h3 class="truncate text-sm font-medium">
+      <a [routerLink]="['/product', product().id]" class="hover:text-primary">{{ product().name }}</a>
+    </h3>
+    <p class="mt-1 flex items-center gap-1 text-xs text-muted">
+      <svg lucideStar [size]="12" class="fill-amber-400 text-amber-400"></svg>
+      <span>{{ product().rating }} ({{ reviewLabel() }})</span>
+      <span class="sr-only">reviews</span>
+    </p>
+    <div class="mt-2 flex items-end justify-between gap-2">
+      <p class="leading-tight">
+        <span class="block text-base font-bold">{{ product().price | currency: 'INR' : 'symbol' : '1.0-0' }}</span>
+        <s class="text-xs text-muted">{{ product().originalPrice | currency: 'INR' : 'symbol' : '1.0-0' }}</s>
+      </p>
+      <button type="button" class="card-cart" [attr.aria-label]="'Add to cart: ' + product().name" (click)="cart.add(product())">
+        <svg lucideShoppingCart [size]="22" [strokeWidth]="1.7"></svg>
+      </button>
+    </div>
+  </div>
+</article>

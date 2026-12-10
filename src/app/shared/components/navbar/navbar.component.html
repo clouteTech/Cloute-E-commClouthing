@@ -1,0 +1,21 @@
+<nav
+  id="main-navigation"
+  aria-label="Main"
+  class="absolute inset-x-0 top-full z-40 bg-header text-on-header shadow-lg lg:static lg:block lg:shadow-none"
+  [class.hidden]="!navigation.mobileMenuOpen()"
+>
+  <ul class="flex flex-col gap-1 px-4 py-3 lg:flex-row lg:items-center lg:gap-0 lg:p-0 xl:gap-1">
+    @for (link of links; track link.path) {
+      @let active = navigation.activePath() === link.path;
+      <li>
+        <a
+          [routerLink]="link.path"
+          class="block rounded-full px-4 py-2 text-[15px] font-medium transition-colors lg:px-2.5 xl:px-3.5 xl:py-3"
+          [class]="active ? 'bg-pill text-on-pill' : 'hover:bg-current/10'"
+          [attr.aria-current]="active ? 'page' : null"
+          (click)="navigation.mobileMenuOpen.set(false)"
+        >{{ link.label }}</a>
+      </li>
+    }
+  </ul>
+</nav>

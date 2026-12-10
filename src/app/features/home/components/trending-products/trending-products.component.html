@@ -1,0 +1,14 @@
+<section aria-labelledby="trending-title">
+  <div class="mb-4 flex items-end justify-between gap-4">
+    <div>
+      <h2 id="trending-title" class="section-title sm:!text-[32px]">Trending Products</h2>
+      <p class="text-sm text-muted">Top picks for you</p>
+    </div>
+    <a routerLink="/shop" class="btn-primary shrink-0 px-6 py-3.5">View All <svg lucideArrowRight [size]="16"></svg></a>
+  </div>
+  <ul class="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-6 lg:gap-[17px]">
+    @for (product of products.trending(); track product.id) {
+      <li><app-product-card [product]="product" /></li>
+    }
+  </ul>
+</section>

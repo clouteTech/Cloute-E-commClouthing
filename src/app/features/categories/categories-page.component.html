@@ -1,0 +1,17 @@
+<div class="container-page pt-6">
+  <h1 class="section-title">Categories</h1>
+  <p class="mb-5 text-sm text-muted">Pick a category to see its products.</p>
+  <ul class="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4">
+    @for (category of categories(); track category.id) {
+      <li>
+        <a routerLink="/shop" [queryParams]="{ category: category.id }" class="panel flex flex-col items-center gap-3 p-6 text-center transition hover:-translate-y-1 hover:border-primary">
+          <span class="grid size-20 place-items-center rounded-full bg-section text-primary">
+            <svg [lucideIcon]="category.icon" [size]="34" [strokeWidth]="1.6"></svg>
+          </span>
+          <span class="font-semibold">{{ category.name }}</span>
+          <span class="text-xs text-muted">{{ category.count }} {{ category.count === 1 ? 'product' : 'products' }}</span>
+        </a>
+      </li>
+    }
+  </ul>
+</div>

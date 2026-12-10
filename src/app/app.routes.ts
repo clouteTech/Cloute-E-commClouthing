@@ -1,3 +1,28 @@
 import { Routes } from '@angular/router';
+import { HomeComponent } from './features/home/pages/home/home.component';
 
-export const routes: Routes = [];
+const info = () => import('./features/info/info.component').then((m) => m.InfoComponent);
+
+export const routes: Routes = [
+  { path: '', component: HomeComponent, title: 'CLOUTE Technology | Online Store' },
+  { path: 'shop', title: 'Shop | CLOUTE', loadComponent: () => import('./features/shop/shop.component').then((m) => m.ShopComponent) },
+  { path: 'categories', title: 'Categories | CLOUTE', loadComponent: () => import('./features/categories/categories-page.component').then((m) => m.CategoriesPageComponent) },
+  { path: 'product/:id', title: 'Product | CLOUTE', loadComponent: () => import('./features/product-details/product-details.component').then((m) => m.ProductDetailsComponent) },
+  { path: 'cart', title: 'Shopping Bag | CLOUTE', loadComponent: () => import('./features/shopping-bag/shopping-bag.component').then((m) => m.ShoppingBagComponent) },
+  { path: 'shopping-bag', redirectTo: 'cart' },
+  { path: 'orders', title: 'My Orders | CLOUTE', loadComponent: () => import('./features/orders/orders.component').then((m) => m.OrdersComponent) },
+  { path: 'added-to-cart', title: 'Added to Cart | CLOUTE', loadComponent: () => import('./features/added-to-cart/added-to-cart.component').then((m) => m.AddedToCartComponent) },
+  { path: 'checkout', title: 'Checkout | CLOUTE', loadComponent: () => import('./features/checkout/checkout.component').then((m) => m.CheckoutComponent) },
+  { path: 'order-confirmation/:id', title: 'Order Confirmed | CLOUTE', loadComponent: () => import('./features/order-confirmation/order-confirmation.component').then((m) => m.OrderConfirmationComponent) },
+  { path: 'wishlist', title: 'Wishlist | CLOUTE', loadComponent: () => import('./features/wishlist/wishlist.component').then((m) => m.WishlistComponent) },
+  { path: 'account', title: 'My Account | CLOUTE', loadComponent: () => import('./features/account/account.component').then((m) => m.AccountComponent) },
+  { path: 'about', title: 'About | CLOUTE', loadComponent: () => import('./features/about/about.component').then((m) => m.AboutComponent) },
+  { path: 'contact', title: 'Contact | CLOUTE', loadComponent: () => import('./features/contact/contact.component').then((m) => m.ContactComponent) },
+  { path: 'help', title: 'Help Center | CLOUTE', loadComponent: info, data: { topic: 'help' } },
+  { path: 'track-order', title: 'Track Order | CLOUTE', loadComponent: () => import('./features/order-tracking/order-tracking.component').then((m) => m.OrderTrackingComponent) },
+  { path: 'track-order/:id', title: 'Track Order | CLOUTE', loadComponent: () => import('./features/order-tracking/order-tracking.component').then((m) => m.OrderTrackingComponent) },
+  { path: 'returns', title: 'Returns & Refunds | CLOUTE', loadComponent: info, data: { topic: 'returns' } },
+  { path: 'shipping', title: 'Shipping Policy | CLOUTE', loadComponent: info, data: { topic: 'shipping' } },
+  { path: 'privacy', title: 'Privacy Policy | CLOUTE', loadComponent: info, data: { topic: 'privacy' } },
+  { path: '**', redirectTo: '' },
+];

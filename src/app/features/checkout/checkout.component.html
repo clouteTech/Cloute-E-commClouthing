@@ -1,0 +1,85 @@
+<div class="container-page pt-6">
+  <nav aria-label="Breadcrumb" class="mb-4 text-sm text-muted"><a routerLink="/" class="hover:underline">Home</a> / <a routerLink="/cart" class="hover:underline">Cart</a> / Checkout</nav>
+  <header class="mb-5 flex flex-wrap items-end justify-between gap-2">
+    <h1 class="font-display text-3xl font-bold sm:text-4xl">Make it yours.</h1>
+    <p class="text-sm text-primary">Cart → <strong>Checkout</strong> → Confirmation</p>
+  </header>
+
+  @if (cart.lines().length) {
+    <div class="grid items-start gap-5 lg:grid-cols-[1.6fr_1fr]">
+      <div class="space-y-5">
+        <section class="rounded-2xl bg-section p-5">
+          <h2 class="mb-3 font-display text-2xl font-bold">1. Delivery address</h2>
+          @for (address of orders.addresses(); track address.id) {
+            <label class="mb-3 flex cursor-pointer gap-3 rounded-xl border p-4" [class]="addressId() === address.id ? 'border-primary bg-primary/10' : 'border-transparent bg-white'">
+              <input type="radio" name="address" class="mt-1 accent-[var(--primary)]" [checked]="addressId() === address.id" (change)="select(address)" />
+              <span class="text-sm">
+                <strong class="block">{{ address.name }} · {{ address.label }}</strong>
+                <span class="block">{{ address.line }}</span>
+                <span class="block">{{ address.city }} {{ address.state }} {{ address.pincode }}</span>
+                <span class="block text-muted">{{ address.phone }}</span>
+              </span>
+            </label>
+          }
+          <button type="button" class="btn-light" (click)="newAddress()">+ Add New Address</button>
+
+          <form id="checkout-form" [formGroup]="form" (ngSubmit)="placeOrder()" class="mt-4 grid gap-3 sm:grid-cols-2" novalidate>
+            @for (field of fields; track field.key) {
+              <label class="text-xs font-semibold">{{ field.label }}
+                <input class="field mt-1" [type]="field.type" [attr.autocomplete]="field.complete" [formControlName]="field.key" [attr.aria-invalid]="attempted() && form.controls[field.key].invalid" />
+                @if (attempted() && form.controls[field.key].invalid) { <span class="field-error block">Enter a valid {{ field.label.toLowerCase() }}.</span> }
+              </label>
+            }
+          </form>
+        </section>
+
+        <section class="rounded-2xl bg-section p-5">
+          <h2 class="mb-3 font-display text-2xl font-bold">2. Payment method</h2>
+          @for (method of payments; track method) {
+            <label class="mb-3 flex cursor-pointer items-center gap-3 rounded-xl border p-3.5 text-sm font-medium" [class]="payment() === method ? 'border-primary bg-primary/10' : 'border-transparent bg-white'">
+              <input type="radio" name="payment" class="accent-[var(--primary)]" [checked]="payment() === method" (change)="payment.set(method)" />
+              {{ method }}
+            </label>
+          }
+          @if (payment() === 'UPI') {
+            <input class="field mb-3" disabled aria-label="UPI ID" placeholder="UPI ID (disabled in demo)" />
+          }
+          @if (payment() === 'Credit/Debit Card') {
+            <div class="mb-3 grid grid-cols-2 gap-3">
+              <input class="field col-span-2" disabled aria-label="Card number" placeholder="Card number (disabled in demo)" />
+              <input class="field" disabled aria-label="Expiry" placeholder="MM / YY" />
+              <input class="field" disabled aria-label="CVV" placeholder="CVV" />
+            </div>
+          }
+          <p class="text-xs text-muted">Demo checkout: no payment is processed or collected.</p>
+        </section>
+      </div>
+
+      <aside class="rounded-2xl bg-section p-5">
+        <h2 class="mb-4 font-display text-2xl font-bold">Your order</h2>
+        <ul class="mb-4 space-y-3">
+          @for (line of cart.lines(); track line.key) {
+            <li class="flex gap-3">
+              <img [src]="line.product.image" [alt]="line.product.name" class="size-20 shrink-0 rounded-xl bg-white object-contain" />
+              <div class="text-sm">
+                <p class="font-semibold">{{ line.product.name }}</p>
+                @if (line.color || line.size) { <p class="text-muted">{{ line.color }} {{ line.size }}</p> }
+                <p class="text-muted">Quantity: {{ line.quantity }}</p>
+                <p class="font-bold">{{ line.total | currency: 'INR' : 'symbol' : '1.0-0' }}</p>
+              </div>
+            </li>
+          }
+        </ul>
+        <app-price-summary [totals]="cart.summary()" />
+        <p class="mt-3 text-xs text-muted">All taxes included. No hidden charges.</p>
+        <button type="submit" form="checkout-form" class="btn-primary mt-4 w-full !py-3">Place Demo Order</button>
+        <p class="mt-3 text-xs text-muted">Secure payment · 7-day returns</p>
+      </aside>
+    </div>
+  } @else {
+    <div class="panel p-10 text-center">
+      <p class="font-semibold">Your shopping bag is empty.</p>
+      <a routerLink="/shop" class="btn-primary mt-4">Continue Shopping</a>
+    </div>
+  }
+</div>

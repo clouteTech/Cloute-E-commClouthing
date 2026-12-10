@@ -1,0 +1,68 @@
+/* One block per theme. The active one is chosen by <html data-theme="...">. */
+
+:root,
+[data-theme='ocean'] {
+  --primary: #004f59;
+  --secondary: #006d77;
+  --accent: #168b8b;
+  --page: #ffffff;
+  --section: #ecf5f6;
+  --card: #ffffff;
+  --text: #183638;
+  --muted: #5f7476;
+  --border: #dceae8;
+  --deep: #003e47;
+  --circle: #d6eaeb;
+  --header-bg: var(--primary);
+  --header-text: #ffffff;
+  --header-line: transparent;
+  --pill-bg: rgb(255 255 255 / 0.2);
+  --pill-text: #ffffff;
+  --footer-bg: var(--primary);
+  --footer-text: #ffffff;
+  --footer-line: transparent;
+}
+
+[data-theme='forest'] {
+  --primary: #174d3b;
+  --secondary: #28634c;
+  --accent: #43866a;
+  --page: #f0f7f1;
+  --section: #e7f2e9;
+  --card: #ffffff;
+  --text: #263b30;
+  --muted: #5c7266;
+  --border: #dce9df;
+  --deep: #103d2e;
+  --circle: transparent;
+  --header-bg: #d4e5db;
+  --header-text: #14201a;
+  --header-line: #bccfc3;
+  --pill-bg: #4f8a6e;
+  --pill-text: #08130d;
+  --footer-bg: #deeee4;
+  --footer-text: #14201a;
+  --footer-line: #bccfc3;
+}
+
+[data-theme='earth'] {
+  --primary: #583722;
+  --secondary: #815638;
+  --accent: #a77b55;
+  --page: #f8f1e7;
+  --section: #f1e7d7;
+  --card: #fffdf7;
+  --text: #3f3026;
+  --muted: #776858;
+  --border: #e8dccb;
+  --deep: #44291f;
+  --circle: transparent;
+  --header-bg: #e8d5b7;
+  --header-text: #22170f;
+  --header-line: #d3bd9a;
+  --pill-bg: #9a7052;
+  --pill-text: #150c06;
+  --footer-bg: var(--primary);
+  --footer-text: #ffffff;
+  --footer-line: transparent;
+}

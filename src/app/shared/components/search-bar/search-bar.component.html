@@ -1,0 +1,13 @@
+<form role="search" class="relative" (submit)="submit($event)">
+  <button type="submit" aria-label="Search" class="absolute left-1.5 top-1.5 grid size-8 place-items-center rounded-full text-neutral-700 hover:bg-neutral-100">
+    <svg lucideSearch [size]="19"></svg>
+  </button>
+  <input
+    type="search"
+    aria-label="Search products"
+    placeholder="Search products..."
+    class="h-11 w-full rounded-full border-0 bg-white pl-12 pr-4 text-sm text-neutral-800 placeholder:text-neutral-500"
+    [value]="products.searchTerm()"
+    (input)="onInput($event)"
+  />
+</form>
