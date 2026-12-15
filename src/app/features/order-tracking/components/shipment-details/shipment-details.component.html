@@ -1,0 +1,36 @@
+<section class="panel p-4 sm:p-6" aria-labelledby="shipment-heading">
+  <h2 id="shipment-heading" class="text-lg font-semibold">Shipment details</h2>
+
+  <ul class="mt-4 divide-y divide-line">
+    @for (line of order().lines; track line.key) {
+      <li class="flex items-center gap-3 py-3 first:pt-0">
+        <img [src]="line.product.image" [alt]="line.product.name" class="size-14 shrink-0 rounded-lg border border-line bg-white object-contain" />
+        <div class="min-w-0 flex-1">
+          <p class="truncate font-semibold">{{ line.product.name }}</p>
+          <p class="text-xs text-muted">
+            @if (line.color) { {{ line.color }} · } @if (line.size) { {{ line.size }} · }Quantity: {{ line.quantity }}
+          </p>
+        </div>
+        <p class="font-semibold">{{ line.total | currency: 'INR' : 'symbol' : '1.0-0' }}</p>
+      </li>
+    }
+  </ul>
+  @if (order().lines.length > 1) {
+    <p class="flex justify-between border-t border-line pt-3 text-sm font-semibold"><span>Order total</span><span>{{ order().summary.total | currency: 'INR' : 'symbol' : '1.0-0' }}</span></p>
+  }
+
+  <dl class="mt-3 grid gap-3 border-t border-line pt-4 text-sm sm:grid-cols-2">
+    <div><dt class="text-xs text-muted">Delivery partner</dt><dd class="mt-1 font-semibold">{{ order().shipment?.carrier ?? 'Not available yet' }}</dd></div>
+    <div><dt class="text-xs text-muted">Tracking number</dt><dd class="mt-1 break-all font-semibold">{{ order().shipment?.trackingNumber ?? 'Not available yet' }}</dd></div>
+  </dl>
+
+  <div class="mt-4 flex flex-wrap items-center gap-3">
+    <a routerLink="/orders" [queryParams]="{ open: order().id }" class="btn-primary min-h-11"><svg lucideArrowRight [size]="14"></svg>View Order Details</a>
+    <button type="button" class="btn-light min-h-11 border border-line disabled:cursor-not-allowed disabled:opacity-50" [disabled]="!cancellable()" (click)="cancelRequested.emit()">Cancel Order</button>
+    @if (cancelled()) {
+      <span class="text-xs text-muted">This order was cancelled.</span>
+    } @else if (!cancellable()) {
+      <span class="text-xs text-muted">Cancellation closed after shipping.</span>
+    }
+  </div>
+</section>

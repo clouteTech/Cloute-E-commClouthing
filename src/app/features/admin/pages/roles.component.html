@@ -1,0 +1,61 @@
+<app-flash-banner [message]="flash()" />
+
+<app-page-header eyebrow="Administration / Roles" heading="Role Management" subtitle="Define roles. Assign people. Control access.">
+  <a class="btn-primary !rounded-lg" routerLink="/admin/roles/new"><svg lucidePlus [size]="16"></svg>Add New Role</a>
+</app-page-header>
+
+<dl class="admin-card mb-4 grid grid-cols-3 gap-3">
+  <div class="flex flex-col-reverse"><dt class="text-[13px] text-muted">Total roles</dt><dd class="text-[26px] font-bold">{{ roles().length }}</dd></div>
+  <div class="flex flex-col-reverse"><dt class="text-[13px] text-muted">Active roles</dt><dd class="text-[26px] font-bold">{{ activeCount() }}</dd></div>
+  <div class="flex flex-col-reverse"><dt class="text-[13px] text-muted">Assigned users</dt><dd class="text-[26px] font-bold">{{ assigned() }}</dd></div>
+</dl>
+
+<section class="admin-card">
+  <h2 class="admin-card-title">All roles</h2>
+  <p class="mb-3 text-[13px] text-muted">Control module-level access for your team.</p>
+
+  <div class="mb-3 flex flex-wrap gap-3">
+    <label class="relative min-w-[14rem] grow">
+      <svg lucideSearch [size]="16" class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted"></svg>
+      <input #search type="search" class="field !pl-9" placeholder="Search by role name or ID" aria-label="Search by role name or ID" (input)="term.set(search.value)" />
+    </label>
+    <select #statusFilter class="field !w-auto" aria-label="Filter by status" (change)="status.set(statusFilter.value)">
+      <option value="">All statuses</option>
+      <option value="Active">Active</option>
+      <option value="Inactive">Inactive</option>
+    </select>
+  </div>
+
+  <div class="overflow-x-auto">
+    <table class="admin-table min-w-[760px]">
+      <thead><tr><th>Role ID</th><th>Role Name</th><th>Description</th><th>Assigned Users</th><th>Status</th><th>Actions</th></tr></thead>
+      <tbody>
+        @for (role of rows(); track role.id) {
+          <tr>
+            <td class="whitespace-nowrap text-muted">{{ role.id }}</td>
+            <td class="font-semibold">{{ role.name }}</td>
+            <td class="text-muted">{{ role.description || '—' }}</td>
+            <td>{{ role.members || '—' }}</td>
+            <td><span class="badge" [class.badge-off]="!role.active">{{ role.active ? 'Active' : 'Inactive' }}</span></td>
+            <td class="whitespace-nowrap">
+              <a class="icon-btn" [routerLink]="['/admin/roles', role.id]" [attr.aria-label]="'View ' + role.name" title="View"><svg lucideEye [size]="17"></svg></a>
+              <a class="icon-btn" [routerLink]="['/admin/roles', role.id, 'edit']" [attr.aria-label]="'Edit ' + role.name" title="Edit"><svg lucidePencil [size]="16"></svg></a>
+              <button type="button" class="icon-btn" [attr.aria-label]="'Delete ' + role.name" title="Delete" (click)="askDelete(role)"><svg lucideTrash2 [size]="16"></svg></button>
+            </td>
+          </tr>
+        } @empty {
+          <tr><td colspan="6" class="py-8 text-center text-muted">No roles match.</td></tr>
+        }
+      </tbody>
+    </table>
+  </div>
+  <p class="mt-4 text-[13px] text-muted">Showing {{ rows().length }} of {{ roles().length }} roles</p>
+</section>
+<p class="mt-4 text-[13px] text-muted">Permissions are saved here and take effect once sign-in is connected.</p>
+
+<app-confirm-dialog
+  [heading]="'Delete ' + (deleting()?.name ?? 'role') + '?'"
+  [text]="deleteText()"
+  action="Delete Role"
+  (confirmed)="remove()"
+/>

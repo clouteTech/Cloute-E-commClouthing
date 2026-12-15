@@ -1,7 +1,11 @@
-<app-announcement-bar />
-<app-header />
-<main class="grow">
+@if (isAdmin()) {
   <router-outlet />
-</main>
-<app-footer />
+} @else {
+  <app-announcement-bar />
+  <app-header />
+  <main class="grow">
+    <router-outlet />
+  </main>
+  <app-footer />
+}
 <app-toast />

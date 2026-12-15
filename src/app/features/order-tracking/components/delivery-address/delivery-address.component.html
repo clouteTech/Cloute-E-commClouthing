@@ -1,0 +1,11 @@
+<section class="panel p-4 sm:p-6" aria-labelledby="delivering-heading">
+  <h2 id="delivering-heading" class="flex items-center gap-2 text-lg font-semibold"><svg lucideMapPin [size]="18" class="text-primary"></svg>Delivering to</h2>
+  <address class="mt-4 text-sm not-italic">
+    <p class="font-semibold">{{ address().name }}</p>
+    <p class="mt-1 text-muted">
+      {{ address().line }}<br />{{ address().city }}, {{ address().state }} {{ address().pincode }}<br />{{ address().phone }}
+      @if (address().email) { <br /><span class="break-all">{{ address().email }}</span> }
+    </p>
+  </address>
+  <span class="mt-4 inline-block rounded-full bg-section px-3 py-1 text-xs font-semibold text-primary">{{ address().label }} delivery</span>
+</section>

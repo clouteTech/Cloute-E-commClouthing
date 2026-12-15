@@ -1,0 +1,30 @@
+import { Routes } from '@angular/router';
+import { AdminLayoutComponent } from './layout/admin-layout.component';
+
+const page = (title: string) => `${title} | CLOUTE Admin`;
+
+/** No sign-in exists in this project yet. Add an auth guard here before going live. */
+export const ADMIN_ROUTES: Routes = [
+  {
+    path: '',
+    component: AdminLayoutComponent,
+    children: [
+      { path: '', title: page('Dashboard'), loadComponent: () => import('./pages/dashboard.component').then((m) => m.DashboardComponent) },
+      { path: 'users', title: page('User Management'), loadComponent: () => import('./pages/users.component').then((m) => m.UsersComponent) },
+      { path: 'users/new', title: page('Add New User'), loadComponent: () => import('./pages/user-form.component').then((m) => m.UserFormComponent) },
+      { path: 'users/:id', title: page('User Profile'), loadComponent: () => import('./pages/user-profile.component').then((m) => m.UserProfileComponent) },
+      { path: 'users/:id/edit', title: page('Edit User'), loadComponent: () => import('./pages/user-form.component').then((m) => m.UserFormComponent) },
+      { path: 'roles', title: page('Role Management'), loadComponent: () => import('./pages/roles.component').then((m) => m.RolesComponent) },
+      { path: 'roles/new', title: page('Add New Role'), data: { mode: 'new' }, loadComponent: () => import('./pages/role-form.component').then((m) => m.RoleFormComponent) },
+      { path: 'roles/:id', title: page('View Role'), data: { mode: 'view' }, loadComponent: () => import('./pages/role-form.component').then((m) => m.RoleFormComponent) },
+      { path: 'roles/:id/edit', title: page('Edit Role'), data: { mode: 'edit' }, loadComponent: () => import('./pages/role-form.component').then((m) => m.RoleFormComponent) },
+      { path: 'categories', title: page('Category Management'), loadComponent: () => import('./pages/categories.component').then((m) => m.CategoriesComponent) },
+      { path: 'orders', title: page('Order Management'), loadComponent: () => import('./pages/orders.component').then((m) => m.AdminOrdersComponent) },
+      { path: 'payments', title: page('Payment Management'), loadComponent: () => import('./pages/payments.component').then((m) => m.PaymentsComponent) },
+      { path: 'inventory', title: page('Inventory'), loadComponent: () => import('./pages/inventory.component').then((m) => m.InventoryComponent) },
+      { path: 'reports', title: page('Reports'), loadComponent: () => import('./pages/reports.component').then((m) => m.ReportsComponent) },
+      { path: 'settings', title: page('Settings'), loadComponent: () => import('./pages/settings.component').then((m) => m.SettingsComponent) },
+      { path: '**', redirectTo: '' },
+    ],
+  },
+];

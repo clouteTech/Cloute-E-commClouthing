@@ -1,6 +1,7 @@
 import { Routes } from '@angular/router';
 import { HomeComponent } from './features/home/pages/home/home.component';
 
+const account = () => import('./features/account/account.component').then((m) => m.AccountComponent);
 const info = () => import('./features/info/info.component').then((m) => m.InfoComponent);
 
 export const routes: Routes = [
@@ -15,7 +16,12 @@ export const routes: Routes = [
   { path: 'checkout', title: 'Checkout | CLOUTE', loadComponent: () => import('./features/checkout/checkout.component').then((m) => m.CheckoutComponent) },
   { path: 'order-confirmation/:id', title: 'Order Confirmed | CLOUTE', loadComponent: () => import('./features/order-confirmation/order-confirmation.component').then((m) => m.OrderConfirmationComponent) },
   { path: 'wishlist', title: 'Wishlist | CLOUTE', loadComponent: () => import('./features/wishlist/wishlist.component').then((m) => m.WishlistComponent) },
-  { path: 'account', title: 'My Account | CLOUTE', loadComponent: () => import('./features/account/account.component').then((m) => m.AccountComponent) },
+  { path: 'account', title: 'My Account | CLOUTE', loadComponent: account },
+  { path: 'account/addresses', title: 'Saved Addresses | CLOUTE', loadComponent: account, data: { section: 'addresses' } },
+  { path: 'account/payment-methods', title: 'Payment Methods | CLOUTE', loadComponent: account, data: { section: 'payment-methods' } },
+  { path: 'account/settings', title: 'Settings | CLOUTE', loadComponent: account, data: { section: 'settings' } },
+  { path: 'account/orders', pathMatch: 'full', redirectTo: '/orders' },
+  { path: 'account/orders/:id/track', redirectTo: '/track-order/:id' },
   { path: 'about', title: 'About | CLOUTE', loadComponent: () => import('./features/about/about.component').then((m) => m.AboutComponent) },
   { path: 'contact', title: 'Contact | CLOUTE', loadComponent: () => import('./features/contact/contact.component').then((m) => m.ContactComponent) },
   { path: 'help', title: 'Help Center | CLOUTE', loadComponent: info, data: { topic: 'help' } },
@@ -24,5 +30,6 @@ export const routes: Routes = [
   { path: 'returns', title: 'Returns & Refunds | CLOUTE', loadComponent: info, data: { topic: 'returns' } },
   { path: 'shipping', title: 'Shipping Policy | CLOUTE', loadComponent: info, data: { topic: 'shipping' } },
   { path: 'privacy', title: 'Privacy Policy | CLOUTE', loadComponent: info, data: { topic: 'privacy' } },
+  { path: 'admin', loadChildren: () => import('./features/admin/admin.routes').then((m) => m.ADMIN_ROUTES) },
   { path: '**', redirectTo: '' },
 ];

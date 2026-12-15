@@ -21,7 +21,6 @@ export const PRODUCT_DETAILS: Record<string, ProductDetails> = {
       { quote: 'Perfect fit. My new everyday pair.', author: 'Arjun K.' },
     ],
   },
-  shoes: { sizes: ['UK 7', 'UK 8', 'UK 9', 'UK 10'], specs: specs({ Material: 'Leather', Closure: 'Lace-up', Insole: 'Cushioned' }) },
   'running-shoes': { sizes: ['UK 7', 'UK 8', 'UK 9', 'UK 10'], specs: specs({ Upper: 'Breathable', Sole: 'Grippy outsole', Weight: 'Lightweight' }) },
   'smart-watch': { specs: specs({ Display: 'Bright digital', Features: 'Stopwatch', Strap: 'Comfort fit' }) },
   'laptop-backpack': { specs: specs({ Build: 'Padded', Compartments: 'Laptop sleeve and organiser pockets' }) },

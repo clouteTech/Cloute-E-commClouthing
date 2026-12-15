@@ -1,5 +1,5 @@
 import { CurrencyPipe, DatePipe } from '@angular/common';
-import { Component, inject, signal } from '@angular/core';
+import { Component, inject, input, linkedSignal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
 import { OrderService } from '../../core/services/order.service';
@@ -16,7 +16,10 @@ export class OrdersComponent {
 
   protected readonly status = orderStatus;
 
-  protected readonly openId = signal<string | null>(null);
+  /** Optional ?open=<order id> query parameter expands that order. */
+  readonly open = input<string>();
+
+  protected readonly openId = linkedSignal<string | null>(() => this.open() ?? null);
 
   protected toggle(id: string): void {
     this.openId.update((open) => (open === id ? null : id));

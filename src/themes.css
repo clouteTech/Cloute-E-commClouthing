@@ -66,3 +66,17 @@
   --footer-text: #ffffff;
   --footer-line: transparent;
 }
+
+/* Admin console only: sidebar/top bar and page background. The store keeps its own colours. */
+[data-theme='ocean'] .admin {
+  --header-bg: #064f55;
+  --page: #f4fafa;
+}
+[data-theme='forest'] .admin {
+  --header-bg: #deeee4;
+  --page: #f5faf6;
+}
+[data-theme='earth'] .admin {
+  --header-bg: #e8d5b7;
+  --page: #faf6f1;
+}

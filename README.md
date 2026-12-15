@@ -99,3 +99,27 @@ No payment gateway, courier, sign-in or contact-form delivery is connected. Orde
 | UI icons | [Lucide](https://lucide.dev) (`@lucide/angular`) | ISC |
 
 Licence texts are in `public/assets/licenses/`.
+
+## Admin console
+
+Open `http://localhost:4200/admin`. The code is in `src/app/features/admin/` and is lazy-loaded.
+
+| Route | Page | Data source |
+|---|---|---|
+| `/admin` | Dashboard | Mix of the below |
+| `/admin/users` (+ `/new`, `/:id`, `/:id/edit`) | List, add, profile, edit, delete | `UserStore`: sample seed, saved in `localStorage` |
+| `/admin/roles` (+ `/new`, `/:id`, `/:id/edit`) | List, two-step add, view, edit, delete | `RoleStore`: sample seed, saved in `localStorage` |
+| `/admin/categories`, `/admin/inventory` | Catalogue | `ProductService` |
+| `/admin/orders`, `/admin/payments`, `/admin/reports` | Orders and sales | `OrderService` (this browser only) |
+| `/admin/settings` | Theme selector | `ThemeService` |
+
+**Sample orders** (switch on the dashboard) fills the console with generated orders for preview. They are held in memory and reset on refresh.
+
+**Themes:** the console uses the store palettes, with its own sidebar and page colours at the end of `src/themes.css`. The selected theme is shared with the store and saved in `localStorage` (`cloute.theme`).
+
+### Before going live
+
+- **`/admin` is not protected.** The project has no sign-in. Add authentication, an auth guard in `admin.routes.ts` and server-side permission checks.
+- Passwords on Add New User are validated and then discarded. Role permissions are saved but not enforced.
+- Replace the sample users and the fixed "Priya Sharma" profile with the signed-in user (`data/admin-data.service.ts`).
+- Replace browser-stored orders with an orders API. Stock levels and a payment gateway are not connected.

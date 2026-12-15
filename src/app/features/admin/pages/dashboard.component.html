@@ -1,0 +1,84 @@
+<app-page-header eyebrow="Workspace overview" heading="Dashboard" [subtitle]="'Welcome back, ' + data.profile.firstName + '. Here’s what’s happening today.'">
+  <label class="flex items-center gap-2 text-[13px] font-medium">
+    <input type="checkbox" class="size-4 accent-(--primary)" [checked]="data.useSampleOrders()" (change)="data.useSampleOrders.set(!data.useSampleOrders())" />
+    Sample orders
+  </label>
+  <select #month class="field !w-auto font-semibold" aria-label="Date range" (change)="data.month.set(month.value)">
+    @for (option of data.months; track option.key) {
+      <option [value]="option.key" [selected]="option.key === data.month()">{{ option.label }}</option>
+    }
+  </select>
+</app-page-header>
+
+<p class="mb-4 rounded-lg border border-line bg-section px-3 py-2 text-[13px] text-muted">
+  Users are sample data.
+  {{ data.useSampleOrders() ? 'Orders and revenue are sample data too.' : 'Orders and revenue come from orders placed in this browser.' }}
+  @if (!data.useSampleOrders() && data.skippedOrders()) {
+    Incomplete saved orders left out: {{ data.skippedOrders() }}.
+  }
+</p>
+
+<div class="grid grid-cols-1 gap-4 min-[420px]:grid-cols-2 min-[1180px]:grid-cols-4">
+  <app-stat-card label="Total Users" [value]="(totals().users | number) ?? '0'" [change]="totals().usersChange"><svg lucideUsers [size]="19"></svg></app-stat-card>
+  <app-stat-card label="Total Products" [value]="(data.catalogue.products().length | number) ?? '0'" note="Current catalogue"><svg lucidePackage [size]="19"></svg></app-stat-card>
+  <app-stat-card label="Total Orders" [value]="(totals().orders | number) ?? '0'" [change]="totals().ordersChange"><svg lucideClipboardList [size]="19"></svg></app-stat-card>
+  <app-stat-card label="Total Revenue" [value]="totals().revenue | rupees" [change]="totals().revenueChange"><svg lucideCreditCard [size]="19"></svg></app-stat-card>
+</div>
+
+<div class="mt-4 grid grid-cols-1 gap-4 min-[1180px]:grid-cols-2">
+  <section class="admin-card">
+    <h2 class="admin-card-title">Sales Overview</h2>
+    <p class="text-[13px] text-muted">Revenue performance over the last 6 months</p>
+    <p class="mt-3 text-[28px] font-bold">{{ sales().total | rupees }}</p>
+    <p class="mb-4 flex flex-wrap items-center gap-x-4 text-xs text-muted">
+      <span class="flex items-center gap-1.5"><span class="size-2 rounded-full bg-primary"></span>Revenue</span>
+      @if (sales().growth !== null) {
+        <span>{{ sales().growth! >= 0 ? '↑' : '↓' }} {{ (sales().growth! < 0 ? -sales().growth! : sales().growth) | number: '1.0-1' }}% vs. previous month</span>
+      }
+    </p>
+    <app-revenue-chart [points]="sales().points" />
+  </section>
+
+  <section class="admin-card">
+    <h2 class="admin-card-title">Order Statistics</h2>
+    <p class="text-[13px] text-muted">Weekly orders in the selected month</p>
+    <p class="mt-3 text-[28px] font-bold">{{ orderStats().total | number }}</p>
+    <p class="mb-4 flex flex-wrap items-center gap-x-4 text-xs text-muted">
+      <span class="flex items-center gap-1.5"><span class="size-2 rounded-full bg-primary"></span>Delivered {{ orderStats().delivered }}</span>
+      <span class="flex items-center gap-1.5"><span class="size-2 rounded-full bg-amber-500"></span>Pending {{ orderStats().pending }}</span>
+    </p>
+    <app-order-chart [weeks]="orderStats().weeks" />
+  </section>
+</div>
+
+<div class="mt-4 grid grid-cols-1 items-start gap-4 min-[1180px]:grid-cols-[minmax(0,3fr)_minmax(0,1.2fr)]">
+  <section class="admin-card">
+    <div class="mb-3 flex items-start justify-between gap-3">
+      <div>
+        <h2 class="admin-card-title">Recent Users</h2>
+        <p class="text-[13px] text-muted">Your newest registered members</p>
+      </div>
+      <a routerLink="/admin/users" class="btn-outline !rounded-lg !px-3 !py-2 whitespace-nowrap">View all users</a>
+    </div>
+    <app-users-table [users]="recentUsers()" />
+  </section>
+
+  <section class="admin-card">
+    <h2 class="admin-card-title">Recent Sales Activity</h2>
+    <p class="mb-2 text-[13px] text-muted">Latest transactions</p>
+    <ul>
+      @for (order of data.orders().slice(0, 5); track order.id) {
+        <li class="flex items-center gap-3 border-b border-line py-2.5 last:border-0">
+          <svg lucideClipboardList [size]="18" class="shrink-0 text-primary"></svg>
+          <span class="min-w-0 grow">
+            <span class="block truncate text-[13px] font-medium">{{ order.id }} · {{ order.address.name }}</span>
+            <span class="block text-xs text-muted">{{ order.placedAt | date: 'dd MMM, h:mm a' }}</span>
+          </span>
+          <span class="text-[13px] font-semibold">{{ order.summary.total | rupees }}</span>
+        </li>
+      } @empty {
+        <li class="py-6 text-center text-[13px] text-muted">No orders yet. Place one in the store, or turn on Sample orders.</li>
+      }
+    </ul>
+  </section>
+</div>

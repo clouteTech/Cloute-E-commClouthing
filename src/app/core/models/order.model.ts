@@ -20,6 +20,18 @@ export interface Address {
   email?: string;
 }
 
+export interface ReturnRequest {
+  type: 'return' | 'exchange';
+  reason: string;
+  note?: string;
+  requestedAt: string;
+}
+
+export interface Shipment {
+  carrier: string;
+  trackingNumber: string;
+}
+
 export interface Order {
   id: string;
   placedAt: string;
@@ -27,4 +39,9 @@ export interface Order {
   summary: OrderSummary;
   address: Address;
   payment: string;
+  /** Set when the customer cancels before the order ships. */
+  cancelledAt?: string;
+  /** Courier details. Not captured at checkout yet: filled in once an order ships. */
+  shipment?: Shipment;
+  returnRequest?: ReturnRequest;
 }

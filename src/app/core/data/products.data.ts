@@ -8,8 +8,6 @@ export const PRODUCTS: Product[] = [
     description: 'A lightweight, all-day sneaker with breathable mesh, soft cushioning and a durable grip. Made for your commute, coffee runs and everything in between.' },
   { id: 'premium-fragrance', name: 'Premium Fragrances', category: 'beauty', image: image('premium-fragrance'), price: 499, originalPrice: 999, rating: 4.3, reviews: 64, trending: false,
     description: 'A pair of everyday fragrances for day and evening wear.' },
-  { id: 'shoes', name: 'Shoes', category: 'fashion', image: image('shoes'), price: 3999, originalPrice: 5999, rating: 4.5, reviews: 1200, trending: true,
-    description: 'Classic lace-up leather shoes with a cushioned insole, made for long working days.' },
   { id: 'smart-watch', name: 'Smart Watch', category: 'electronics', image: image('smart-watch'), fit: 'contain', price: 3999, originalPrice: 5999, rating: 4.5, reviews: 856, trending: true,
     description: 'Digital sports watch with a bright display, stopwatch and a comfortable strap.' },
   { id: 'laptop-backpack', name: 'Laptop Backpack', category: 'fashion', image: image('laptop-backpack'), fit: 'contain', price: 1999, originalPrice: 2999, rating: 4.5, reviews: 642, trending: true,
