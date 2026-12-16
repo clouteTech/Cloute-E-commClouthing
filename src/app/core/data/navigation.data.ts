@@ -3,10 +3,16 @@ export interface NavLink {
   path: string;
 }
 
+/** Top navigation bar. About and Contact are reachable from the footer only. */
 export const NAV_LINKS: NavLink[] = [
   { label: 'Home', path: '/' },
   { label: 'Shop', path: '/shop' },
   { label: 'Categories', path: '/categories' },
+];
+
+/** Footer "Quick Links". */
+export const QUICK_LINKS: NavLink[] = [
+  ...NAV_LINKS,
   { label: 'About', path: '/about' },
   { label: 'Contact', path: '/contact' },
 ];

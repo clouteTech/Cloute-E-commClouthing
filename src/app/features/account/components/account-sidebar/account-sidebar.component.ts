@@ -1,10 +1,10 @@
 import { Component, inject } from '@angular/core';
-import { Router, RouterLink, RouterLinkActive } from '@angular/router';
+import { RouterLink, RouterLinkActive } from '@angular/router';
 import {
   LucideCreditCard, LucideHeart, LucideLogOut, LucideMapPin, LucideSettings, LucideShoppingBag, LucideTruck, LucideUser,
 } from '@lucide/angular';
 import { CustomerService } from '../../../../core/services/customer.service';
-import { ToastService } from '../../../../core/services/toast.service';
+import { AuthService } from '../../../../core/services/auth.service';
 
 @Component({
   selector: 'app-account-sidebar',
@@ -13,14 +13,11 @@ import { ToastService } from '../../../../core/services/toast.service';
 })
 export class AccountSidebarComponent {
   protected readonly customer = inject(CustomerService).customer;
-  private readonly router = inject(Router);
-  private readonly toast = inject(ToastService);
+  private readonly auth = inject(AuthService);
 
   protected readonly initial = () => this.customer().name.trim().charAt(0).toUpperCase() || '?';
 
-  /** There is no sign-in yet, so there is no session to end: go home and say so. */
   protected logout(): void {
-    this.toast.info('Sign-in is not connected yet, so there is no session to end.');
-    void this.router.navigateByUrl('/');
+    void this.auth.logout();
   }
 }

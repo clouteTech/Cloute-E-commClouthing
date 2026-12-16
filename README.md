@@ -17,6 +17,20 @@ npm run build      # production build in dist/cloute-ecommerce/browser
 
 When hosting the build, configure the server to return `index.html` for unknown paths so routes such as `/shop` survive a refresh.
 
+## Authentication
+
+Sign-in is handled in the front end with a mock API so the whole flow works without a backend.
+
+- `core/services/auth.service.ts` is the single source of truth (signals). The token in `localStorage` (`cloute.auth.token`) is authoritative; the cached profile (`cloute.auth.user`) is rebuilt from it.
+- `core/services/auth-api.service.ts` stands in for the server: register, login, token verification, logout (revokes the session) and profile update. Accounts live in this browser (`cloute.api.accounts`), so clearing all site storage also removes registered accounts: register again. Replace its method bodies with `HttpClient` calls (POST /auth/login, /auth/register, /auth/logout, GET /auth/me) when a real API exists, and register an interceptor that adds `Authorization: Bearer <token>` and calls `AuthService.logout()` on 401.
+- `core/guards/auth.guard.ts`: `authGuard` protects `/account`, `/orders`, `/checkout`, `/order-confirmation`, `/track-order` and `/admin`; `guestGuard` keeps signed-in users off `/login` and `/register`. Guards re-validate the token on every navigation.
+- The header re-checks the session when the tab regains focus or another tab changes storage, and when the token expires.
+- Logout (account sidebar and admin console) revokes the session, clears all auth storage and returns to `/login`.
+
+## Logo
+
+`public/assets/images/logo/cloute-logo.png` is a transparent 842x458 PNG of the Cloute cloud mark, used in the header and footer with `h-* w-auto` so the aspect ratio is kept.
+
 ## Themes
 
 | Theme | id | Primary |
@@ -123,3 +137,8 @@ Open `http://localhost:4200/admin`. The code is in `src/app/features/admin/` and
 - Passwords on Add New User are validated and then discarded. Role permissions are saved but not enforced.
 - Replace the sample users and the fixed "Priya Sharma" profile with the signed-in user (`data/admin-data.service.ts`).
 - Replace browser-stored orders with an orders API. Stock levels and a payment gateway are not connected.
+
+## Changelog (homepage fix)
+
+- Trending Products now shows six cards on desktop (6 / 3 / 2 columns on desktop / tablet / mobile). Only five products were flagged `trending`, which left the empty right-hand column; a sixth product, "Shoes", was added in `src/app/core/data/products.data.ts` using the existing `public/assets/images/products/shoes.webp`.
+- Promotional banner headline changed to "Up to 40% OFF".

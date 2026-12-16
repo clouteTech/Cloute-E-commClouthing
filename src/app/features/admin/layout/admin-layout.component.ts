@@ -6,7 +6,7 @@ import {
   LucideLogOut, LucideSettings, LucideShieldCheck, LucideUsers, LucideWarehouse,
 } from '@lucide/angular';
 import { filter } from 'rxjs';
-import { ToastService } from '../../../core/services/toast.service';
+import { AuthService } from '../../../core/services/auth.service';
 import { AdminDataService } from '../data/admin-data.service';
 import { AdminTopbarComponent } from './admin-topbar.component';
 
@@ -19,7 +19,7 @@ import { AdminTopbarComponent } from './admin-topbar.component';
 export class AdminLayoutComponent {
   protected readonly data = inject(AdminDataService);
   private readonly router = inject(Router);
-  private readonly toast = inject(ToastService);
+  private readonly auth = inject(AuthService);
 
   protected readonly menuOpen = signal(false);
 
@@ -45,9 +45,7 @@ export class AdminLayoutComponent {
       .subscribe(() => this.menuOpen.set(false));
   }
 
-  /** There is no session to end until sign-in is added. */
   protected logout(): void {
-    this.router.navigateByUrl('/');
-    this.toast.info('You left the admin console. Sign-in is not connected yet.');
+    void this.auth.logout();
   }
 }

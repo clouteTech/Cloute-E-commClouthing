@@ -16,7 +16,7 @@
     </button>
 
     <a routerLink="/" class="flex shrink-0 items-center gap-2" aria-label="CLOUTE Technology home">
-      <img src="/assets/images/logo/cloute-logo.png" alt="" width="84" height="52" class="h-7 w-auto sm:h-12 lg:h-11 xl:h-[52px]" />
+      <img src="/assets/images/logo/cloute-logo.png" alt="" width="96" height="52" class="h-8 w-auto sm:h-12 lg:h-11 xl:h-[52px]" />
       <span class="leading-none">
         <span class="block text-[15px] font-bold sm:text-[23px]">CLOUTE</span>
         <span class="mt-1 block text-[10px] font-semibold sm:text-base">Technology</span>
@@ -29,9 +29,17 @@
 
     <div class="ml-auto flex items-center gap-0.5 sm:gap-1.5 lg:ml-2 xl:ml-6">
       <app-theme-switcher />
-      <a routerLink="/account" class="grid size-8 place-items-center rounded-full hover:bg-current/10 sm:size-9" aria-label="My account">
-        <svg lucideUser [size]="25"></svg>
-      </a>
+      @if (auth.user(); as user) {
+        <a routerLink="/account" class="flex h-8 items-center gap-1 rounded-full px-1.5 hover:bg-current/10 sm:h-9 sm:gap-1.5 sm:px-2" [attr.aria-label]="'My account, ' + user.name" [title]="user.name">
+          <svg lucideUser [size]="25"></svg>
+          <span data-testid="header-username" class="max-w-[64px] truncate text-xs font-semibold sm:max-w-[110px] sm:text-sm xl:max-w-[150px]">{{ auth.firstName() }}</span>
+        </a>
+      } @else {
+        <a routerLink="/login" class="flex h-8 items-center gap-1 rounded-full px-1.5 hover:bg-current/10 sm:h-9 sm:gap-1.5 sm:px-2" aria-label="Login or create an account">
+          <svg lucideUser [size]="25"></svg>
+          <span data-testid="header-login" class="hidden text-sm font-semibold sm:inline">Login</span>
+        </a>
+      }
       <a routerLink="/wishlist" class="relative grid size-8 place-items-center rounded-full hover:bg-current/10 sm:size-9" [attr.aria-label]="'Wishlist, ' + wishlist.count() + ' items'">
         <svg lucideHeart [size]="25"></svg>
         @if (wishlist.count()) {

@@ -1,6 +1,7 @@
 import { Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { LucideHeart, LucideMenu, LucideShoppingCart, LucideUser, LucideX } from '@lucide/angular';
+import { AuthService } from '../../../core/services/auth.service';
 import { CartService } from '../../../core/services/cart.service';
 import { NavigationService } from '../../../core/services/navigation.service';
 import { WishlistService } from '../../../core/services/wishlist.service';
@@ -19,6 +20,7 @@ import { ThemeSwitcherComponent } from '../theme-switcher/theme-switcher.compone
 })
 export class HeaderComponent {
   protected readonly navigation = inject(NavigationService);
+  protected readonly auth = inject(AuthService);
   protected readonly cart = inject(CartService);
   protected readonly wishlist = inject(WishlistService);
 }

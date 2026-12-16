@@ -15,3 +15,12 @@ export function writeStorage(key: string, value: unknown): void {
     // Storage is unavailable: state still works for this visit.
   }
 }
+
+export function removeStorage(key: string): void {
+  try {
+    localStorage.removeItem(key);
+    sessionStorage.removeItem(key);
+  } catch {
+    // Storage is unavailable: nothing to remove.
+  }
+}

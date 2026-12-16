@@ -1,35 +1,17 @@
-import { Injectable, effect, signal } from '@angular/core';
+import { Injectable, computed, inject } from '@angular/core';
 import { Customer } from '../models/customer.model';
-import { readStorage, writeStorage } from '../utils/storage';
+import { AuthService } from './auth.service';
 
-const STORAGE_KEY = 'cloute.customer';
+const SIGNED_OUT: Customer = { name: '', email: '', mobile: '', gender: '', dateOfBirth: '', accountType: '' };
 
-const DEFAULT_CUSTOMER: Customer = {
-  name: 'Prema',
-  email: 'prema@example.com',
-  mobile: '+91 90000 01234',
-  gender: 'Female',
-  dateOfBirth: '1995-05-14',
-  accountType: 'CLOUTE customer',
-};
-
-/** Sign-in is not connected yet, so the profile is kept in this browser. Replace with an API. */
+/** The signed-in customer's profile, read from the authenticated user. Empty when nobody is signed in. */
 @Injectable({ providedIn: 'root' })
 export class CustomerService {
-  readonly customer = signal<Customer>(this.restore());
+  private readonly auth = inject(AuthService);
 
-  constructor() {
-    effect(() => writeStorage(STORAGE_KEY, this.customer()));
-  }
+  readonly customer = computed<Customer>(() => this.auth.user() ?? SIGNED_OUT);
 
   update(changes: Partial<Omit<Customer, 'accountType'>>): void {
-    this.customer.update((c) => ({ ...c, ...changes }));
-  }
-
-  private restore(): Customer {
-    const saved = readStorage(STORAGE_KEY) as Partial<Customer> | null;
-    return saved && typeof saved.name === 'string' && typeof saved.email === 'string'
-      ? { ...DEFAULT_CUSTOMER, ...saved }
-      : DEFAULT_CUSTOMER;
+    this.auth.updateProfile(changes);
   }
 }

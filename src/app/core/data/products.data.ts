@@ -4,8 +4,8 @@ const image = (name: string) => `/assets/images/products/${name}.webp`;
 
 /** Mock catalogue. Replace with an API call in ProductService. */
 export const PRODUCTS: Product[] = [
-  { id: 'everyday-runner', name: 'Everyday Runner', category: 'sports', image: image('everyday-runner'), price: 3499, originalPrice: 4999, rating: 4.7, reviews: 36, trending: false,
-    description: 'A lightweight, all-day sneaker with breathable mesh, soft cushioning and a durable grip. Made for your commute, coffee runs and everything in between.' },
+  { id: 'shoes', name: 'Shoes', category: 'sports', image: image('shoes'), price: 3999, originalPrice: 6000, rating: 4.5, reviews: 1200, trending: true,
+    description: 'Lightweight white trainers with grey overlays and blue accents, cushioned for all-day comfort.' },
   { id: 'premium-fragrance', name: 'Premium Fragrances', category: 'beauty', image: image('premium-fragrance'), price: 499, originalPrice: 999, rating: 4.3, reviews: 64, trending: false,
     description: 'A pair of everyday fragrances for day and evening wear.' },
   { id: 'smart-watch', name: 'Smart Watch', category: 'electronics', image: image('smart-watch'), fit: 'contain', price: 3999, originalPrice: 5999, rating: 4.5, reviews: 856, trending: true,

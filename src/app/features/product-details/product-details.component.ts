@@ -10,7 +10,7 @@ import { estimatedDelivery } from '../../core/utils/pricing';
 import { QuantitySelectorComponent } from '../../shared/components/quantity-selector/quantity-selector.component';
 import { RecommendationCardComponent } from './recommendation-card.component';
 
-const RECOMMENDED = ['everyday-runner', 'running-shoes', 'headphones', 'smart-watch', 'premium-fragrance'];
+const RECOMMENDED = ['running-shoes', 'headphones', 'smart-watch', 'premium-fragrance'];
 
 @Component({
   selector: 'app-product-details',

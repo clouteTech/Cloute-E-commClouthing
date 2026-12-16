@@ -3,7 +3,7 @@ import { AdminLayoutComponent } from './layout/admin-layout.component';
 
 const page = (title: string) => `${title} | CLOUTE Admin`;
 
-/** No sign-in exists in this project yet. Add an auth guard here before going live. */
+/** Guarded by authGuard in app.routes.ts. Add a role check here once roles are enforced by an API. */
 export const ADMIN_ROUTES: Routes = [
   {
     path: '',
