@@ -16,6 +16,6 @@ export class WishlistComponent {
 
   protected moveToCart(product: Product): void {
     // Keep the item saved if the cart already holds the maximum quantity.
-    if (this.cart.add(product)) this.wishlist.remove(product.id);
+    if (this.cart.add(product)) void this.wishlist.remove(product.id);
   }
 }

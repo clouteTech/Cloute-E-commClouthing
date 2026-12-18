@@ -1,0 +1,82 @@
+<div
+  #box
+  data-bounds
+  class="relative touch-pan-y select-none rounded-md"
+  tabindex="0"
+  role="group"
+  [attr.aria-label]="caption() + '. Use the left and right arrow keys to read values.'"
+  [style.height.px]="height()"
+  (pointermove)="move($event)"
+  (pointerdown)="move($event)"
+  (pointerleave)="leave($event)"
+  (keydown.arrowleft)="key($event, -1)"
+  (keydown.arrowright)="key($event, 1)"
+  (blur)="active.set(null)"
+>
+  @if (width()) {
+    <svg class="absolute inset-0 overflow-visible" [attr.width]="width()" [attr.height]="height()" aria-hidden="true">
+      @for (tick of ticks(); track $index) {
+        <line [attr.x1]="frame().left" [attr.x2]="frame().right" [attr.y1]="tick.y" [attr.y2]="tick.y" class="stroke-line" />
+        <text [attr.x]="frame().left - 8" [attr.y]="tick.y + 4" text-anchor="end" class="fill-muted text-[11px]">{{ tick.left }}</text>
+        <text [attr.x]="frame().right + 8" [attr.y]="tick.y + 4" class="fill-muted text-[11px]">{{ tick.right }}</text>
+      }
+      @for (label of xLabels(); track label.i) {
+        <text [attr.x]="label.x" [attr.y]="height() - 6" text-anchor="middle" class="fill-muted text-[11px]">{{ label.text }}</text>
+      }
+      @for (s of plotted(); track s.name) {
+        @if (s.areaPath) {
+          <defs>
+            <linearGradient [attr.id]="id + '-' + $index" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" [style.stop-color]="s.color" stop-opacity="0.24" />
+              <stop offset="100%" [style.stop-color]="s.color" stop-opacity="0.02" />
+            </linearGradient>
+          </defs>
+          <path [attr.d]="s.areaPath" [attr.fill]="'url(#' + id + '-' + $index + ')'" />
+        }
+        <path [attr.d]="s.line" fill="none" stroke-width="2" stroke-linejoin="round" [attr.stroke-dasharray]="s.dashed ? '6 4' : null" [style.stroke]="s.color" />
+        @if (s.points.length === 1) {
+          <circle [attr.cx]="s.points[0].x" [attr.cy]="s.points[0].y" r="4" [style.fill]="s.color" />
+        }
+      }
+      @if (tip(); as t) {
+        <line [attr.x1]="t.x" [attr.x2]="t.x" [attr.y1]="frame().top" [attr.y2]="frame().bottom" class="stroke-muted" stroke-dasharray="4 3" />
+        @for (row of t.rows; track row.name) {
+          <circle [attr.cx]="row.point.x" [attr.cy]="row.point.y" r="5" class="stroke-card" stroke-width="2" [style.fill]="row.color" />
+        }
+      }
+    </svg>
+  }
+  @if (tip(); as t) {
+    <app-chart-tooltip [x]="t.x" [y]="t.y">
+      <p class="font-semibold">{{ t.title }}</p>
+      @for (row of t.rows; track row.name) {
+        <p class="flex items-center gap-1.5"><span class="size-2 rounded-full" [style.background]="row.color"></span>{{ row.name }}: <b>{{ row.text }}</b></p>
+      }
+      @for (note of t.notes; track note) {
+        <p class="text-slate-300">{{ note }}</p>
+      }
+    </app-chart-tooltip>
+  }
+</div>
+
+<div class="sr-only">
+<table>
+  <caption>{{ caption() }}</caption>
+  <thead>
+    <tr>
+      <th>Date</th>
+      @for (s of series(); track s.name) { <th>{{ s.name }}</th> }
+    </tr>
+  </thead>
+  <tbody>
+    @if (titles().length <= 62) {
+      @for (title of titles(); track $index; let i = $index) {
+        <tr>
+          <th scope="row">{{ title }}</th>
+          @for (s of series(); track s.name) { <td>{{ s.format(s.values[i]) }}</td> }
+        </tr>
+      }
+    }
+  </tbody>
+</table>
+</div>

@@ -1,47 +1,30 @@
-import { Injectable, computed, inject, signal } from '@angular/core';
-import { Order } from '../../../core/models/order.model';
-import { OrderService } from '../../../core/services/order.service';
+import { Injectable, computed, inject } from '@angular/core';
+import { AuthService } from '../../../core/services/auth.service';
+import { AdminOrdersStore } from './admin-orders.store';
 import { ProductService } from '../../../core/services/product.service';
-import { monthKey, monthRange, shiftMonth } from './month.utils';
-import { buildSampleOrders } from './sample.data';
+import { AnalyticsStore } from '../analytics/analytics.store';
 import { UserStore } from './user.store';
 
 /** Everything the admin pages read. Swap the sources here when the APIs exist. */
 @Injectable({ providedIn: 'root' })
 export class AdminDataService {
-  private readonly orderService = inject(OrderService);
+  private readonly analytics = inject(AnalyticsStore);
+  private readonly orderStore = inject(AdminOrdersStore);
+  private readonly auth = inject(AuthService);
   readonly catalogue = inject(ProductService);
-
-  readonly profile = { name: 'Priya Sharma', firstName: 'Priya', role: 'Super Admin' };
   readonly users = inject(UserStore).users;
 
-  readonly useSampleOrders = signal(false);
-  private readonly sampleOrders = computed(() => buildSampleOrders(this.catalogue.products()));
+  /** The signed-in administrator. */
+  readonly profile = computed(() => ({
+    name: this.auth.user()?.name || 'Admin',
+    firstName: this.auth.firstName() || 'Admin',
+    role: 'Administrator',
+  }));
 
-  private readonly savedOrders = computed(() => this.orderService.orders().filter(isCompleteOrder));
+  readonly useSampleOrders = this.analytics.sample;
   /** Saved records the console cannot display, for example from an older version of the app. */
-  readonly skippedOrders = computed(() => this.orderService.orders().length - this.savedOrders().length);
+  readonly skippedOrders = computed(() => this.orderStore.orders().length - this.analytics.savedOrders().length);
 
-  /** Newest first. */
-  readonly orders = computed(() =>
-    [...(this.useSampleOrders() ? this.sampleOrders() : this.savedOrders())].sort((a, b) =>
-      b.placedAt.localeCompare(a.placedAt),
-    ),
-  );
-
-  readonly months = Array.from({ length: 12 }, (_, i) => monthRange(shiftMonth(monthKey(new Date()), -i)));
-  readonly month = signal(monthKey(new Date()));
-}
-
-/** Browser storage is untrusted: one incomplete record would stop a whole page from rendering. */
-function isCompleteOrder(order: Order): boolean {
-  return (
-    typeof order?.id === 'string' &&
-    !Number.isNaN(Date.parse(order.placedAt)) &&
-    Number.isFinite(order.summary?.total) &&
-    typeof order.address?.name === 'string' &&
-    typeof order.payment === 'string' &&
-    Array.isArray(order.lines) &&
-    order.lines.every((line) => line?.product && Number.isFinite(line.quantity))
-  );
+  /** Orders in the selected date range, newest first. */
+  readonly orders = this.analytics.orders;
 }

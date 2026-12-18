@@ -59,7 +59,7 @@
     }
   } @else {
     <div class="mt-6 panel p-8 text-center">
-      <p class="font-semibold">{{ id() ? 'Order not found: ' + id() : 'You have no orders yet.' }}</p>
+      <p class="font-semibold">{{ !orders.loaded() ? 'Loading your orders…' : id() ? 'Order not found: ' + id() : 'You have no orders yet.' }}</p>
       <form class="mx-auto mt-4 flex max-w-md gap-2" (submit)="search($event, orderId.value)">
         <input #orderId class="field min-w-0 flex-1" aria-label="Order ID" placeholder="Order ID, e.g. CLT-12345678" />
         <button type="submit" class="btn-primary">Track</button>

@@ -1,13 +1,13 @@
 import { Component, ElementRef, computed, inject, output, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
-import { LucideBell, LucideChevronDown, LucideLogOut, LucideMenu, LucideSearch, LucideSettings } from '@lucide/angular';
-import { ThemeSwitcherComponent } from '../../../shared/components/theme-switcher/theme-switcher.component';
+import { LucideBell, LucideLogOut, LucideMenu, LucideSearch, LucideSettings } from '@lucide/angular';
+import { AnalyticsStore } from '../analytics/analytics.store';
 import { AvatarComponent } from '../components/avatar.component';
 import { RupeesPipe } from '../components/rupees.pipe';
 import { AdminDataService } from '../data/admin-data.service';
 
 interface SearchHit {
-  type: 'Order' | 'Product' | 'User';
+  type: 'Order' | 'Product' | 'Customer' | 'User';
   text: string;
   path: string;
   query: string;
@@ -16,12 +16,12 @@ interface SearchHit {
 @Component({
   selector: 'app-admin-topbar',
   imports: [
-    AvatarComponent, LucideBell, LucideChevronDown, LucideLogOut, LucideMenu, LucideSearch, LucideSettings,
-    RouterLink, RupeesPipe, ThemeSwitcherComponent,
+    AvatarComponent, LucideBell, LucideLogOut, LucideMenu, LucideSearch, LucideSettings,
+    RouterLink, RupeesPipe,
   ],
   templateUrl: './admin-topbar.component.html',
   host: {
-    class: 'sticky top-0 z-20 block border-b border-header-line bg-header text-on-header',
+    class: 'sticky top-0 z-20 block border-b border-line bg-card text-ink',
     '(document:click)': 'onDocumentClick($event)',
     '(keydown.escape)': 'close()',
   },
@@ -31,6 +31,8 @@ export class AdminTopbarComponent {
   readonly logout = output<void>();
 
   protected readonly data = inject(AdminDataService);
+  private readonly analytics = inject(AnalyticsStore);
+  protected readonly latest = this.analytics.latestOrders;
   private readonly router = inject(Router);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
 
@@ -41,19 +43,27 @@ export class AdminTopbarComponent {
     const term = this.term().trim().toLowerCase();
     if (!term) return [];
     const match = (text: string) => text.toLowerCase().includes(term);
-    const orders = this.data.orders()
-      .filter((o) => match(`${o.id} ${o.address.name}`))
+    const all = this.data.orders();
+    const orders = all
+      .filter((o) => match(`#${o.id} ${o.address.name}`))
       .slice(0, 4)
       .map((o): SearchHit => ({ type: 'Order', text: `${o.id} · ${o.address.name}`, path: '/admin/orders', query: o.id }));
-    const products = this.data.catalogue.products()
+    const catalogue = this.data.catalogue.products()
       .filter((p) => match(p.name))
-      .slice(0, 4)
       .map((p): SearchHit => ({ type: 'Product', text: p.name, path: '/admin/inventory', query: p.name }));
+    const sellers = this.analytics.topProducts()
+      .filter((p) => match(p.name) && !catalogue.some((hit) => hit.query === p.name))
+      .map((p): SearchHit => ({ type: 'Product', text: p.name, path: '/admin/products', query: p.name }));
+    const products = [...sellers, ...catalogue].slice(0, 4);
+    const customers = [...new Set(all.map((o) => o.address.name))]
+      .filter(match)
+      .slice(0, 4)
+      .map((name): SearchHit => ({ type: 'Customer', text: name, path: '/admin/customers', query: name }));
     const users = this.data.users()
       .filter((u) => match(`${u.name} ${u.email}`))
       .slice(0, 4)
       .map((u): SearchHit => ({ type: 'User', text: u.name, path: '/admin/users', query: u.email }));
-    return [...orders, ...products, ...users];
+    return [...orders, ...products, ...customers, ...users];
   });
 
   protected search(value: string): void {

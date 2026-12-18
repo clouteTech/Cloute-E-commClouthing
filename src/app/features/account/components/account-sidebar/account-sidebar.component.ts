@@ -1,19 +1,21 @@
 import { Component, inject } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import {
-  LucideCreditCard, LucideHeart, LucideLogOut, LucideMapPin, LucideSettings, LucideShoppingBag, LucideTruck, LucideUser,
+  LucideCreditCard, LucideHeart, LucideLogOut, LucideMapPin, LucideSettings, LucideShoppingBag, LucideTruck, LucideUser, LucideLayoutDashboard,
 } from '@lucide/angular';
 import { CustomerService } from '../../../../core/services/customer.service';
 import { AuthService } from '../../../../core/services/auth.service';
 
 @Component({
   selector: 'app-account-sidebar',
-  imports: [RouterLink, RouterLinkActive, LucideCreditCard, LucideHeart, LucideLogOut, LucideMapPin, LucideSettings, LucideShoppingBag, LucideTruck, LucideUser],
+  imports: [RouterLink, RouterLinkActive, LucideCreditCard, LucideHeart, LucideLogOut, LucideMapPin, LucideSettings, LucideShoppingBag, LucideTruck, LucideUser, LucideLayoutDashboard],
   templateUrl: './account-sidebar.component.html',
 })
 export class AccountSidebarComponent {
   protected readonly customer = inject(CustomerService).customer;
   private readonly auth = inject(AuthService);
+
+  protected readonly isAdmin = () => this.auth.user()?.role === 'admin';
 
   protected readonly initial = () => this.customer().name.trim().charAt(0).toUpperCase() || '?';
 

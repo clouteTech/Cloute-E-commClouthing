@@ -11,11 +11,11 @@ import { estimatedDelivery } from '../../core/utils/pricing';
   templateUrl: './order-confirmation.component.html',
 })
 export class OrderConfirmationComponent {
-  private readonly orders = inject(OrderService);
+  protected readonly orders = inject(OrderService);
 
   /** Bound from the :id route parameter. */
   readonly id = input.required<string>();
 
   protected readonly order = computed(() => this.orders.getById(this.id()));
-  protected readonly deliveryDate = computed(() => estimatedDelivery(this.order()?.placedAt));
+  protected readonly deliveryDate = computed(() => estimatedDelivery(this.order()?.placedAt, this.order()?.delivery?.days));
 }

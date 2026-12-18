@@ -1,0 +1,166 @@
+import { randomInt } from 'node:crypto';
+import { authenticate } from '../auth.js';
+import { daysBetween, isDay, istDay, moveToDay } from '../dates.js';
+import { transaction } from '../db.js';
+import { policy, quote } from '../delivery.js';
+import { HttpError, readJson, send, text } from '../http.js';
+import { canCancel, canReturn } from '../order-status.js';
+import { addressInput, saveAddress } from './account.js';
+
+const PAYMENTS = ['Cash on Delivery', 'UPI', 'Credit/Debit Card', 'Net Banking'];
+const MAX_QUANTITY = 10;
+/** An order date can be corrected at most this far back from the day the order was really placed. */
+const MAX_BACKDATE_DAYS = 365;
+
+const toOrder = (row) => ({
+  id: row.id,
+  placedAt: row.order_date,
+  lines: JSON.parse(row.lines_json),
+  summary: JSON.parse(row.summary_json),
+  address: JSON.parse(row.address_json),
+  payment: row.payment,
+  delivery: JSON.parse(row.delivery_json),
+  cancelledAt: row.cancelled_at ?? undefined,
+  returnRequest: row.return_json ? JSON.parse(row.return_json) : undefined,
+});
+
+/** Prices every line from the server's catalogue. Amounts sent by the browser are never used. */
+function priceLines(catalogue, input) {
+  if (!Array.isArray(input) || !input.length || input.length > 50) throw new HttpError(400, 'Your shopping bag is empty.');
+  const seen = new Set();
+  return input.map((item) => {
+    const product = catalogue.get(item?.productId);
+    const { quantity } = item ?? {};
+    if (!product || !Number.isInteger(quantity) || quantity < 1 || quantity > MAX_QUANTITY) {
+      throw new HttpError(400, 'An item in your bag is not valid. Remove it and add it again.');
+    }
+    const choose = (options, value) => {
+      if (!options) return undefined;
+      if (!options.includes(value)) throw new HttpError(400, `Choose a valid option for ${product.name}.`);
+      return value;
+    };
+    const size = choose(product.sizes, item.size);
+    const color = choose(product.colors, item.color);
+    const key = [product.id, size ?? '', color ?? ''].join('_');
+    if (seen.has(key)) throw new HttpError(400, 'Your bag lists the same item twice.');
+    seen.add(key);
+    return { key, productId: product.id, product, quantity, size, color, total: product.price * quantity };
+  });
+}
+
+export function orderRoutes({ db, catalogue }) {
+  const find = (id) => db.prepare('SELECT * FROM orders WHERE id = ?').get(id);
+  /** Another user's order looks exactly like a missing one. */
+  const own = (user, id) => {
+    const row = db.prepare('SELECT * FROM orders WHERE id = ? AND user_id = ?').get(id, user.id);
+    if (!row) throw new HttpError(404, 'Order not found.');
+    return row;
+  };
+  const admin = (req) => {
+    const user = authenticate(db, req);
+    if (user.role !== 'admin') throw new HttpError(403, 'Administrator access is required.', 'FORBIDDEN');
+    return user;
+  };
+
+  return [
+    ['GET', '/api/delivery/policy', (req, res) => send(res, 200, policy())],
+    ['GET', '/api/delivery/quote', (req, res, _params, url) => {
+      const amount = Math.max(0, Number(url.searchParams.get('amount')) || 0);
+      send(res, 200, quote(url.searchParams.get('pincode'), amount));
+    }],
+
+    ['GET', '/api/orders', (req, res) => {
+      const user = authenticate(db, req);
+      send(res, 200, db.prepare('SELECT * FROM orders WHERE user_id = ? ORDER BY order_date DESC, created_at DESC').all(user.id).map(toOrder));
+    }],
+    ['GET', '/api/orders/:id', (req, res, { id }) => send(res, 200, toOrder(own(authenticate(db, req), id)))],
+    ['POST', '/api/orders', async (req, res) => {
+      const user = authenticate(db, req);
+      const body = await readJson(req);
+      const lines = priceLines(catalogue, body.lines);
+      if (!PAYMENTS.includes(body.payment)) throw new HttpError(400, 'Choose a payment method.');
+      const input = addressInput(body.address ?? {});
+
+      const net = lines.reduce((sum, l) => sum + l.total, 0);
+      const delivery = quote(input.pincode, net);
+      if (!delivery.serviceable) throw new HttpError(422, delivery.message, 'NOT_SERVICEABLE');
+      const subtotal = lines.reduce((sum, l) => sum + l.product.originalPrice * l.quantity, 0);
+      const summary = { subtotal, discount: subtotal - net, delivery: delivery.charge, total: net + delivery.charge };
+
+      const row = transaction(db, () => {
+        const address = saveAddress(db, user.id, body.address.id, input);
+        let id;
+        do id = `CLT-${randomInt(10_000_000, 100_000_000)}`; while (find(id));
+        const now = new Date().toISOString();
+        db.prepare(`INSERT INTO orders (id, user_id, created_at, order_date, payment, lines_json, summary_json, address_json, delivery_json)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`).run(
+          id, user.id, now, now, body.payment, JSON.stringify(lines), JSON.stringify(summary), JSON.stringify(address),
+          JSON.stringify({ pincode: delivery.pincode, distanceKm: delivery.distanceKm, days: delivery.days }),
+        );
+        return find(id);
+      });
+      send(res, 201, toOrder(row));
+    }],
+    ['POST', '/api/orders/:id/cancel', (req, res, { id }) => {
+      const order = toOrder(own(authenticate(db, req), id));
+      if (!canCancel(order)) throw new HttpError(409, 'This order can no longer be cancelled.');
+      db.prepare('UPDATE orders SET cancelled_at = ? WHERE id = ?').run(new Date().toISOString(), id);
+      send(res, 200, toOrder(find(id)));
+    }],
+    ['POST', '/api/orders/:id/return', async (req, res, { id }) => {
+      const user = authenticate(db, req);
+      const body = await readJson(req);
+      const order = toOrder(own(user, id));
+      if (!canReturn(order)) throw new HttpError(409, 'This order is not eligible for a return or exchange.');
+      if (!['return', 'exchange'].includes(body.type)) throw new HttpError(400, 'Choose return or exchange.');
+      const request = {
+        type: body.type,
+        reason: text(body, 'reason', { max: 100 }),
+        note: text(body, 'note', { max: 300, optional: true }) || undefined,
+        requestedAt: new Date().toISOString(),
+      };
+      db.prepare('UPDATE orders SET return_json = ? WHERE id = ?').run(JSON.stringify(request), id);
+      send(res, 200, toOrder(find(id)));
+    }],
+
+    ['GET', '/api/admin/orders', (req, res) => {
+      admin(req);
+      send(res, 200, db.prepare('SELECT * FROM orders ORDER BY order_date DESC, created_at DESC').all().map(toOrder));
+    }],
+    ['GET', '/api/admin/orders/:id/date-history', (req, res, { id }) => {
+      admin(req);
+      send(res, 200, db.prepare(
+        `SELECT c.old_date AS oldDate, c.new_date AS newDate, c.reason, c.changed_at AS changedAt, u.name AS changedBy
+         FROM order_date_changes c JOIN users u ON u.id = c.changed_by WHERE c.order_id = ? ORDER BY c.id DESC`,
+      ).all(id));
+    }],
+    ['PATCH', '/api/admin/orders/:id/date', async (req, res, { id }) => {
+      const user = admin(req);
+      const body = await readJson(req);
+      const reason = text(body, 'reason', { max: 200 });
+      const row = find(id);
+      if (!row) throw new HttpError(404, 'Order not found.');
+      if (row.cancelled_at) throw new HttpError(409, 'The date of a cancelled order cannot be changed.');
+
+      const day = body.date;
+      const today = istDay(new Date());
+      if (!isDay(day)) throw new HttpError(400, 'Enter a valid date.');
+      if (day > today) throw new HttpError(400, 'The order date cannot be in the future.');
+      if (daysBetween(`${day}T12:00:00Z`, row.created_at) > MAX_BACKDATE_DAYS) {
+        throw new HttpError(400, `The order date can be at most ${MAX_BACKDATE_DAYS} days before the order was placed.`);
+      }
+      if (day === istDay(row.order_date)) throw new HttpError(400, 'Choose a date different from the current one.');
+      const returned = row.return_json ? JSON.parse(row.return_json).requestedAt : null;
+      if (returned && day > istDay(returned)) throw new HttpError(400, 'The order date cannot be after its return request.');
+
+      let next = moveToDay(row.order_date, day);
+      if (Date.parse(next) > Date.now()) next = new Date().toISOString();
+      transaction(db, () => {
+        db.prepare('UPDATE orders SET order_date = ? WHERE id = ?').run(next, id);
+        db.prepare('INSERT INTO order_date_changes (order_id, old_date, new_date, reason, changed_by, changed_at) VALUES (?, ?, ?, ?, ?, ?)')
+          .run(id, row.order_date, next, reason, user.id, new Date().toISOString());
+      });
+      send(res, 200, toOrder(find(id)));
+    }],
+  ];
+}

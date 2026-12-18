@@ -22,15 +22,16 @@ const CONTENT: Record<Topic, { title: string; items: { heading: string; text: st
   shipping: {
     title: 'Shipping Policy',
     items: [
-      { heading: 'Free shipping', text: 'Delivery is free on orders of ₹500 or more. Smaller orders pay ₹49.' },
-      { heading: 'Delivery', text: 'Delivery dates are confirmed when an order is placed.' },
+      { heading: 'Delivery charges', text: 'Charges depend on the distance to your pincode, from ₹40 nearby to ₹230 for the longest distances. Check your pincode on any product page.' },
+      { heading: 'Free shipping', text: 'Orders of ₹500 or more are delivered free within about 150 km of our warehouse.' },
+      { heading: 'Delivery time', text: 'From 1 to 7 days, depending on distance. Some locations are not serviced yet.' },
     ],
   },
   privacy: {
     title: 'Privacy Policy',
     items: [
-      { heading: 'What this demo stores', text: 'Your cart, wishlist, orders, addresses, email and theme are saved only in this browser.' },
-      { heading: 'What is sent', text: 'Nothing you enter is sent to a server. Clear your browser site data to remove it.' },
+      { heading: 'What the store keeps', text: 'Your account, addresses, orders and wishlist are saved on the store server and shown only to your account. Administrators can see orders.' },
+      { heading: 'In your browser', text: 'Your cart, sign-in session, checked pincode and theme are kept in this browser.' },
     ],
   },
 };

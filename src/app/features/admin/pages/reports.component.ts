@@ -2,6 +2,7 @@ import { Component, computed, inject } from '@angular/core';
 import { LucideDownload } from '@lucide/angular';
 import { PageHeaderComponent } from '../components/page-header.component';
 import { RupeesPipe } from '../components/rupees.pipe';
+import { isRevenue } from '../analytics/order.utils';
 import { AdminDataService } from '../data/admin-data.service';
 import { monthKey } from '../data/month.utils';
 
@@ -9,7 +10,7 @@ import { monthKey } from '../data/month.utils';
   selector: 'app-admin-reports',
   imports: [LucideDownload, PageHeaderComponent, RupeesPipe],
   template: `
-    <app-page-header heading="Reports" [subtitle]="data.useSampleOrders() ? 'Monthly sales, from sample orders.' : 'Monthly sales, from orders placed in this browser.'">
+    <app-page-header heading="Reports" [subtitle]="data.useSampleOrders() ? 'Monthly sales in the dashboard date range, from sample orders.' : 'Monthly sales in the dashboard date range, from real store orders.'">
       <button type="button" class="btn-primary !rounded-lg disabled:opacity-50" [disabled]="!rows().length" (click)="download()">
         <svg lucideDownload [size]="16"></svg>Download CSV
       </button>
@@ -30,20 +31,21 @@ import { monthKey } from '../data/month.utils';
 })
 export class ReportsComponent {
   protected readonly data = inject(AdminDataService);
-  protected readonly rows = computed(() =>
-    this.data.months
-      .map(({ key }) => {
-        const orders = this.data.orders().filter((o) => monthKey(o.placedAt) === key);
-        const [year, month] = key.split('-').map(Number);
-        return {
-          month: key,
-          label: new Date(year, month - 1, 1).toLocaleDateString('en-IN', { month: 'long', year: 'numeric' }),
-          orders: orders.length,
-          revenue: orders.reduce((sum, o) => sum + o.summary.total, 0),
-        };
-      })
-      .filter((row) => row.orders),
-  );
+  /** One row for each month in the dashboard date range that has orders, newest first. */
+  protected readonly rows = computed(() => {
+    const months = new Map<string, { orders: number; revenue: number }>();
+    for (const order of this.data.orders()) {
+      const key = monthKey(order.placedAt);
+      const row = months.get(key) ?? { orders: 0, revenue: 0 };
+      row.orders++;
+      if (isRevenue(order)) row.revenue += order.summary.total;
+      months.set(key, row);
+    }
+    return [...months].map(([month, row]) => {
+      const [year, m] = month.split('-').map(Number);
+      return { month, label: new Date(year, m - 1, 1).toLocaleDateString('en-IN', { month: 'long', year: 'numeric' }), ...row };
+    });
+  });
 
   protected download(): void {
     const csv = ['Month,Orders,Revenue (INR)', ...this.rows().map((r) => `${r.month},${r.orders},${r.revenue}`)].join('\n');

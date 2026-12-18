@@ -3,9 +3,13 @@
   "version": "1.0.0",
   "scripts": {
     "ng": "ng",
-    "start": "ng serve",
+    "start": "node scripts/start.mjs",
+    "start:web": "ng serve",
     "build": "ng build",
-    "watch": "ng build --watch --configuration development"
+    "watch": "ng build --watch --configuration development",
+    "server": "npm --prefix server start",
+    "sync:catalogue": "node scripts/sync-catalogue.mjs",
+    "test": "npm --prefix server test"
   },
   "private": true,
   "packageManager": "npm@10.9.9",

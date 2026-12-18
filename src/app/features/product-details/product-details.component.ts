@@ -1,12 +1,11 @@
-import { CurrencyPipe, DatePipe } from '@angular/common';
-import { Component, ElementRef, computed, inject, input, linkedSignal, signal, viewChild } from '@angular/core';
+import { CurrencyPipe } from '@angular/common';
+import { Component, ElementRef, computed, inject, input, linkedSignal, viewChild } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { LucideZoomIn } from '@lucide/angular';
 import { discountPercent } from '../../core/models/product.model';
 import { CartService } from '../../core/services/cart.service';
 import { ProductService } from '../../core/services/product.service';
-import { ToastService } from '../../core/services/toast.service';
-import { estimatedDelivery } from '../../core/utils/pricing';
+import { PincodeCheckComponent } from '../../shared/components/pincode-check/pincode-check.component';
 import { QuantitySelectorComponent } from '../../shared/components/quantity-selector/quantity-selector.component';
 import { RecommendationCardComponent } from './recommendation-card.component';
 
@@ -14,13 +13,12 @@ const RECOMMENDED = ['running-shoes', 'headphones', 'smart-watch', 'premium-frag
 
 @Component({
   selector: 'app-product-details',
-  imports: [CurrencyPipe, DatePipe, RouterLink, LucideZoomIn, QuantitySelectorComponent, RecommendationCardComponent],
+  imports: [CurrencyPipe, RouterLink, LucideZoomIn, QuantitySelectorComponent, RecommendationCardComponent, PincodeCheckComponent],
   templateUrl: './product-details.component.html',
 })
 export class ProductDetailsComponent {
   private readonly catalogue = inject(ProductService);
   private readonly cart = inject(CartService);
-  private readonly toast = inject(ToastService);
   private readonly router = inject(Router);
   private readonly zoom = viewChild<ElementRef<HTMLDialogElement>>('zoom');
 
@@ -53,10 +51,6 @@ export class ProductDetailsComponent {
   protected readonly size = linkedSignal(() => this.details()?.sizes?.[0]);
   protected readonly quantity = linkedSignal({ source: this.id, computation: () => 1 });
 
-  protected readonly pincode = signal('');
-  protected readonly delivery = signal<Date | null>(null);
-  protected readonly pincodeError = signal(false);
-
   protected addToCart(): void {
     const key = this.add();
     if (key) void this.router.navigate(['/added-to-cart'], { queryParams: { item: key } });
@@ -64,14 +58,6 @@ export class ProductDetailsComponent {
 
   protected buyNow(): void {
     if (this.add()) void this.router.navigate(['/checkout']);
-  }
-
-  protected checkPincode(event: Event): void {
-    event.preventDefault();
-    const valid = /^[1-9]\d{5}$/.test(this.pincode().trim());
-    this.pincodeError.set(!valid);
-    this.delivery.set(valid ? estimatedDelivery() : null);
-    if (!valid) this.toast.info('Enter a valid 6-digit pincode');
   }
 
   protected openZoom(): void {

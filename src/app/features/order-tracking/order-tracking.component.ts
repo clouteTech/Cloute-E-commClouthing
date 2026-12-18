@@ -20,7 +20,7 @@ import { ShipmentDetailsComponent } from './components/shipment-details/shipment
   templateUrl: './order-tracking.component.html',
 })
 export class OrderTrackingComponent {
-  private readonly orders = inject(OrderService);
+  protected readonly orders = inject(OrderService);
   private readonly router = inject(Router);
   private readonly toast = inject(ToastService);
 
@@ -53,28 +53,28 @@ export class OrderTrackingComponent {
     return !!order && canReturn(order);
   });
 
+  constructor() {
+    void this.orders.reload();
+  }
+
   protected search(event: Event, value: string): void {
     event.preventDefault();
     const id = value.trim().replace(/^#/, '').toUpperCase();
     if (id) void this.router.navigate(['/track-order', id]);
   }
 
-  protected cancelOrder(): void {
+  protected async cancelOrder(): Promise<void> {
     const order = this.order();
     this.confirmingCancel.set(false);
-    if (order && this.orders.cancel(order.id)) {
+    if (order && (await this.orders.cancel(order.id))) {
       this.toast.success(`Order #${order.id} has been cancelled`);
-    } else {
-      this.toast.error('This order can no longer be cancelled');
     }
   }
 
-  protected submitReturn(request: ReturnSubmission): void {
+  protected async submitReturn(request: ReturnSubmission): Promise<void> {
     const order = this.order();
-    if (order && this.orders.requestReturn(order.id, request)) {
+    if (order && (await this.orders.requestReturn(order.id, request))) {
       this.toast.success(`Your ${request.type} request has been submitted`);
-    } else {
-      this.toast.error('This order is not eligible for a return or exchange');
     }
   }
 }

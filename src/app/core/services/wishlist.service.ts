@@ -1,17 +1,24 @@
-import { Injectable, computed, effect, inject, signal } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { Injectable, computed, effect, inject, signal, untracked } from '@angular/core';
+import { Router } from '@angular/router';
+import { firstValueFrom } from 'rxjs';
 import { Product } from '../models/product.model';
-import { readStorage, writeStorage } from '../utils/storage';
+import { errorMessage } from '../utils/http-error';
+import { AuthService } from './auth.service';
 import { ProductService } from './product.service';
 import { ToastService } from './toast.service';
 
-const STORAGE_KEY = 'cloute.wishlist';
-
+/** The signed-in user's wishlist. Saved on the server against their user id; nothing is kept in the browser. */
 @Injectable({ providedIn: 'root' })
 export class WishlistService {
+  private readonly http = inject(HttpClient);
+  private readonly auth = inject(AuthService);
+  private readonly router = inject(Router);
   private readonly catalogue = inject(ProductService);
   private readonly toast = inject(ToastService);
+  private readonly userId = computed(() => this.auth.user()?.id ?? null);
 
-  readonly ids = signal<readonly string[]>(this.restore());
+  readonly ids = signal<readonly string[]>([]);
 
   readonly products = computed(() =>
     this.ids().flatMap((id) => this.catalogue.getById(id) ?? []),
@@ -19,26 +26,47 @@ export class WishlistService {
   readonly count = computed(() => this.products().length);
 
   constructor() {
-    effect(() => writeStorage(STORAGE_KEY, this.ids()));
+    effect(() => {
+      const id = this.userId();
+      untracked(() => {
+        this.ids.set([]);
+        if (id) void this.apply(firstValueFrom(this.http.get<string[]>('/api/wishlist')));
+      });
+    });
   }
 
   has(id: string): boolean {
     return this.ids().includes(id);
   }
 
-  toggle(product: Product): void {
+  async toggle(product: Product): Promise<void> {
+    if (!this.userId()) {
+      this.toast.info('Log in to save items to your wishlist');
+      await this.router.navigate(['/login'], { queryParams: { returnUrl: this.router.url } });
+      return;
+    }
     const saved = this.has(product.id);
-    this.ids.update((ids) => (saved ? ids.filter((id) => id !== product.id) : [...ids, product.id]));
-    this.toast.success(`${product.name} ${saved ? 'removed from' : 'added to'} wishlist`);
+    const url = `/api/wishlist/${product.id}`;
+    const ok = await this.apply(firstValueFrom(saved ? this.http.delete<string[]>(url) : this.http.put<string[]>(url, {})));
+    if (ok) this.toast.success(`${product.name} ${saved ? 'removed from' : 'added to'} wishlist`);
   }
 
   /** Silent removal, used when an item moves to the cart. */
-  remove(id: string): void {
-    this.ids.update((ids) => ids.filter((saved) => saved !== id));
+  async remove(id: string): Promise<void> {
+    await this.apply(firstValueFrom(this.http.delete<string[]>(`/api/wishlist/${id}`)));
   }
 
-  private restore(): string[] {
-    const saved = readStorage(STORAGE_KEY);
-    return Array.isArray(saved) ? saved.filter((id): id is string => typeof id === 'string') : [];
+  /** Stores the list the server returns, unless the user has changed since the request was sent. */
+  private async apply(request: Promise<string[]>): Promise<boolean> {
+    const owner = this.userId();
+    try {
+      const ids = await request;
+      if (owner !== this.userId()) return false;
+      this.ids.set(ids);
+      return true;
+    } catch (error) {
+      if (owner === this.userId()) this.toast.error(errorMessage(error));
+      return false;
+    }
   }
 }

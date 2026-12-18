@@ -1,13 +1,13 @@
-import { Component, inject, signal } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { Component, computed, inject, signal } from '@angular/core';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import {
   LucideChartColumn, LucideClipboardList, LucideCreditCard, LucideDynamicIcon, LucideLayoutDashboard, LucideLayoutGrid,
-  LucideLogOut, LucideSettings, LucideShieldCheck, LucideUsers, LucideWarehouse,
+  LucideHouse, LucideLogOut, LucidePackage, LucideSlidersHorizontal, LucideUsers, LucideUsersRound,
 } from '@lucide/angular';
-import { filter } from 'rxjs';
+import { filter, map } from 'rxjs';
 import { AuthService } from '../../../core/services/auth.service';
-import { AdminDataService } from '../data/admin-data.service';
+import { AdminOrdersStore } from '../data/admin-orders.store';
 import { AdminTopbarComponent } from './admin-topbar.component';
 
 @Component({
@@ -17,7 +17,6 @@ import { AdminTopbarComponent } from './admin-topbar.component';
   host: { class: 'block min-h-dvh bg-page text-ink', '(keydown.escape)': 'menuOpen.set(false)' },
 })
 export class AdminLayoutComponent {
-  protected readonly data = inject(AdminDataService);
   private readonly router = inject(Router);
   private readonly auth = inject(AuthService);
 
@@ -25,17 +24,31 @@ export class AdminLayoutComponent {
 
   protected readonly links = [
     { path: '/admin', label: 'Dashboard', icon: LucideLayoutDashboard },
-    { path: '/admin/users', label: 'User Management', icon: LucideUsers },
-    { path: '/admin/roles', label: 'Role Management', icon: LucideShieldCheck },
-    { path: '/admin/categories', label: 'Category Management', icon: LucideLayoutGrid },
-    { path: '/admin/orders', label: 'Order Management', icon: LucideClipboardList },
-    { path: '/admin/payments', label: 'Payment Management', icon: LucideCreditCard },
-    { path: '/admin/inventory', label: 'Inventory', icon: LucideWarehouse },
+    { path: '/admin/users', label: 'User management', icon: LucideUsers },
+    { path: '/admin/roles', label: 'Role management', icon: LucideUsers },
+    { path: '/admin/orders', label: 'Orders', icon: LucideClipboardList },
+    { path: '/admin/products', label: 'Products', icon: LucidePackage },
+    { path: '/admin/inventory', label: 'Inventory', icon: LucideHouse },
+    { path: '/admin/customers', label: 'Customers', icon: LucideUsersRound },
+    { path: '/admin/payments', label: 'Payments', icon: LucideCreditCard },
+    { path: '/admin/categories', label: 'Categories', icon: LucideLayoutGrid },
     { path: '/admin/reports', label: 'Reports', icon: LucideChartColumn },
-    { path: '/admin/settings', label: 'Settings', icon: LucideSettings },
+    { path: '/admin/settings', label: 'Settings', icon: LucideSlidersHorizontal },
   ];
 
+  private readonly url = toSignal(
+    this.router.events.pipe(
+      filter((event) => event instanceof NavigationEnd),
+      map((event) => event.urlAfterRedirects),
+    ),
+    { initialValue: this.router.url },
+  );
+  /** Dashboard stays highlighted on both of its views. */
+  protected readonly onDashboard = computed(() => /^\/admin(\/graph)?\/?([?#]|$)/.test(this.url()));
+
   constructor() {
+    void inject(AdminOrdersStore).reload();
+
     // Close the mobile drawer after every navigation.
     this.router.events
       .pipe(

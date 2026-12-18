@@ -16,7 +16,7 @@ const PREVIEW: Record<ThemeId, string[]> = {
   selector: 'app-admin-settings',
   imports: [LucideCheck, PageHeaderComponent],
   template: `
-    <app-page-header eyebrow="Preferences" heading="Settings" subtitle="Appearance of the admin console and store in this browser." />
+    <app-page-header eyebrow="Preferences" heading="Settings" subtitle="Appearance of the admin console and store on this device." />
     <section class="admin-card">
       <h2 class="admin-card-title">Colour theme</h2>
       <div class="mt-3 grid gap-3 sm:grid-cols-3">

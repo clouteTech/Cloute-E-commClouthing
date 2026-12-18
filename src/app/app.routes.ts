@@ -1,6 +1,6 @@
 import { Routes } from '@angular/router';
 import { HomeComponent } from './features/home/pages/home/home.component';
-import { authGuard, guestGuard } from './core/guards/auth.guard';
+import { adminGuard, authGuard, guestGuard } from './core/guards/auth.guard';
 
 const account = () => import('./features/account/account.component').then((m) => m.AccountComponent);
 const guarded = { canActivate: [authGuard] };
@@ -17,7 +17,7 @@ export const routes: Routes = [
   { path: 'added-to-cart', title: 'Added to Cart | CLOUTE', loadComponent: () => import('./features/added-to-cart/added-to-cart.component').then((m) => m.AddedToCartComponent) },
   { path: 'checkout', ...guarded, title: 'Checkout | CLOUTE', loadComponent: () => import('./features/checkout/checkout.component').then((m) => m.CheckoutComponent) },
   { path: 'order-confirmation/:id', ...guarded, title: 'Order Confirmed | CLOUTE', loadComponent: () => import('./features/order-confirmation/order-confirmation.component').then((m) => m.OrderConfirmationComponent) },
-  { path: 'wishlist', title: 'Wishlist | CLOUTE', loadComponent: () => import('./features/wishlist/wishlist.component').then((m) => m.WishlistComponent) },
+  { path: 'wishlist', ...guarded, title: 'Wishlist | CLOUTE', loadComponent: () => import('./features/wishlist/wishlist.component').then((m) => m.WishlistComponent) },
   { path: 'account', ...guarded, title: 'My Account | CLOUTE', loadComponent: account },
   { path: 'account/addresses', ...guarded, title: 'Saved Addresses | CLOUTE', loadComponent: account, data: { section: 'addresses' } },
   { path: 'account/payment-methods', ...guarded, title: 'Payment Methods | CLOUTE', loadComponent: account, data: { section: 'payment-methods' } },
@@ -34,6 +34,6 @@ export const routes: Routes = [
   { path: 'returns', title: 'Returns & Refunds | CLOUTE', loadComponent: info, data: { topic: 'returns' } },
   { path: 'shipping', title: 'Shipping Policy | CLOUTE', loadComponent: info, data: { topic: 'shipping' } },
   { path: 'privacy', title: 'Privacy Policy | CLOUTE', loadComponent: info, data: { topic: 'privacy' } },
-  { path: 'admin', ...guarded, loadChildren: () => import('./features/admin/admin.routes').then((m) => m.ADMIN_ROUTES) },
+  { path: 'admin', canActivate: [adminGuard], loadChildren: () => import('./features/admin/admin.routes').then((m) => m.ADMIN_ROUTES) },
   { path: '**', redirectTo: '' },
 ];

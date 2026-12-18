@@ -6,6 +6,8 @@ export interface OrderSummary {
   discount: number;
   delivery: number;
   total: number;
+  /** True while no pincode has been checked, so delivery is not in the total yet. */
+  deliveryPending?: boolean;
 }
 
 export interface Address {
@@ -44,4 +46,13 @@ export interface Order {
   /** Courier details. Not captured at checkout yet: filled in once an order ships. */
   shipment?: Shipment;
   returnRequest?: ReturnRequest;
+  delivery?: { pincode: string; distanceKm: number; days: number };
+}
+
+export interface OrderDateChange {
+  oldDate: string;
+  newDate: string;
+  reason: string;
+  changedBy: string;
+  changedAt: string;
 }

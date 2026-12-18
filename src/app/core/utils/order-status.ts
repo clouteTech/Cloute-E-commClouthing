@@ -1,16 +1,22 @@
 import { Order } from '../models/order.model';
 
-/** Demo timeline: stages advance by calendar day. Replace with courier data. */
-const STEPS = [
-  { label: 'Order Placed', short: 'Order Placed', day: 0 }, { label: 'Order Confirmed', short: 'Confirmed', day: 0 },
-  { label: 'Packed', short: 'Packed', day: 1 }, { label: 'Shipped', short: 'Shipped', day: 2 },
-  { label: 'Out for Delivery', short: 'Out for Delivery', day: 3 }, { label: 'Delivered', short: 'Delivered', day: 4 },
-];
+/** Demo timeline: stages advance by calendar day over the quoted delivery time. Keep in step with server/src/order-status.js. */
+const DEFAULT_DAYS = 4;
+
+function steps(days: number) {
+  return [
+    { label: 'Order Placed', short: 'Order Placed', day: 0 }, { label: 'Order Confirmed', short: 'Confirmed', day: 0 },
+    { label: 'Packed', short: 'Packed', day: Math.min(1, days) },
+    { label: 'Shipped', short: 'Shipped', day: Math.max(1, Math.round(days / 2)) },
+    { label: 'Out for Delivery', short: 'Out for Delivery', day: Math.max(1, days - 1) },
+    { label: 'Delivered', short: 'Delivered', day: days },
+  ];
+}
 
 export function orderProgress(order: Order, now = new Date()) {
   const startOfDay = (value: string | Date) => new Date(value).setHours(0, 0, 0, 0);
   const elapsed = Math.round((startOfDay(now) - startOfDay(order.placedAt)) / 86_400_000);
-  return STEPS.map((step) => {
+  return steps(order.delivery?.days ?? DEFAULT_DAYS).map((step) => {
     const date = new Date(order.placedAt);
     date.setDate(date.getDate() + step.day);
     return { ...step, date, done: elapsed >= step.day };

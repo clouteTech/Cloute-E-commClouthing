@@ -1,0 +1,11 @@
+{
+  "slabs": [
+    { "maxKm": 25, "charge": 40, "days": 1 },
+    { "maxKm": 150, "charge": 60, "days": 2 },
+    { "maxKm": 500, "charge": 90, "days": 3 },
+    { "maxKm": 1200, "charge": 130, "days": 4 },
+    { "maxKm": 2000, "charge": 180, "days": 5 },
+    { "maxKm": 2500, "charge": 230, "days": 7 }
+  ],
+  "blockedPrefixes": ["744", "68255"]
+}

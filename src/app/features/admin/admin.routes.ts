@@ -3,13 +3,16 @@ import { AdminLayoutComponent } from './layout/admin-layout.component';
 
 const page = (title: string) => `${title} | CLOUTE Admin`;
 
-/** Guarded by authGuard in app.routes.ts. Add a role check here once roles are enforced by an API. */
+/** Administrators only: guarded by adminGuard in app.routes.ts, and enforced again by the API. */
 export const ADMIN_ROUTES: Routes = [
   {
     path: '',
     component: AdminLayoutComponent,
     children: [
       { path: '', title: page('Dashboard'), loadComponent: () => import('./pages/dashboard.component').then((m) => m.DashboardComponent) },
+      { path: 'graph', title: page('Graph View'), loadComponent: () => import('./pages/graph-view.component').then((m) => m.GraphViewComponent) },
+      { path: 'products', title: page('Products'), loadComponent: () => import('./pages/products.component').then((m) => m.ProductsComponent) },
+      { path: 'customers', title: page('Customers'), loadComponent: () => import('./pages/customers.component').then((m) => m.CustomersComponent) },
       { path: 'users', title: page('User Management'), loadComponent: () => import('./pages/users.component').then((m) => m.UsersComponent) },
       { path: 'users/new', title: page('Add New User'), loadComponent: () => import('./pages/user-form.component').then((m) => m.UserFormComponent) },
       { path: 'users/:id', title: page('User Profile'), loadComponent: () => import('./pages/user-profile.component').then((m) => m.UserProfileComponent) },

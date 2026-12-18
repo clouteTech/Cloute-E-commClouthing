@@ -5,7 +5,8 @@ import { LucideShoppingBag } from '@lucide/angular';
 
 import { CartService } from '../../core/services/cart.service';
 import { ToastService } from '../../core/services/toast.service';
-import { estimatedDelivery } from '../../core/utils/pricing';
+import { DeliveryService } from '../../core/services/delivery.service';
+import { PincodeCheckComponent } from '../../shared/components/pincode-check/pincode-check.component';
 
 import { PriceSummaryComponent } from '../../shared/components/price-summary/price-summary.component';
 import { QuantitySelectorComponent } from '../../shared/components/quantity-selector/quantity-selector.component';
@@ -20,6 +21,7 @@ import { QuantitySelectorComponent } from '../../shared/components/quantity-sele
     LucideShoppingBag,
     PriceSummaryComponent,
     QuantitySelectorComponent,
+    PincodeCheckComponent,
   ],
   templateUrl: './shopping-bag.component.html',
 })
@@ -27,7 +29,7 @@ export class ShoppingBagComponent {
   protected readonly cart = inject(CartService);
   private readonly toast = inject(ToastService);
 
-  protected readonly eta = estimatedDelivery();
+  protected readonly delivery = inject(DeliveryService);
 
   protected removeProduct(key: string, name: string): void {
     this.cart.remove(key);

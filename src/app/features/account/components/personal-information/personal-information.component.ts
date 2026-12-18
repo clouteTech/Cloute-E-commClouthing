@@ -3,6 +3,7 @@ import { Component, inject, signal } from '@angular/core';
 import { LucidePencil } from '@lucide/angular';
 import { Customer } from '../../../../core/models/customer.model';
 import { CustomerService } from '../../../../core/services/customer.service';
+import { errorMessage } from '../../../../core/utils/http-error';
 import { ToastService } from '../../../../core/services/toast.service';
 import { EditProfileComponent } from '../edit-profile/edit-profile.component';
 
@@ -18,9 +19,13 @@ export class PersonalInformationComponent {
   protected readonly customer = this.service.customer;
   protected readonly editing = signal(false);
 
-  protected save(changes: Partial<Customer>): void {
-    this.service.update(changes);
-    this.editing.set(false);
-    this.toast.success('Profile updated');
+  protected async save(changes: Partial<Customer>): Promise<void> {
+    try {
+      await this.service.update(changes);
+      this.editing.set(false);
+      this.toast.success('Profile updated');
+    } catch (error) {
+      this.toast.error(errorMessage(error));
+    }
   }
 }

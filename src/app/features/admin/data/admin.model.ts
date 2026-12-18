@@ -30,9 +30,3 @@ export interface AccessRole {
 }
 
 export type RoleDraft = Omit<AccessRole, 'id'>;
-
-/** A calendar month, keyed as YYYY-MM. */
-export interface MonthOption {
-  key: string;
-  label: string;
-}

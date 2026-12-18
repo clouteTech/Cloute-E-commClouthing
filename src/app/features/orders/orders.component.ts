@@ -21,6 +21,10 @@ export class OrdersComponent {
 
   protected readonly openId = linkedSignal<string | null>(() => this.open() ?? null);
 
+  constructor() {
+    void this.orders.reload(); // picks up changes such as a corrected order date
+  }
+
   protected toggle(id: string): void {
     this.openId.update((open) => (open === id ? null : id));
   }

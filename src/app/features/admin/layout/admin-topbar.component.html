@@ -1,14 +1,14 @@
-<div class="flex h-16 items-center gap-1 px-3 sm:gap-2 sm:px-6">
+<div class="flex h-[72px] items-center gap-2 px-3 sm:gap-3 sm:px-7">
   <button type="button" class="icon-btn hover:!bg-current/10 md:hidden" aria-label="Open menu" (click)="menu.emit()"><svg lucideMenu [size]="20"></svg></button>
 
-  <div class="relative min-w-0 grow">
+  <div class="relative mr-auto min-w-0 grow md:max-w-[480px]">
     <svg lucideSearch [size]="16" class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted"></svg>
     <input
       #box
       type="search"
-      class="field !rounded-full !py-2 !pl-9"
+      class="field !rounded-xl !border-transparent !bg-page !py-2.5 !pl-9 focus:!border-primary"
       placeholder="Search orders, products, users…"
-      aria-label="Search orders, products, users"
+      aria-label="Search orders, products, customers, users"
       [value]="term()"
       (input)="search(box.value)"
       (keydown.enter)="openFirst()"
@@ -28,16 +28,17 @@
     }
   </div>
 
-  <app-theme-switcher />
-
-  <div class="sm:relative">
-    <button type="button" class="icon-btn hover:!bg-current/10" aria-label="Notifications" [attr.aria-expanded]="panel() === 'notifications'" (click)="toggle('notifications')">
-      <svg lucideBell [size]="19"></svg>
+  <div class="ml-auto sm:relative">
+    <button type="button" class="icon-btn !size-10 rounded-xl border border-line" aria-label="Notifications" [attr.aria-expanded]="panel() === 'notifications'" (click)="toggle('notifications')">
+      <span class="relative">
+        <svg lucideBell [size]="19"></svg>
+        <span class="absolute -right-0.5 -top-0.5 size-2 rounded-full bg-amber-500" aria-hidden="true"></span>
+      </span>
     </button>
     @if (panel() === 'notifications') {
       <div class="absolute right-3 top-14 z-30 w-72 rounded-xl border border-line bg-card text-ink p-2 shadow-lg sm:right-0 sm:top-11">
         <p class="px-2 py-1 text-sm font-semibold">Latest orders</p>
-        @for (order of data.orders().slice(0, 5); track order.id) {
+        @for (order of latest(); track order.id) {
           <a class="flex justify-between gap-2 rounded-lg px-2 py-2 text-[13px] hover:bg-section" routerLink="/admin/orders" [queryParams]="{ q: order.id }" (click)="close()">
             <span class="truncate">{{ order.id }} · {{ order.address.name }}</span>
             <span class="font-semibold">{{ order.summary.total | rupees }}</span>
@@ -51,12 +52,11 @@
 
   <div class="relative">
     <button type="button" class="flex items-center gap-2 rounded-lg p-1 text-left hover:bg-current/10" aria-label="Profile menu" [attr.aria-expanded]="panel() === 'profile'" (click)="toggle('profile')">
-      <app-avatar class="ring-2 ring-current/40" [name]="data.profile.name" />
+      <app-avatar class="!size-10 !bg-(--admin-hero)" [name]="data.profile().name" />
       <span class="hidden leading-tight sm:block">
-        <span class="block whitespace-nowrap text-[13px] font-semibold">{{ data.profile.name }}</span>
-        <span class="block text-[11px] opacity-80">{{ data.profile.role }}</span>
+        <span class="block whitespace-nowrap text-[13px] font-semibold">{{ data.profile().name }}</span>
+        <span class="block text-[11px] opacity-80">{{ data.profile().role }}</span>
       </span>
-      <svg lucideChevronDown [size]="15" class="hidden sm:block"></svg>
     </button>
     @if (panel() === 'profile') {
       <div class="absolute right-0 top-12 z-30 w-48 rounded-xl border border-line bg-card text-ink p-1.5 text-sm shadow-lg">

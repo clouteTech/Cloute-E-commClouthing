@@ -1,9 +1,12 @@
 import { CurrencyPipe } from '@angular/common';
-import { Component, inject, signal } from '@angular/core';
+import { Component, effect, inject, signal, untracked } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { Address } from '../../core/models/order.model';
+import { AuthService } from '../../core/services/auth.service';
 import { CartService } from '../../core/services/cart.service';
+import { DeliveryService } from '../../core/services/delivery.service';
 import { OrderService } from '../../core/services/order.service';
 import { ToastService } from '../../core/services/toast.service';
 import { EMAIL_PATTERN } from '../../core/utils/validators';
@@ -21,6 +24,9 @@ export class CheckoutComponent {
   protected readonly orders = inject(OrderService);
   private readonly toast = inject(ToastService);
   private readonly router = inject(Router);
+  private readonly auth = inject(AuthService);
+  protected readonly delivery = inject(DeliveryService);
+  protected readonly placing = signal(false);
 
   /** Id of the saved address filling the form, or null for a new one. */
   protected readonly addressId = signal<string | null>(null);
@@ -50,13 +56,31 @@ export class CheckoutComponent {
   ] as const;
 
   constructor() {
-    const first = this.orders.addresses()[0];
-    if (first) this.select(first);
+    const pincode = this.form.controls.pincode;
+    // Quote as soon as the form holds a complete pincode, typed or filled from a saved address.
+    pincode.valueChanges.pipe(takeUntilDestroyed()).subscribe((value) => {
+      if (pincode.valid) void this.delivery.check(value);
+      else this.delivery.clear();
+    });
+    // Saved addresses arrive from the server: fill in the first one if nothing has been typed.
+    let filled = false;
+    effect(() => {
+      if (filled || !this.orders.loaded()) return;
+      filled = true;
+      untracked(() => {
+        const first = this.orders.addresses()[0];
+        if (first && this.form.pristine) return this.select(first);
+        const user = this.auth.user();
+        if (user && this.form.pristine) {
+          this.form.patchValue({ name: user.name, email: user.email, phone: user.mobile, pincode: this.delivery.quote()?.pincode ?? '' });
+        }
+      });
+    });
   }
 
   protected select(address: Address): void {
     this.addressId.set(address.id);
-    this.form.reset({ ...address, email: address.email ?? this.form.controls.email.value, state: address.state ?? '' });
+    this.form.reset({ ...address, email: address.email || this.auth.user()?.email || '', state: address.state ?? '' });
   }
 
   protected newAddress(): void {
@@ -66,16 +90,25 @@ export class CheckoutComponent {
     this.attempted.set(false);
   }
 
-  protected placeOrder(): void {
+  protected async placeOrder(): Promise<void> {
     this.attempted.set(true);
-    if (!this.cart.lines().length) return;
+    if (this.placing() || !this.cart.lines().length) return;
     if (this.form.invalid) {
       this.toast.info('Please complete your delivery details');
       return;
     }
-    const address: Address = { id: this.addressId() ?? `address-${Date.now()}`, ...this.form.getRawValue() };
-    this.orders.saveAddress(address);
-    const order = this.orders.place(address, this.payment());
-    void this.router.navigate(['/order-confirmation', order.id]);
+    this.placing.set(true);
+    try {
+      const value = this.form.getRawValue();
+      const quote = this.delivery.quote()?.pincode === value.pincode ? this.delivery.quote() : await this.delivery.check(value.pincode);
+      if (!quote?.serviceable) {
+        this.toast.error(quote?.message ?? 'Check the delivery pincode');
+        return;
+      }
+      const order = await this.orders.place({ id: this.addressId() ?? '', ...value }, this.payment());
+      if (order) await this.router.navigate(['/order-confirmation', order.id]);
+    } finally {
+      this.placing.set(false);
+    }
   }
 }

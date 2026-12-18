@@ -1,5 +1,3 @@
-import { Order } from '../../../core/models/order.model';
-import { Product } from '../../../core/models/product.model';
 import { ACTIONS, AccessRole, AdminUser, MODULES, UserRole } from './admin.model';
 
 const daysAgo = (days: number) => new Date(Date.now() - days * 86_400_000).toISOString();
@@ -39,26 +37,3 @@ export const SAMPLE_ROLES: AccessRole[] = [
   { id: 'ROL-003', name: 'Order Manager', description: 'Track and manage orders', userIds: ['USR-1247'], active: true, permissions: ['Orders:View', 'Orders:Edit'] },
   { id: 'ROL-004', name: 'Reports Analyst', description: 'Read sales performance reports', userIds: ['USR-1242'], active: false, permissions: ['Reports:View'] },
 ];
-
-/** Preview orders for the "Sample orders" switch. Held in memory only, never saved. */
-export function buildSampleOrders(products: readonly Product[]): Order[] {
-  const customers = SAMPLE_USERS.filter((u) => u.role === 'Customer');
-  const payments = ['UPI', 'Credit / Debit Card', 'Cash on Delivery'];
-
-  return Array.from({ length: 150 }, (_, i) => {
-    // Denser towards today, so the revenue trend rises.
-    const placedAt = daysAgo(Math.pow(i / 150, 1.4) * 200);
-    const product = products[(i * 7) % products.length];
-    const quantity = 1 + (i % 3);
-    const total = product.price * quantity;
-    const name = customers[i % customers.length].name;
-    return {
-      id: `SMP-${String(1150 - i)}`,
-      placedAt,
-      lines: [{ key: product.id, product, quantity, total }],
-      summary: { subtotal: product.originalPrice * quantity, discount: (product.originalPrice - product.price) * quantity, delivery: 0, total },
-      address: { id: 'sample', name, label: 'Home', line: 'Sample address', city: 'Bengaluru', state: 'Karnataka', pincode: '560038', phone: '' },
-      payment: payments[i % payments.length],
-    };
-  });
-}

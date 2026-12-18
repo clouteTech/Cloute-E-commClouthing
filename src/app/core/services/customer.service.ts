@@ -11,7 +11,7 @@ export class CustomerService {
 
   readonly customer = computed<Customer>(() => this.auth.user() ?? SIGNED_OUT);
 
-  update(changes: Partial<Omit<Customer, 'accountType'>>): void {
-    this.auth.updateProfile(changes);
+  update(changes: Partial<Omit<Customer, 'accountType'>>): Promise<void> {
+    return this.auth.updateProfile(changes);
   }
 }

@@ -91,7 +91,7 @@
       </li>
     } @empty {
       <li class="rounded-2xl bg-section p-10 text-center">
-        <p class="font-semibold">You have no orders yet.</p>
+        <p class="font-semibold">{{ orders.loaded() ? 'You have no orders yet.' : 'Loading your orders…' }}</p>
 
         <a routerLink="/shop" class="btn-primary mt-4"> Continue Shopping </a>
       </li>

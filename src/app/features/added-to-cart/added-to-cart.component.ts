@@ -3,7 +3,7 @@ import { Component, computed, inject, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { LucideCheck } from '@lucide/angular';
 import { CartService } from '../../core/services/cart.service';
-import { FREE_DELIVERY_FROM, estimatedDelivery } from '../../core/utils/pricing';
+import { DeliveryService } from '../../core/services/delivery.service';
 
 @Component({
   selector: 'app-added-to-cart',
@@ -19,9 +19,9 @@ export class AddedToCartComponent {
   protected readonly line = computed(
     () => this.cart.lines().find((l) => l.key === this.item()) ?? this.cart.lines().at(-1),
   );
-  protected readonly deliveryDate = estimatedDelivery();
+  protected readonly delivery = inject(DeliveryService);
   protected readonly benefits = [
-    { title: 'Free delivery', text: `On orders above ₹${FREE_DELIVERY_FROM}` },
+    { title: 'Free local delivery', text: 'On eligible nearby orders' },
     { title: 'Secure payment', text: 'Protected checkout' },
     { title: 'Easy returns', text: 'Within 7 days of delivery' },
   ];

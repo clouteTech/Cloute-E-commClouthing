@@ -13,8 +13,9 @@ const SHOWN = 3;
   templateUrl: './recent-orders.component.html',
 })
 export class RecentOrdersComponent {
-  private readonly orders = inject(OrderService).orders;
-  protected readonly recent = computed(() => this.orders().slice(0, SHOWN));
+  private readonly service = inject(OrderService);
+  protected readonly loaded = this.service.loaded;
+  protected readonly recent = computed(() => this.service.orders().slice(0, SHOWN));
   protected readonly status = orderStatus;
   protected readonly badge = statusBadgeClass;
 }

@@ -4,32 +4,88 @@ Angular 21 storefront (CLOUTE Technology) with standalone components, Signals, T
 
 ## Requirements
 
-- Node.js 20.19+, 22.12+ or 24+
-- npm 10+
+- Node.js **22.13 or newer** (the backend uses Node's built-in SQLite)
+- npm 10+ (only needed to develop or rebuild the storefront)
 
-## Install and run
+No database server is needed, and the backend has no npm packages to install.
+
+## Run it
+
+In the project folder:
 
 ```bash
-npm install
-npm start          # development server on http://localhost:4200
-npm run build      # production build in dist/cloute-ecommerce/browser
+npm ci        # first time only
+npm start     # starts the API (:3000) and the website (:4200) together
 ```
 
-When hosting the build, configure the server to return `index.html` for unknown paths so routes such as `/shop` survive a refresh.
+Open http://localhost:4200. Press Ctrl+C to stop both.
 
-## Authentication
+To create the administrator, copy `server/.env.example` to `server/.env`, set `ADMIN_EMAIL` and `ADMIN_PASSWORD` (8+ characters), then run `npm start` again. Sign in with that email and open `/admin`.
 
-Sign-in is handled in the front end with a mock API so the whole flow works without a backend.
+The database (`server/data/cloute.db`) is created on first start. Customers register from the site.
 
-- `core/services/auth.service.ts` is the single source of truth (signals). The token in `localStorage` (`cloute.auth.token`) is authoritative; the cached profile (`cloute.auth.user`) is rebuilt from it.
-- `core/services/auth-api.service.ts` stands in for the server: register, login, token verification, logout (revokes the session) and profile update. Accounts live in this browser (`cloute.api.accounts`), so clearing all site storage also removes registered accounts: register again. Replace its method bodies with `HttpClient` calls (POST /auth/login, /auth/register, /auth/logout, GET /auth/me) when a real API exists, and register an interceptor that adds `Authorization: Bearer <token>` and calls `AuthService.logout()` on 401.
-- `core/guards/auth.guard.ts`: `authGuard` protects `/account`, `/orders`, `/checkout`, `/order-confirmation`, `/track-order` and `/admin`; `guestGuard` keeps signed-in users off `/login` and `/register`. Guards re-validate the token on every navigation.
-- The header re-checks the session when the tab regains focus or another tab changes storage, and when the token expires.
-- Logout (account sidebar and admin console) revokes the session, clears all auth storage and returns to `/login`.
+### Without installing anything
+
+The ZIP includes a built storefront in `dist/`. Run `npm start` inside `server/` and open http://localhost:3000.
+
+### Other commands
+
+```bash
+npm run server      # API only
+npm run start:web   # website only
+npm run build       # rebuild dist/cloute-ecommerce/browser
+npm test            # backend tests with two customers and an admin
+```
+
+Restart the server after a rebuild. Database commands, from `server/`: `npm run migrate`, `npm run create-admin`.
+
+## Project layout
+
+| Path | Contents |
+|---|---|
+| `src/` | Angular 21 storefront and admin console |
+| `server/src/` | Node HTTP API: sign-in, delivery, addresses, orders, wishlist, admin |
+| `server/migrations/` | SQL schema, applied automatically |
+| `server/config/delivery.json` | Distance slabs, charges, days, blocked pincodes |
+| `server/data/` | Pincode coordinates, product prices, and the database file |
+| `server/.env.example` | All settings |
+
+After changing products or prices in `src/app/core/data/`, run `npm run sync:catalogue` and restart the server.
+
+## Delivery rules
+
+Distance = straight line from `WAREHOUSE_PINCODE` (default 560001) to the customer's pincode, x `ROAD_FACTOR` (1.3).
+It is an **estimate**, not a routed road distance.
+
+| Distance | Charge | Days |
+|---|---|---|
+| up to 25 km | ₹40 | 1 |
+| up to 150 km | ₹60 | 2 |
+| up to 500 km | ₹90 | 3 |
+| up to 1200 km | ₹130 | 4 |
+| up to 2000 km | ₹180 | 5 |
+| up to 2500 km | ₹230 | 7 |
+| beyond, Andaman & Nicobar, Lakshadweep | not available | |
+
+Orders of ₹500 or more are free within 150 km. These are starting values: change them to your real rates.
+
+## Sign-in and data
+
+- Passwords are hashed with scrypt. Sessions last 8 hours; only a hash of each token is stored, and logout deletes it.
+- Every address, order and wishlist query is filtered by the signed-in user's id. Prices are calculated on the server.
+- The bag is emptied on logout, session expiry or a change of user. A guest's bag is kept when they log in.
+- `/admin` and `/api/admin/*` need the administrator role.
+
+## Order date changes
+
+Admin > Orders > open an order > **Change order date**. A reason is required, and every change is recorded.
+The date cannot be in the future, more than 365 days before the order was placed, after a return request,
+or changed on a cancelled order. Tracking status and estimated delivery are worked out from this date, so they move with it.
+The admin lists follow the date range picker: widen it if an order moves to an earlier month.
 
 ## Logo
 
-`public/assets/images/logo/cloute-logo.png` is a transparent 842x458 PNG of the Cloute cloud mark, used in the header and footer with `h-* w-auto` so the aspect ratio is kept.
+`public/assets/images/logo/cloute-technologies.png` (233x45) and `cloute-mark.png`. Replace with higher-resolution originals if available, keeping the file names.
 
 ## Themes
 
@@ -52,93 +108,56 @@ There is one set of templates. To add a theme, add a CSS block, extend `ThemeId`
 
 Tailwind 4 is configured in CSS, so there is no `tailwind.config.js`. The PostCSS plugin is set in `.postcssrc.json`.
 
-## State
-
-| Service | Signals | Computed |
-|---|---|---|
-| `ThemeService` | `selectedTheme`, `themeList` | `currentTheme` |
-| `ProductService` | `products`, `categories`, `searchTerm`, `activeCategory` | `trending`, `filteredProducts` |
-| `CartService` | `items` (saved as `cloute.cart`) | `lines`, `totalQuantity`, `totalAmount`, `summary` |
-| `OrderService` | `orders`, `addresses` (saved in this browser) | |
-| `WishlistService` | `ids` (saved as `cloute.wishlist`) | `products`, `count` |
-| `NavigationService` | `mobileMenuOpen` | `activePath` |
-
-## Structure
-
-```
-public/assets/   images, icons, fonts, licenses
-src/app/
-  core/          data, models, services, utils
-  shared/        header, footer, navbar, search, product-card, quantity-selector, price-summary, toast
-  features/      home, shop, categories, product-details, added-to-cart, shopping-bag, checkout,
-                 order-confirmation, orders, order-tracking, wishlist, account, about, contact, info
-```
-
-## Connecting a REST API
-
-Mock data is in `src/app/core/data/`. In `ProductService`, replace the `products` signal with an `httpResource` and add `provideHttpClient()` to `app.config.ts`.
-
-## Shopping flow
-
-`/shop` → `/product/:id` → `/added-to-cart` → `/cart` → `/checkout` → `/order-confirmation/:id` → `/orders` → `/track-order/:id`
-
-Also: `/wishlist` (with Move to Cart), `/help`, `/returns`, `/shipping`, `/privacy`.
-
-- Specifications, sizes, colours and gallery images: `src/app/core/data/product-details.data.ts`
-- Delivery fee and free-delivery limit: `src/app/core/utils/pricing.ts`
-- Demo tracking stages: `src/app/core/utils/order-status.ts`
-- Saved in this browser: `cloute.cart`, `cloute.wishlist`, `cloute.orders`, `cloute.addresses`, `cloute.theme`.
-
-## Demo limits
-
-No payment gateway, courier, sign-in or contact-form delivery is connected. Orders are demo orders and tracking stages advance by date. Addresses, reviews, specifications and delivery dates are sample values.
-
-## Before going live
-
-- **Images from the design:** the logo, headphones promo banner, headphones product and the Adidas, Puma and Lenovo marks were cut from the supplied design screenshots and enlarged with an ESRGAN upscaler. The screenshots are only about 430 px wide, so these look soft. Replace them with the original files, keeping the same file names. Confirm you have the right to publish them.
-- **Logo:** `public/assets/images/logo/cloute-logo.png` and `public/favicon.png`. Use the official CLOUTE artwork here.
-- **Brand logos:** Nike, Adidas, Puma, Samsung, Lenovo and Sony are trademarks of their owners. Show them only if you are authorised to.
-- **Content:** prices, ratings, review counts, policy text and offers are sample values. Prices are in INR, but the home page benefit still says "$50" and "30-day returns" as in the design, while the cart uses ₹500 and product pages say 7-day returns. Align these.
-
 ## Asset credits
 
 | Files | Source | Licence |
 |---|---|---|
 | `lipstick`, `makeup-palette`, `teddy-bear`, `ceramic-vase`, `football`, `tea-set`, `ceramic-bowl`, `hero-kitchen`, `hero-cosy-home` | [yavuzceliker/sample-images](https://github.com/yavuzceliker/sample-images), originally Pixabay, modified | [Pixabay Content License](https://pixabay.com/service/license-summary/) |
 | Six trending product photos, `promo-home`, `hero-living-room` | Supplied by the project owner, upscaled | Not established |
-| Other photos, logo, Adidas/Puma/Lenovo marks | Extracted from the supplied design | Not established; see above |
+| Other photos, Adidas/Puma/Lenovo marks | Extracted from the supplied design | Not established; see above |
 | Nike, Samsung, Sony SVGs | [Simple Icons](https://simpleicons.org) | CC0 1.0 (trademarks excluded) |
 | Social icons | Drawn for this project | |
 | Fonts: Inter, Playfair Display | Fontsource | SIL OFL 1.1 |
 | UI icons | [Lucide](https://lucide.dev) (`@lucide/angular`) | ISC |
 
 Licence texts are in `public/assets/licenses/`.
+| Pincode coordinates and place names | npm packages `pincode-lat-long` 1.0.3 and `india-post-pincode` 1.0.0 (data only) | ISC / MIT, see `server/data/PINCODES-LICENSE.txt` |
+
+Licence texts are in `public/assets/licenses/`.
 
 ## Admin console
 
-Open `http://localhost:4200/admin`. The code is in `src/app/features/admin/` and is lazy-loaded.
+Sign in as the administrator, then open `/admin`. The code is in `src/app/features/admin/` and is lazy-loaded.
 
 | Route | Page | Data source |
 |---|---|---|
-| `/admin` | Dashboard | Mix of the below |
+| `/admin` | Dashboard, Chart View | `AnalyticsStore` |
+| `/admin/graph` | Dashboard, Graph View | `AnalyticsStore` |
+| `/admin/orders`, `/payments`, `/reports`, `/customers` | Orders and sales in the selected date range | `AnalyticsStore` |
+| `/admin/products` | Best sellers and catalogue | `AnalyticsStore`, `ProductService` |
+| `/admin/inventory`, `/admin/categories` | Catalogue | `ProductService` |
 | `/admin/users` (+ `/new`, `/:id`, `/:id/edit`) | List, add, profile, edit, delete | `UserStore`: sample seed, saved in `localStorage` |
 | `/admin/roles` (+ `/new`, `/:id`, `/:id/edit`) | List, two-step add, view, edit, delete | `RoleStore`: sample seed, saved in `localStorage` |
-| `/admin/categories`, `/admin/inventory` | Catalogue | `ProductService` |
-| `/admin/orders`, `/admin/payments`, `/admin/reports` | Orders and sales | `OrderService` (this browser only) |
 | `/admin/settings` | Theme selector | `ThemeService` |
 
-**Sample orders** (switch on the dashboard) fills the console with generated orders for preview. They are held in memory and reset on refresh.
+### Data
 
-**Themes:** the console uses the store palettes, with its own sidebar and page colours at the end of `src/themes.css`. The selected theme is shared with the store and saved in `localStorage` (`cloute.theme`).
+The console shows **real store orders** from the server. The **Store data / Sample data** button switches to generated sample figures for trying out charts.
 
-### Before going live
+Both produce the same `DailyRecord[]` (`analytics/analytics.models.ts`), and every card and chart is an aggregate of it. To connect an API, replace the `days` computed in `analytics/analytics.store.ts` with the response. Cancelled orders are counted as orders but not as revenue.
 
-- **`/admin` is not protected.** The project has no sign-in. Add authentication, an auth guard in `admin.routes.ts` and server-side permission checks.
-- Passwords on Add New User are validated and then discarded. Role permissions are saved but not enforced.
-- Replace the sample users and the fixed "Priya Sharma" profile with the signed-in user (`data/admin-data.service.ts`).
-- Replace browser-stored orders with an orders API. Stock levels and a payment gateway are not connected.
+The period tabs also set a suitable date range: Daily shows one month, Weekly 12 weeks, Monthly one year, Yearly all data. The date picker can then narrow it.
 
-## Changelog (homepage fix)
+Charts are SVG/HTML components in `charts/`, with no chart library. They support mouse, touch and arrow keys.
 
-- Trending Products now shows six cards on desktop (6 / 3 / 2 columns on desktop / tablet / mobile). Only five products were flagged `trending`, which left the empty right-hand column; a sixth product, "Shoes", was added in `src/app/core/data/products.data.ts` using the existing `public/assets/images/products/shoes.webp`.
-- Promotional banner headline changed to "Up to 40% OFF".
+**Themes:** the console uses the store palettes, with its own sidebar, page and chart colours at the end of `src/themes.css`.
+
+## Known limitations
+
+- No payment gateway or courier is connected: orders are demo orders and tracking advances by date.
+- Accounts, orders, addresses and wishlists saved by the earlier browser-only version are not imported (they could not be safely assigned to a user). Register again.
+- Admin **User management** and **Role management** still use sample data in the browser; they do not manage real accounts.
+- No password reset or email verification. Changing the login email is not supported.
+- Before putting it online: serve it over HTTPS behind a reverse proxy and back up the database file. The login rate limit is per server process.
+- Some text is sample content that disagrees (30-day vs 7-day returns). Confirm the policy.
+

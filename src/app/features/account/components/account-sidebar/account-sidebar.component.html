@@ -23,6 +23,9 @@
     <a routerLink="/account/addresses" routerLinkActive="bg-section font-semibold" class="nav-item"><svg lucideMapPin [size]="18"></svg>Saved Addresses</a>
     <a routerLink="/account/payment-methods" routerLinkActive="bg-section font-semibold" class="nav-item"><svg lucideCreditCard [size]="18"></svg>Payment Methods</a>
     <a routerLink="/account/settings" routerLinkActive="bg-section font-semibold" class="nav-item"><svg lucideSettings [size]="18"></svg>Settings</a>
+    @if (isAdmin()) {
+      <a routerLink="/admin" class="nav-item"><svg lucideLayoutDashboard [size]="18"></svg>Admin Console</a>
+    }
     <button type="button" class="nav-item text-red-700" (click)="logout()"><svg lucideLogOut [size]="18"></svg>Logout</button>
   </nav>
 </aside>

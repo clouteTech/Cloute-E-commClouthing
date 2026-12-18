@@ -40,7 +40,7 @@
     </div>
   } @else {
     <div class="panel p-10 text-center">
-      <h1 class="section-title">Order not found</h1>
+      <h1 class="section-title">{{ orders.loaded() ? 'Order not found' : 'Loading your order…' }}</h1>
       <a routerLink="/shop" class="btn-primary mt-4">Continue Shopping</a>
     </div>
   }

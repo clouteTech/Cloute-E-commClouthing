@@ -1,11 +1,15 @@
-import { Injectable, computed, effect, inject, signal } from '@angular/core';
+import { Injectable, computed, effect, inject, signal, untracked } from '@angular/core';
 import { CartItem, CartLine, Product } from '../models/product.model';
 import { summarize } from '../utils/pricing';
-import { readStorage, writeStorage } from '../utils/storage';
+import { readStorage, removeStorage, writeStorage } from '../utils/storage';
+import { AuthService } from './auth.service';
+import { DeliveryService } from './delivery.service';
 import { ProductService } from './product.service';
 import { ToastService } from './toast.service';
 
 const STORAGE_KEY = 'cloute.cart';
+/** Id of the user the bag belongs to; absent for a guest's bag. */
+const OWNER_KEY = 'cloute.cart.owner';
 export const MAX_QUANTITY = 10;
 
 const lineKey = (i: Omit<CartItem, 'quantity'>) => [i.productId, i.size ?? '', i.color ?? ''].join('_');
@@ -14,6 +18,9 @@ const lineKey = (i: Omit<CartItem, 'quantity'>) => [i.productId, i.size ?? '', i
 export class CartService {
   private readonly products = inject(ProductService);
   private readonly toast = inject(ToastService);
+  private readonly auth = inject(AuthService);
+  private readonly delivery = inject(DeliveryService);
+  private readonly userId = computed(() => this.auth.user()?.id ?? null);
 
   readonly items = signal<readonly CartItem[]>(this.restore());
 
@@ -25,9 +32,20 @@ export class CartService {
   );
   readonly totalQuantity = computed(() => this.lines().reduce((sum, line) => sum + line.quantity, 0));
   readonly totalAmount = computed(() => this.lines().reduce((sum, line) => sum + line.total, 0));
-  readonly summary = computed(() => summarize(this.lines()));
+  readonly summary = computed(() => summarize(this.lines(), this.delivery.chargeFor(this.totalAmount())));
 
   constructor() {
+    // A guest's bag follows them when they log in. An account's bag is emptied on logout,
+    // session expiry or a switch of user, so the next person never sees it.
+    effect(() => {
+      const user = this.userId();
+      untracked(() => {
+        const owner = readStorage(OWNER_KEY);
+        if (owner && owner !== user) this.items.set([]);
+        if (user) writeStorage(OWNER_KEY, user);
+        else removeStorage(OWNER_KEY);
+      });
+    });
     effect(() => writeStorage(STORAGE_KEY, this.items()));
   }
 

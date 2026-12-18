@@ -67,16 +67,53 @@
   --footer-line: transparent;
 }
 
-/* Admin console only: sidebar/top bar and page background. The store keeps its own colours. */
+/* Admin console only: sidebar, page background and chart colours. The store keeps its own colours. */
+.admin {
+  --chart-revenue: #2a5aa8;
+  --chart-orders: #d4860b;
+  --chart-sales: #0f5f78;
+  --chart-bar: #14657c;
+  --chart-strong: #07384a;
+  --admin-hero: #073848;
+  --admin-hero-chip: #12607a;
+  --admin-eyebrow: var(--secondary);
+  --admin-soft: #e3eef2;
+}
 [data-theme='ocean'] .admin {
-  --header-bg: #064f55;
-  --page: #f4fafa;
+  --header-bg: #073745;
+  --pill-bg: #11647a;
+  --admin-eyebrow: #1f3f75;
+  --chart-sales: #1f4068;
+  --page: #eef2f7;
+  --text: #0f2137;
+  --muted: #5b6b80;
+  --border: #e1e7ef;
 }
 [data-theme='forest'] .admin {
   --header-bg: #deeee4;
   --page: #f5faf6;
+  --chart-sales: #174d3b;
+  --chart-bar: #2f7458;
+  --chart-strong: #103d2e;
+  --admin-hero: #103d2e;
+  --admin-soft: #e2efe6;
 }
 [data-theme='earth'] .admin {
   --header-bg: #e8d5b7;
   --page: #faf6f1;
+  --chart-sales: #6d452b;
+  --chart-bar: #8a603f;
+  --chart-strong: #44291f;
+  --admin-hero: #44291f;
+  --admin-soft: #f1e7d7;
 }
+
+/* Header logo: white wordmark on the dark Ocean Teal header, original colours on the light headers. */
+.brand-logo-light { display: none; }
+[data-theme='ocean'] .brand-logo-light { display: block; }
+[data-theme='ocean'] .brand-logo-dark { display: none; }
+
+/* Footer logo: white wordmark on the dark footers; Forest has a light footer. */
+.footer-logo-dark { display: none; }
+[data-theme='forest'] .footer-logo-dark { display: block; }
+[data-theme='forest'] .footer-logo-light { display: none; }

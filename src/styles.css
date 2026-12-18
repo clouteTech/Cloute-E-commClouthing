@@ -93,7 +93,7 @@
 
 /* Admin console */
 @layer components {
-  .admin-card { @apply min-w-0 rounded-xl border border-line bg-card p-4 shadow-sm sm:p-5; }
+  .admin-card { @apply min-w-0 rounded-2xl border border-line bg-card p-4 shadow-sm sm:p-5; }
   .admin-card-title { @apply text-lg font-semibold; }
   .admin-table { @apply w-full text-left text-[13px]; }
   .admin-table th { @apply bg-section px-3 py-2 text-xs font-semibold text-muted; }
@@ -109,7 +109,6 @@
   .notice { @apply rounded-lg bg-amber-50 p-3 text-xs text-amber-900; }
   .page-btn { @apply grid size-8 place-items-center rounded-lg border border-line text-xs disabled:opacity-40; }
   .page-current { @apply border-primary bg-section font-semibold text-primary; }
-  .chart-tip { @apply pointer-events-none absolute z-10 -translate-x-1/2 -translate-y-[calc(100%+8px)] whitespace-nowrap rounded-md bg-ink px-2 py-1 text-xs text-white; }
 }
 
 /* My Account sidebar rows. */

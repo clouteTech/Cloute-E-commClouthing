@@ -66,7 +66,7 @@ export class AddressFormComponent implements OnInit {
     this.saved.emit({
       ...existing,
       ...value,
-      id: existing?.id ?? `address-${Date.now()}`,
+      id: existing?.id ?? '',
       email: existing?.email ?? this.customer().email,
     });
   }

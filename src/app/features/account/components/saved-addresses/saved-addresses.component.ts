@@ -25,20 +25,23 @@ export class SavedAddressesComponent {
     return value === 'new' ? null : value;
   }
 
-  protected save(address: Address): void {
+  constructor() {
+    void this.orders.reload();
+  }
+
+  protected async save(address: Address): Promise<void> {
     const isNew = !this.addresses().some((a) => a.id === address.id);
-    this.orders.saveAddress(address);
+    if (!(await this.orders.saveAddress(address))) return; // the form stays open
     this.editing.set(null);
     this.toast.success(isNew ? 'Address added' : 'Address updated');
   }
 
-  protected confirmDelete(): void {
+  protected async confirmDelete(): Promise<void> {
     const target = this.deleting();
     if (!target) return;
     if (!this.addresses().some((a) => a.id === target.id)) {
       this.toast.error('That address no longer exists');
-    } else {
-      this.orders.deleteAddress(target.id);
+    } else if (await this.orders.deleteAddress(target.id)) {
       this.toast.success('Address deleted');
     }
     this.deleting.set(null);
