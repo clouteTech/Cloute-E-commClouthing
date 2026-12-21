@@ -3,11 +3,12 @@ import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import {
   LucideChartColumn, LucideClipboardList, LucideCreditCard, LucideDynamicIcon, LucideLayoutDashboard, LucideLayoutGrid,
-  LucideHouse, LucideLogOut, LucidePackage, LucideSlidersHorizontal, LucideUsers, LucideUsersRound,
+  LucideHouse, LucideLogOut, LucidePackage, LucideSlidersHorizontal, LucideUndo2, LucideUsers, LucideUsersRound,
 } from '@lucide/angular';
 import { filter, map } from 'rxjs';
 import { AuthService } from '../../../core/services/auth.service';
 import { AdminOrdersStore } from '../data/admin-orders.store';
+import { AdminReturnsStore } from '../data/admin-returns.store';
 import { AdminTopbarComponent } from './admin-topbar.component';
 
 @Component({
@@ -21,12 +22,14 @@ export class AdminLayoutComponent {
   private readonly auth = inject(AuthService);
 
   protected readonly menuOpen = signal(false);
+  protected readonly pending = inject(AdminReturnsStore).summary;
 
   protected readonly links = [
     { path: '/admin', label: 'Dashboard', icon: LucideLayoutDashboard },
     { path: '/admin/users', label: 'User management', icon: LucideUsers },
     { path: '/admin/roles', label: 'Role management', icon: LucideUsers },
     { path: '/admin/orders', label: 'Orders', icon: LucideClipboardList },
+    { path: '/admin/returns', label: 'Returns & Refunds', icon: LucideUndo2 },
     { path: '/admin/products', label: 'Products', icon: LucidePackage },
     { path: '/admin/inventory', label: 'Inventory', icon: LucideHouse },
     { path: '/admin/customers', label: 'Customers', icon: LucideUsersRound },

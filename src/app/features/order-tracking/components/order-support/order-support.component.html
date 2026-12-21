@@ -8,38 +8,21 @@
   </div>
   <div class="flex flex-wrap items-start gap-4">
     <div class="flex flex-col items-start gap-1">
-      <button type="button" class="btn-light min-h-11 border border-line disabled:cursor-not-allowed disabled:opacity-50" [disabled]="!returnEligible()" (click)="openForm()">Return or Exchange</button>
-      <p class="max-w-52 text-xs text-muted">
-        @if (requested(); as r) { Request submitted on {{ r.requestedAt | date: 'd MMM y' }}. }
-        @else { Available after delivery for eligible items. }
-      </p>
+      @if (window().state === 'open' && requestable()) {
+        <a [routerLink]="['/my-returns/new', order().id]" class="btn-light min-h-11 border border-line">Return or Exchange</a>
+        <p class="max-w-52 text-xs text-muted">{{ daysLeftText(window().daysLeft!) }} · until {{ window().deadline | date: 'd MMM y' }}</p>
+      } @else if (window().state === 'expired' && requestable()) {
+        <button type="button" class="btn-light min-h-11 border border-line opacity-50" disabled>Return Period Expired</button>
+        <p class="max-w-52 text-xs text-muted">Returns close {{ 5 }} days after delivery.</p>
+      } @else if (!requests().length) {
+        <button type="button" class="btn-light min-h-11 border border-line opacity-50" disabled>Return or Exchange</button>
+        <p class="max-w-52 text-xs text-muted">Available after delivery for eligible items.</p>
+      }
+      @for (r of requests(); track r.id) {
+        <a [routerLink]="['/my-returns', r.id]" class="btn-light min-h-11 border border-line">{{ trackLabel(r) }}</a>
+        <p class="max-w-52 text-xs text-muted">{{ r.status }} · {{ r.createdAt | date: 'd MMM y' }}</p>
+      }
     </div>
     <a routerLink="/contact" class="btn-primary min-h-11"><svg lucideHeadset [size]="14"></svg>Contact Support</a>
   </div>
 </section>
-
-@if (open()) {
-  <app-modal heading="Return or exchange" (closed)="open.set(false)">
-    <form [formGroup]="form" (ngSubmit)="submit()" novalidate class="grid gap-4 text-sm">
-      <fieldset class="flex gap-4">
-        <legend class="mb-1 font-semibold">I would like to</legend>
-        <label class="flex items-center gap-2"><input type="radio" value="return" formControlName="type" />Return</label>
-        <label class="flex items-center gap-2"><input type="radio" value="exchange" formControlName="type" />Exchange</label>
-      </fieldset>
-      <label class="block font-semibold">Reason
-        <select class="field mt-1 font-normal" formControlName="reason" [attr.aria-invalid]="attempted() && form.controls.reason.invalid">
-          <option value="">Select a reason</option>
-          @for (r of reasons; track r) { <option [value]="r">{{ r }}</option> }
-        </select>
-        @if (attempted() && form.controls.reason.invalid) { <span class="field-error block font-normal">Choose a reason.</span> }
-      </label>
-      <label class="block font-semibold">Additional details (optional)
-        <textarea class="field mt-1 font-normal" rows="3" maxlength="300" formControlName="note"></textarea>
-      </label>
-      <div class="flex flex-wrap justify-end gap-3">
-        <button type="button" class="btn-light border border-line" (click)="open.set(false)">Cancel</button>
-        <button type="submit" class="btn-primary">Submit request</button>
-      </div>
-    </form>
-  </app-modal>
-}

@@ -1,9 +1,13 @@
 import { CurrencyPipe, DatePipe } from '@angular/common';
-import { Component, inject, input, linkedSignal } from '@angular/core';
+import { Component, inject, input, linkedSignal, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
+import { Order } from '../../core/models/order.model';
+import { InvoiceService } from '../../core/services/invoice.service';
 import { OrderService } from '../../core/services/order.service';
+import { ReturnService } from '../../core/services/return.service';
 import { orderStatus } from '../../core/utils/order-status';
+import { daysLeftText, returnBadge, returnWindow, trackLabel } from '../../core/utils/return-status';
 
 @Component({
   selector: 'app-orders',
@@ -14,7 +18,17 @@ import { orderStatus } from '../../core/utils/order-status';
 export class OrdersComponent {
   protected readonly orders = inject(OrderService);
 
+  protected readonly returns = inject(ReturnService);
+
+  private readonly invoices = inject(InvoiceService);
+
   protected readonly status = orderStatus;
+  protected readonly badge = returnBadge;
+  protected readonly trackLabel = trackLabel;
+  protected readonly daysLeftText = daysLeftText;
+
+  /** Order whose invoice PDF is being prepared. */
+  protected readonly downloading = signal<string | null>(null);
 
   /** Optional ?open=<order id> query parameter expands that order. */
   readonly open = input<string>();
@@ -23,6 +37,26 @@ export class OrdersComponent {
 
   constructor() {
     void this.orders.reload(); // picks up changes such as a corrected order date
+    void this.returns.reload(); // picks up status changes made by the store
+  }
+
+  /** Invoices exist for every order that has not been cancelled. */
+  protected hasInvoice(order: Order): boolean {
+    return !order.cancelledAt;
+  }
+
+  /** Return, refund and exchange state of one order, for choosing which buttons to show. */
+  protected returnState(order: Order) {
+    const requests = this.returns.forOrder(order.id);
+    const window = returnWindow(order);
+    const requestable = order.lines.some((l) => !requests.some((r) => r.lineKey === l.key));
+    return { requests, window, requestable };
+  }
+
+  protected async downloadInvoice(id: string): Promise<void> {
+    this.downloading.set(id);
+    await this.invoices.download(id);
+    this.downloading.set(null);
   }
 
   protected toggle(id: string): void {

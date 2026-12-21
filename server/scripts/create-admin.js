@@ -8,7 +8,8 @@ const result = await ensureAdmin(db, config.admin);
 db.close();
 console.log({
   created: `Administrator created: ${config.admin.email}`,
-  exists: 'That administrator already exists.',
+  exists: 'That administrator already exists with this password.',
+  updated: `Administrator password updated: ${config.admin.email}`,
   taken: 'That email belongs to a customer account. Use another email.',
   skipped: 'Set ADMIN_EMAIL and ADMIN_PASSWORD first.',
 }[result]);

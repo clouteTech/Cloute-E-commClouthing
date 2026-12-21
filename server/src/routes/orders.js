@@ -4,7 +4,8 @@ import { daysBetween, isDay, istDay, moveToDay } from '../dates.js';
 import { transaction } from '../db.js';
 import { policy, quote } from '../delivery.js';
 import { HttpError, readJson, send, text } from '../http.js';
-import { canCancel, canReturn } from '../order-status.js';
+import { issueInvoice } from '../invoice.js';
+import { canCancel } from '../order-status.js';
 import { addressInput, saveAddress } from './account.js';
 
 const PAYMENTS = ['Cash on Delivery', 'UPI', 'Credit/Debit Card', 'Net Banking'];
@@ -12,7 +13,7 @@ const MAX_QUANTITY = 10;
 /** An order date can be corrected at most this far back from the day the order was really placed. */
 const MAX_BACKDATE_DAYS = 365;
 
-const toOrder = (row) => ({
+export const toOrder = (row) => ({
   id: row.id,
   placedAt: row.order_date,
   lines: JSON.parse(row.lines_json),
@@ -97,7 +98,9 @@ export function orderRoutes({ db, catalogue }) {
           id, user.id, now, now, body.payment, JSON.stringify(lines), JSON.stringify(summary), JSON.stringify(address),
           JSON.stringify({ pincode: delivery.pincode, distanceKm: delivery.distanceKm, days: delivery.days }),
         );
-        return find(id);
+        const placed = find(id);
+        issueInvoice(db, toOrder(placed), user); // same transaction: an order never exists without its invoice
+        return placed;
       });
       send(res, 201, toOrder(row));
     }],
@@ -105,21 +108,6 @@ export function orderRoutes({ db, catalogue }) {
       const order = toOrder(own(authenticate(db, req), id));
       if (!canCancel(order)) throw new HttpError(409, 'This order can no longer be cancelled.');
       db.prepare('UPDATE orders SET cancelled_at = ? WHERE id = ?').run(new Date().toISOString(), id);
-      send(res, 200, toOrder(find(id)));
-    }],
-    ['POST', '/api/orders/:id/return', async (req, res, { id }) => {
-      const user = authenticate(db, req);
-      const body = await readJson(req);
-      const order = toOrder(own(user, id));
-      if (!canReturn(order)) throw new HttpError(409, 'This order is not eligible for a return or exchange.');
-      if (!['return', 'exchange'].includes(body.type)) throw new HttpError(400, 'Choose return or exchange.');
-      const request = {
-        type: body.type,
-        reason: text(body, 'reason', { max: 100 }),
-        note: text(body, 'note', { max: 300, optional: true }) || undefined,
-        requestedAt: new Date().toISOString(),
-      };
-      db.prepare('UPDATE orders SET return_json = ? WHERE id = ?').run(JSON.stringify(request), id);
       send(res, 200, toOrder(find(id)));
     }],
 
@@ -150,7 +138,7 @@ export function orderRoutes({ db, catalogue }) {
         throw new HttpError(400, `The order date can be at most ${MAX_BACKDATE_DAYS} days before the order was placed.`);
       }
       if (day === istDay(row.order_date)) throw new HttpError(400, 'Choose a date different from the current one.');
-      const returned = row.return_json ? JSON.parse(row.return_json).requestedAt : null;
+      const returned = db.prepare('SELECT MIN(created_at) AS at FROM return_requests WHERE order_id = ?').get(id).at ?? (row.return_json ? JSON.parse(row.return_json).requestedAt : null);
       if (returned && day > istDay(returned)) throw new HttpError(400, 'The order date cannot be after its return request.');
 
       let next = moveToDay(row.order_date, day);

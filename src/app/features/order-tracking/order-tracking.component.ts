@@ -4,11 +4,11 @@ import { Router, RouterLink } from '@angular/router';
 import { LucideCheck, LucideClock } from '@lucide/angular';
 import { OrderService } from '../../core/services/order.service';
 import { ToastService } from '../../core/services/toast.service';
-import { canCancel, canReturn, orderProgress, orderStatus, statusBadgeClass, statusMessage } from '../../core/utils/order-status';
+import { canCancel, orderProgress, orderStatus, statusBadgeClass, statusMessage } from '../../core/utils/order-status';
 import { ConfirmDialogComponent } from '../../shared/components/confirm-dialog/confirm-dialog.component';
 import { DeliveryAddressComponent } from './components/delivery-address/delivery-address.component';
 import { OrderProgressComponent } from './components/order-progress/order-progress.component';
-import { OrderSupportComponent, ReturnSubmission } from './components/order-support/order-support.component';
+import { OrderSupportComponent } from './components/order-support/order-support.component';
 import { ShipmentDetailsComponent } from './components/shipment-details/shipment-details.component';
 
 @Component({
@@ -48,10 +48,6 @@ export class OrderTrackingComponent {
     const order = this.order();
     return !!order && canCancel(order);
   });
-  protected readonly returnEligible = computed(() => {
-    const order = this.order();
-    return !!order && canReturn(order);
-  });
 
   constructor() {
     void this.orders.reload();
@@ -68,13 +64,6 @@ export class OrderTrackingComponent {
     this.confirmingCancel.set(false);
     if (order && (await this.orders.cancel(order.id))) {
       this.toast.success(`Order #${order.id} has been cancelled`);
-    }
-  }
-
-  protected async submitReturn(request: ReturnSubmission): Promise<void> {
-    const order = this.order();
-    if (order && (await this.orders.requestReturn(order.id, request))) {
-      this.toast.success(`Your ${request.type} request has been submitted`);
     }
   }
 }

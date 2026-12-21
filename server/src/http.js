@@ -8,7 +8,7 @@ export class HttpError extends Error {
 
 const MAX_BODY = 300_000;
 
-export async function readJson(req) {
+export async function readJson(req, maxBody = MAX_BODY) {
   if (!String(req.headers['content-type'] ?? '').startsWith('application/json')) {
     throw new HttpError(415, 'Send the request as application/json.');
   }
@@ -16,7 +16,7 @@ export async function readJson(req) {
   let size = 0;
   for await (const chunk of req) {
     size += chunk.length;
-    if (size > MAX_BODY) throw new HttpError(413, 'The request is too large.');
+    if (size > maxBody) throw new HttpError(413, 'The request is too large.');
     chunks.push(chunk);
   }
   try {

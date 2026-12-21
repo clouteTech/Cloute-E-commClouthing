@@ -16,6 +16,15 @@ const number = (name, fallback) => {
 };
 
 const delivery = JSON.parse(readFileSync(join(SERVER_ROOT, 'config/delivery.json'), 'utf8'));
+const invoice = JSON.parse(readFileSync(join(SERVER_ROOT, 'config/invoice.json'), 'utf8'));
+// Company details can be overridden from server/.env, so a GSTIN never has to be committed.
+const company = {
+  ...invoice.company,
+  ...Object.fromEntries(
+    [['gstin', 'COMPANY_GSTIN'], ['addressLine', 'COMPANY_ADDRESS'], ['pincode', 'COMPANY_PINCODE'], ['email', 'COMPANY_EMAIL'], ['phone', 'COMPANY_PHONE']]
+      .filter(([, name]) => process.env[name]).map(([key, name]) => [key, process.env[name].trim()]),
+  ),
+};
 const dbPath = process.env.DB_PATH || './data/cloute.db';
 
 export const config = {
@@ -34,5 +43,6 @@ export const config = {
   freeDeliveryMaxKm: number('FREE_DELIVERY_MAX_KM', 150),
   slabs: [...delivery.slabs].sort((a, b) => a.maxKm - b.maxKm),
   blockedPrefixes: delivery.blockedPrefixes,
+  invoice: { ...invoice, company },
   staticDir: resolve(SERVER_ROOT, '../dist/cloute-ecommerce/browser'),
 };

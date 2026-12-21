@@ -32,11 +32,29 @@
     <button type="button" class="icon-btn !size-10 rounded-xl border border-line" aria-label="Notifications" [attr.aria-expanded]="panel() === 'notifications'" (click)="toggle('notifications')">
       <span class="relative">
         <svg lucideBell [size]="19"></svg>
-        <span class="absolute -right-0.5 -top-0.5 size-2 rounded-full bg-amber-500" aria-hidden="true"></span>
+        @if (returns.notifications().unread) {
+          <span class="absolute -right-2 -top-2 grid h-4 min-w-4 place-items-center rounded-full bg-amber-500 px-1 text-[10px] font-bold text-white" [attr.aria-label]="returns.notifications().unread + ' unread notifications'">{{ returns.notifications().unread }}</span>
+        } @else {
+          <span class="absolute -right-0.5 -top-0.5 size-2 rounded-full bg-amber-500" aria-hidden="true"></span>
+        }
       </span>
     </button>
     @if (panel() === 'notifications') {
-      <div class="absolute right-3 top-14 z-30 w-72 rounded-xl border border-line bg-card text-ink p-2 shadow-lg sm:right-0 sm:top-11">
+      <div class="absolute right-3 top-14 z-30 w-80 max-w-[calc(100vw-1.5rem)] rounded-xl border border-line bg-card text-ink p-2 shadow-lg sm:right-0 sm:top-11">
+        <div class="flex items-center justify-between px-2 py-1">
+          <p class="text-sm font-semibold">Return requests</p>
+          @if (returns.notifications().unread) { <button type="button" class="text-xs font-semibold text-primary underline" (click)="returns.markAllRead()">Mark all as read</button> }
+        </div>
+        @for (n of returns.notifications().items.slice(0, 5); track n.id) {
+          <button type="button" class="flex w-full items-start gap-2 rounded-lg px-2 py-2 text-left text-[13px] hover:bg-section" (click)="openNotification(n)">
+            <span class="mt-1.5 size-2 shrink-0 rounded-full" [class]="n.read ? 'bg-transparent' : 'bg-amber-500'"></span>
+            <span class="min-w-0"><span class="block" [class.font-semibold]="!n.read">{{ n.title }}</span><span class="block text-xs text-muted">{{ n.message }}</span><span class="block text-[11px] text-muted">{{ n.createdAt | date: 'd MMM, h:mm a' }}</span></span>
+          </button>
+        } @empty {
+          <p class="px-2 py-2 text-[13px] text-muted">No return requests yet.</p>
+        }
+        <a routerLink="/admin/returns" class="block rounded-lg px-2 py-1.5 text-center text-xs font-semibold text-primary hover:bg-section" (click)="close()">Open Return &amp; Refund Management</a>
+        <hr class="my-1 border-line" />
         <p class="px-2 py-1 text-sm font-semibold">Latest orders</p>
         @for (order of latest(); track order.id) {
           <a class="flex justify-between gap-2 rounded-lg px-2 py-2 text-[13px] hover:bg-section" routerLink="/admin/orders" [queryParams]="{ q: order.id }" (click)="close()">

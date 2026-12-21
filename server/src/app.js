@@ -5,16 +5,20 @@ import { createLoginLimiter } from './auth.js';
 import { SERVER_ROOT, config } from './config.js';
 import { HttpError, send } from './http.js';
 import { accountRoutes } from './routes/account.js';
+import { invoiceRoutes } from './routes/invoices.js';
 import { orderRoutes } from './routes/orders.js';
+import { returnRoutes } from './routes/returns.js';
 import { serveStatic } from './static.js';
 
-export function createApp(db) {
-  const catalogue = new Map(JSON.parse(readFileSync(join(SERVER_ROOT, 'data/catalogue.json'), 'utf8')).map((p) => [p.id, p]));
+export function createApp(db, products = JSON.parse(readFileSync(join(SERVER_ROOT, 'data/catalogue.json'), 'utf8'))) {
+  const catalogue = new Map(products.map((p) => [p.id, p]));
   const context = { db, catalogue, limiter: createLoginLimiter() };
   const routes = [
     ['GET', '/api/health', (req, res) => send(res, 200, { status: 'ok' })],
     ...accountRoutes(context),
     ...orderRoutes(context),
+    ...invoiceRoutes(context),
+    ...returnRoutes(context),
   ].map(([method, path, handler]) => ({
     method,
     pattern: new RegExp(`^${path.replace(/:(\w+)/g, '(?<$1>[\\w-]+)')}$`),

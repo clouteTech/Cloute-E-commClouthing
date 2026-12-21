@@ -1,6 +1,8 @@
 import { DatePipe } from '@angular/common';
-import { Component, computed, inject, input, output } from '@angular/core';
+import { Component, computed, inject, input, output, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { Order } from '../../../core/models/order.model';
+import { InvoiceService } from '../../../core/services/invoice.service';
 import { ModalComponent } from '../../../shared/components/modal/modal.component';
 import { orderBucket } from '../analytics/order.utils';
 import { AdminOrdersStore } from '../data/admin-orders.store';
@@ -10,7 +12,7 @@ import { StatusBadgeComponent } from './status-badge.component';
 
 @Component({
   selector: 'app-order-detail',
-  imports: [DatePipe, ModalComponent, OrderDateEditorComponent, RupeesPipe, StatusBadgeComponent],
+  imports: [DatePipe, ModalComponent, RouterLink, OrderDateEditorComponent, RupeesPipe, StatusBadgeComponent],
   template: `
     <app-modal [heading]="'Order ' + order().id" (closed)="closed.emit()">
       <dl class="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-2 text-sm">
@@ -29,6 +31,24 @@ import { StatusBadgeComponent } from './status-badge.component';
       </ul>
       <p class="mt-3 flex justify-between font-bold"><span>Total</span><span>{{ order().summary.total | rupees }}</span></p>
       @if (editable()) {
+        <section class="mt-4 border-t border-line pt-3 text-sm" aria-label="Invoice">
+          <h3 class="font-semibold">Invoice</h3>
+          @if (invoice(); as issued) {
+            <dl class="mt-2 grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-1">
+              <dt class="text-muted">Invoice number</dt><dd class="font-semibold">{{ issued.invoiceNumber }}</dd>
+              <dt class="text-muted">Generated on</dt><dd>{{ issued.generatedAt | date: 'd MMMM yyyy, h:mm a' }}</dd>
+              <dt class="text-muted">Invoice status</dt><dd>{{ issued.status }}</dd>
+            </dl>
+          } @else {
+            <p class="mt-1 text-muted">{{ order().cancelledAt ? 'No invoice was generated for this cancelled order.' : 'No invoice has been generated yet. Opening it generates it.' }}</p>
+          }
+          @if (invoice() || !order().cancelledAt) {
+            <div class="mt-3 flex flex-wrap gap-2">
+              <a [routerLink]="['/invoice', order().id]" class="btn-cancel">{{ invoice() ? 'View invoice' : 'Generate and view invoice' }}</a>
+              <button type="button" class="btn-cancel disabled:opacity-60" [disabled]="busy()" (click)="download()">{{ busy() ? 'Preparing PDF…' : 'Download invoice PDF' }}</button>
+            </div>
+          }
+        </section>
         <app-order-date-editor [order]="order()" (changed)="changed.emit($event)" />
       }
     </app-modal>
@@ -39,7 +59,16 @@ export class OrderDetailComponent {
   readonly closed = output<void>();
   readonly changed = output<Order>();
   private readonly store = inject(AdminOrdersStore);
+  private readonly invoices = inject(InvoiceService);
+  protected readonly busy = signal(false);
+  protected readonly invoice = computed(() => this.invoices.issued().get(this.order().id));
   /** Sample orders do not exist on the server, so only real ones can be edited. */
   protected readonly editable = computed(() => this.store.orders().some((o) => o.id === this.order().id));
   protected readonly status = computed(() => orderBucket(this.order()));
+
+  protected async download(): Promise<void> {
+    this.busy.set(true);
+    await this.invoices.download(this.order().id);
+    this.busy.set(false);
+  }
 }

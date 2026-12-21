@@ -13,7 +13,7 @@ const PAGE_SIZE = 15;
   selector: 'app-admin-orders',
   imports: [DataSourceToggleComponent, DateRangePickerComponent, OrdersTableComponent, PageHeaderComponent],
   template: `
-    <app-page-header heading="Order Management" [subtitle]="data.useSampleOrders() ? 'Showing sample orders.' : 'Orders from all customers. Open an order to change its date.'">
+    <app-page-header heading="Order Management" [subtitle]="data.useSampleOrders() ? 'Showing sample orders.' : 'Orders from all customers. Open an order to change its date or see its invoice.'">
       <app-data-source-toggle />
       <app-date-range-picker />
     </app-page-header>
@@ -25,7 +25,7 @@ const PAGE_SIZE = 15;
           @for (name of statuses; track name) { <option [value]="name" [selected]="filter() === name">{{ name }}</option> }
         </select>
       </div>
-      <app-orders-table [orders]="pageRows()" [showDate]="true" />
+      <app-orders-table [orders]="pageRows()" [showDate]="true" [showInvoice]="!data.useSampleOrders()" />
       <div class="mt-3 flex items-center justify-between gap-3 text-[13px] text-muted">
         <span>{{ rows().length }} orders · page {{ current() }} of {{ pageCount() }}</span>
         <span class="flex gap-2">

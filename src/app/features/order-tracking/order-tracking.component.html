@@ -44,7 +44,7 @@
         <app-delivery-address [address]="o.address" />
       </div>
 
-      <app-order-support [order]="o" [returnEligible]="returnEligible()" (submitted)="submitReturn($event)" />
+      <app-order-support [order]="o" />
     </div>
 
     @if (confirmingCancel()) {

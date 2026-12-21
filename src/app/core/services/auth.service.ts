@@ -14,7 +14,7 @@ const LEGACY_KEYS = [
 ];
 
 /** Pages that need a signed-in user. Keep in step with the routes that use authGuard. */
-const PROTECTED_PREFIXES = ['/account', '/orders', '/checkout', '/order-confirmation', '/track-order', '/admin', '/wishlist'];
+const PROTECTED_PREFIXES = ['/account', '/orders', '/my-returns', '/invoice', '/checkout', '/order-confirmation', '/track-order', '/admin', '/wishlist'];
 
 /**
  * The one source of truth for who is signed in. The token is authoritative: the server re-checks it on

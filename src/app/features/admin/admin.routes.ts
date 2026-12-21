@@ -23,6 +23,8 @@ export const ADMIN_ROUTES: Routes = [
       { path: 'roles/:id/edit', title: page('Edit Role'), data: { mode: 'edit' }, loadComponent: () => import('./pages/role-form.component').then((m) => m.RoleFormComponent) },
       { path: 'categories', title: page('Category Management'), loadComponent: () => import('./pages/categories.component').then((m) => m.CategoriesComponent) },
       { path: 'orders', title: page('Order Management'), loadComponent: () => import('./pages/orders.component').then((m) => m.AdminOrdersComponent) },
+      { path: 'returns', title: page('Returns & Refunds'), loadComponent: () => import('./pages/returns.component').then((m) => m.AdminReturnsComponent) },
+      { path: 'returns/:id', title: page('Return Request'), loadComponent: () => import('./pages/return-detail.component').then((m) => m.AdminReturnDetailComponent) },
       { path: 'payments', title: page('Payment Management'), loadComponent: () => import('./pages/payments.component').then((m) => m.PaymentsComponent) },
       { path: 'inventory', title: page('Inventory'), loadComponent: () => import('./pages/inventory.component').then((m) => m.InventoryComponent) },
       { path: 'reports', title: page('Reports'), loadComponent: () => import('./pages/reports.component').then((m) => m.ReportsComponent) },

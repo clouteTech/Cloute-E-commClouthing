@@ -1,10 +1,13 @@
 import { Component, ElementRef, computed, inject, output, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
+import { DatePipe } from '@angular/common';
 import { LucideBell, LucideLogOut, LucideMenu, LucideSearch, LucideSettings } from '@lucide/angular';
 import { AnalyticsStore } from '../analytics/analytics.store';
 import { AvatarComponent } from '../components/avatar.component';
 import { RupeesPipe } from '../components/rupees.pipe';
 import { AdminDataService } from '../data/admin-data.service';
+import { AdminReturnsStore } from '../data/admin-returns.store';
+import { AppNotification } from '../../../core/models/return.model';
 
 interface SearchHit {
   type: 'Order' | 'Product' | 'Customer' | 'User';
@@ -17,7 +20,7 @@ interface SearchHit {
   selector: 'app-admin-topbar',
   imports: [
     AvatarComponent, LucideBell, LucideLogOut, LucideMenu, LucideSearch, LucideSettings,
-    RouterLink, RupeesPipe,
+    DatePipe, RouterLink, RupeesPipe,
   ],
   templateUrl: './admin-topbar.component.html',
   host: {
@@ -33,6 +36,7 @@ export class AdminTopbarComponent {
   protected readonly data = inject(AdminDataService);
   private readonly analytics = inject(AnalyticsStore);
   protected readonly latest = this.analytics.latestOrders;
+  protected readonly returns = inject(AdminReturnsStore);
   private readonly router = inject(Router);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
 
@@ -80,6 +84,12 @@ export class AdminTopbarComponent {
   protected openFirst(): void {
     const [first] = this.hits();
     if (first) this.open(first);
+  }
+
+  protected openNotification(n: AppNotification): void {
+    void this.returns.markRead(n.id);
+    this.close();
+    if (n.requestId) void this.router.navigate(['/admin/returns', n.requestId]);
   }
 
   protected toggle(panel: 'notifications' | 'profile'): void {
