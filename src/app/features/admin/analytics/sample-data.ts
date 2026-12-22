@@ -7,16 +7,16 @@ import { DailyRecord, ORDER_BUCKETS, OrderBucket, SampleOrder } from './analytic
 import { addDays, endOfMonth, fromKey, toKey } from './date.utils';
 
 export const SAMPLE_PRODUCTS = [
-  { id: 'sample-earbuds', name: 'Wireless Earbuds Pro', category: 'Electronics', price: 1499, decemberUnits: 248 },
-  { id: 'sample-charger', name: 'Fast Charger 65W', category: 'Electronics', price: 899, decemberUnits: 231 },
-  { id: 'sample-kurta', name: 'Cotton Kurta Set', category: 'Fashion', price: 1199, decemberUnits: 196 },
-  { id: 'sample-shoes', name: 'Running Shoes Air', category: 'Fashion', price: 2499, decemberUnits: 174 },
-  { id: 'sample-watch', name: 'Smart Watch Active 2', category: 'Electronics', price: 2999, decemberUnits: 112 },
+  { id: 'sample-saree', name: 'Traditional Silk Saree', category: 'Sarees', price: 4499, decemberUnits: 248 },
+  { id: 'sample-necklace', name: 'Traditional Necklace Set', category: "Women's Jewellery", price: 1899, decemberUnits: 231 },
+  { id: 'sample-kurta', name: 'Embroidered Kurta Set', category: 'Kurtas & Kurta Sets', price: 2799, decemberUnits: 196 },
+  { id: 'sample-gown', name: 'Designer Evening Gown', category: 'Dresses & Gowns', price: 5999, decemberUnits: 174 },
+  { id: 'sample-cardigan', name: 'Long Hooded Knit Cardigan', category: 'Winter Wear', price: 3299, decemberUnits: 112 },
 ] as const;
 
-export const SAMPLE_CATEGORIES = ['Electronics', 'Fashion', 'Home', 'Accessories', 'Beauty'] as const;
+export const SAMPLE_CATEGORIES = ['Dresses & Gowns', 'Sarees', 'Kurtas & Kurta Sets', 'Winter Wear', 'Casual Outfits', "Women's Jewellery"] as const;
 /** December 2026 revenue per category. Adds up to 38,42,600. */
-const CATEGORY_WEIGHTS = [1_440_000, 946_400, 590_000, 486_200, 380_000];
+const CATEGORY_WEIGHTS = [1_000_000, 946_400, 590_000, 486_200, 420_000, 400_000];
 const STATUS_WEIGHTS = [6289, 1237, 495, 225];
 
 /** December 2026, day by day: revenue in thousands of rupees, and order counts. */
@@ -33,11 +33,11 @@ const Q_STATUS = [4445, 874, 350, 159];
 
 /** The newest orders, exactly as listed in the design. */
 const DESIGN_ORDERS: { name: string; product: string; total: number; status: OrderBucket }[] = [
-  { name: 'Sofia Rivera', product: 'Stylish Sunglasses', total: 999, status: 'Cancelled' },
-  { name: 'Noah Kim', product: 'Steel Water Bottle', total: 599, status: 'Delivered' },
-  { name: 'Maya Patel', product: 'Laptop Backpack', total: 5899, status: 'Processing' },
-  { name: 'Ethan Brooks', product: 'Running Shoes', total: 2765, status: 'Shipped' },
-  { name: 'Olivia Bennett', product: 'Smart Watch', total: 3999, status: 'Delivered' },
+  { name: 'Sofia Rivera', product: 'Designer Evening Gown', total: 5999, status: 'Cancelled' },
+  { name: 'Noah Kim', product: 'Traditional Necklace Set', total: 1899, status: 'Delivered' },
+  { name: 'Maya Patel', product: 'Embroidered Kurta Set', total: 2799, status: 'Processing' },
+  { name: 'Ethan Brooks', product: 'Long Hooded Knit Cardigan', total: 3299, status: 'Shipped' },
+  { name: 'Olivia Bennett', product: 'Traditional Silk Saree', total: 4499, status: 'Delivered' },
 ];
 const LAST_DAY = '2026-12-31';
 /** Order numbers run from 1 here, so the newest sample order is CL-8246. */
@@ -175,17 +175,13 @@ const CUSTOMERS = [
 
 const ITEMS: readonly { name: string; price: number }[] = [
   ...SAMPLE_PRODUCTS,
-  { name: 'Laptop Backpack', price: 1999 },
-  { name: 'Steel Water Bottle', price: 499 },
-  { name: 'Stylish Sunglasses', price: 1499 },
-  { name: 'Ceramic Flower Vase', price: 899 },
-  { name: 'Matte Lipstick Set', price: 299 },
+  { name: 'Everyday Casual Outfit', price: 2199 },
 ];
 
 const PAYMENTS = ['UPI', 'Credit / Debit Card', 'Cash on Delivery'];
 
 function sampleProduct(name: string, price: number): Product {
-  return { id: `sample-${name}`, name, category: 'electronics', image: '', description: '', price, originalPrice: price, rating: 0, reviews: 0, trending: false };
+  return { id: `sample-${name}`, name, category: 'dresses-gowns', image: '', description: '', price, originalPrice: price, rating: 0, reviews: 0, trending: false };
 }
 
 const orderCache = new Map<string, SampleOrder[]>();

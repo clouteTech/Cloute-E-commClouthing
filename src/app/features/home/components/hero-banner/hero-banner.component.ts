@@ -1,51 +1,18 @@
-import { Component, DestroyRef, inject, signal } from '@angular/core';
+import { Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { LucideArrowRight, LucideChevronLeft, LucideChevronRight } from '@lucide/angular';
+import { LucideArrowRight } from '@lucide/angular';
 
-interface Slide {
-  eyebrow: string;
-  title: [string, string];
-  text: string;
-  cta: string;
-  category: string | null;
-  image: string;
-}
-
-const AUTOPLAY_MS = 6000;
-
+/** Home hero: heading, two calls to action and a mosaic of real fashion photographs. */
 @Component({
   selector: 'app-hero-banner',
-  imports: [RouterLink, LucideArrowRight, LucideChevronLeft, LucideChevronRight],
+  imports: [RouterLink, LucideArrowRight],
   templateUrl: './hero-banner.component.html',
-  host: {
-    class: 'block',
-    '(mouseenter)': 'paused = true',
-    '(mouseleave)': 'paused = false',
-    '(focusin)': 'paused = true',
-    '(focusout)': 'paused = false',
-  },
+  host: { class: 'block' },
 })
 export class HeroBannerComponent {
-  protected readonly slides: Slide[] = [
-    { eyebrow: 'New in at CLOUTE', title: ['Live Better,', 'Shop Smarter'], text: 'Discover premium products for your everyday life.', cta: 'Explore Now', category: null, image: '/assets/images/banners/hero-living-room.webp' },
-    { eyebrow: 'Kitchen favourites', title: ['Cook Fresh,', 'Serve in Style'], text: 'Everyday essentials that make your kitchen a joy.', cta: 'Shop Kitchen', category: 'kitchen', image: '/assets/images/banners/hero-kitchen.webp' },
-    { eyebrow: 'Home & Living', title: ['Cosy Corners,', 'Made Yours'], text: 'Warm accents for calm evenings at home.', cta: 'Shop Home', category: 'home-living', image: '/assets/images/banners/hero-cosy-home.webp' },
+  protected readonly photos = [
+    { src: '/assets/images/fashion/saree.webp', alt: 'Woman wearing a crimson silk saree with gold zari', class: 'row-span-2' },
+    { src: '/assets/images/fashion/gown.webp', alt: 'Woman wearing a red satin evening gown', class: 'row-span-2 mt-8' },
+    { src: '/assets/images/fashion/kurta-set.webp', alt: 'Woman wearing a blue embroidered kurta set', class: 'row-span-2 hidden sm:block' },
   ];
-
-  readonly index = signal(0);
-  protected paused = false;
-
-  constructor() {
-    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (!reducedMotion) {
-      const timer = setInterval(() => {
-        if (!this.paused) this.move(1);
-      }, AUTOPLAY_MS);
-      inject(DestroyRef).onDestroy(() => clearInterval(timer));
-    }
-  }
-
-  protected move(step: number): void {
-    this.index.update((i) => (i + step + this.slides.length) % this.slides.length);
-  }
 }

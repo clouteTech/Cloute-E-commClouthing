@@ -78,7 +78,7 @@
         <app-price-summary [totals]="cart.summary()" />
         <p class="mt-3 text-xs text-muted">All taxes included. No hidden charges.</p>
         <button type="submit" form="checkout-form" class="btn-primary mt-4 w-full !py-3" [disabled]="placing() || delivery.checking() || delivery.quote()?.serviceable === false">{{ placing() ? 'Placing…' : 'Place Demo Order' }}</button>
-        <p class="mt-3 text-xs text-muted">Secure payment · 7-day returns</p>
+        <p class="mt-3 text-xs text-muted">Secure payment · 5-day returns</p>
       </aside>
     </div>
   } @else {

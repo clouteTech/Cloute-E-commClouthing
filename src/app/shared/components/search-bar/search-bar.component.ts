@@ -27,7 +27,7 @@ export class SearchBarComponent {
   }
 
   private showResults(): void {
-    if (this.navigation.activePath() !== '/shop') {
+    if (!/^\/(shop|new-arrivals|collections\/)/.test(this.navigation.activePath())) {
       void this.router.navigate(['/shop']);
     }
   }

@@ -7,6 +7,7 @@ import { PageHeaderComponent } from '../components/page-header.component';
 
 /** Preview circles only: primary, active menu, header. The live values are in src/themes.css. */
 const PREVIEW: Record<ThemeId, string[]> = {
+  rose: ['#a65d68', '#c9a24b', '#ffffff'],
   ocean: ['#004f59', '#168b8b', '#064f55'],
   forest: ['#174d3b', '#4f8a6e', '#deeee4'],
   earth: ['#583722', '#a77b55', '#e8d5b7'],

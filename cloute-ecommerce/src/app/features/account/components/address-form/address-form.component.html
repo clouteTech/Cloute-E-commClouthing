@@ -1,0 +1,41 @@
+<app-modal [heading]="address() ? 'Edit address' : 'Add new address'" (closed)="closed.emit()">
+  <form [formGroup]="form" (ngSubmit)="submit()" novalidate class="grid gap-4 text-sm">
+    <div class="grid gap-4 sm:grid-cols-2">
+      <label class="block font-semibold">Address type
+        <select class="field mt-1 font-normal" formControlName="label">
+          @for (t of types(); track t) { <option [value]="t">{{ t }}</option> }
+        </select>
+      </label>
+      <label class="block font-semibold">Full name
+        <input class="field mt-1 font-normal" formControlName="name" autocomplete="name" [attr.aria-invalid]="showError('name')" />
+        @if (showError('name')) { <span class="field-error block font-normal">Enter the recipient's name.</span> }
+      </label>
+    </div>
+    <label class="block font-semibold">Mobile number
+      <input class="field mt-1 font-normal" type="tel" formControlName="phone" autocomplete="tel" [attr.aria-invalid]="showError('phone')" />
+      @if (showError('phone')) { <span class="field-error block font-normal">Enter a valid 10-digit Indian mobile number.</span> }
+    </label>
+    <label class="block font-semibold">Street address
+      <input class="field mt-1 font-normal" formControlName="line" autocomplete="street-address" [attr.aria-invalid]="showError('line')" />
+      @if (showError('line')) { <span class="field-error block font-normal">Enter the street address.</span> }
+    </label>
+    <div class="grid gap-4 sm:grid-cols-3">
+      <label class="block font-semibold">City
+        <input class="field mt-1 font-normal" formControlName="city" autocomplete="address-level2" [attr.aria-invalid]="showError('city')" />
+        @if (showError('city')) { <span class="field-error block font-normal">Enter the city.</span> }
+      </label>
+      <label class="block font-semibold">State
+        <input class="field mt-1 font-normal" formControlName="state" autocomplete="address-level1" [attr.aria-invalid]="showError('state')" />
+        @if (showError('state')) { <span class="field-error block font-normal">Enter the state.</span> }
+      </label>
+      <label class="block font-semibold">Postal code
+        <input class="field mt-1 font-normal" inputmode="numeric" formControlName="pincode" autocomplete="postal-code" [attr.aria-invalid]="showError('pincode')" />
+        @if (showError('pincode')) { <span class="field-error block font-normal">Enter a 6-digit postal code.</span> }
+      </label>
+    </div>
+    <div class="mt-1 flex flex-wrap justify-end gap-3">
+      <button type="button" class="btn-light border border-line" (click)="closed.emit()">Cancel</button>
+      <button type="submit" class="btn-primary">{{ address() ? 'Save address' : 'Add address' }}</button>
+    </div>
+  </form>
+</app-modal>

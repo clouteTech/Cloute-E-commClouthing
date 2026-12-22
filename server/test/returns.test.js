@@ -31,7 +31,7 @@ before(async () => {
   db = openDatabase(':memory:');
   await ensureAdmin(db, { name: 'Admin', email: 'admin@test.local', password: 'admin-password-1' });
   // UK 10 is out of stock in this test catalogue, as an inventory feed would mark it.
-  const products = JSON.parse(readFileSync(new URL('../data/catalogue.json', import.meta.url), 'utf8'))
+  const products = JSON.parse(readFileSync(new URL('./fixtures/catalogue.json', import.meta.url), 'utf8'))
     .map((p) => (p.id === 'running-shoes' ? { ...p, unavailable: ['UK 10'] } : p));
   server = createApp(db, products);
   await new Promise((done) => server.listen(0, '127.0.0.1', done));

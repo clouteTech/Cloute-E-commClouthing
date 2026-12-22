@@ -7,9 +7,13 @@ const guarded = { canActivate: [authGuard] };
 const info = () => import('./features/info/info.component').then((m) => m.InfoComponent);
 
 export const routes: Routes = [
-  { path: '', component: HomeComponent, title: 'CLOUTE Technology | Online Store' },
-  { path: 'shop', title: 'Shop | CLOUTE', loadComponent: () => import('./features/shop/shop.component').then((m) => m.ShopComponent) },
-  { path: 'categories', title: 'Categories | CLOUTE', loadComponent: () => import('./features/categories/categories-page.component').then((m) => m.CategoriesPageComponent) },
+  { path: '', component: HomeComponent, title: "CLOUTE | Women's Fashion & Jewellery" },
+  { path: 'new-arrivals', title: 'New Arrivals | CLOUTE', data: { onlyNew: true }, loadComponent: () => import('./features/shop/shop.component').then((m) => m.ShopComponent) },
+  { path: 'collections', title: 'Collections | CLOUTE', loadComponent: () => import('./features/collections/collections-page.component').then((m) => m.CollectionsPageComponent) },
+  { path: 'collections/:category', title: 'Collection | CLOUTE', loadComponent: () => import('./features/shop/shop.component').then((m) => m.ShopComponent) },
+  { path: 'categories', redirectTo: 'collections' },
+  { path: 'shop/:category', redirectTo: 'collections/:category' },
+  { path: 'shop', title: "Shop Women's Fashion | CLOUTE", loadComponent: () => import('./features/shop/shop.component').then((m) => m.ShopComponent) },
   { path: 'product/:id', title: 'Product | CLOUTE', loadComponent: () => import('./features/product-details/product-details.component').then((m) => m.ProductDetailsComponent) },
   { path: 'cart', title: 'Shopping Bag | CLOUTE', loadComponent: () => import('./features/shopping-bag/shopping-bag.component').then((m) => m.ShoppingBagComponent) },
   { path: 'shopping-bag', redirectTo: 'cart' },
@@ -37,6 +41,7 @@ export const routes: Routes = [
   { path: 'track-order/:id', ...guarded, title: 'Track Order | CLOUTE', loadComponent: () => import('./features/order-tracking/order-tracking.component').then((m) => m.OrderTrackingComponent) },
   { path: 'returns', title: 'Returns & Refunds | CLOUTE', loadComponent: info, data: { topic: 'returns' } },
   { path: 'shipping', title: 'Shipping Policy | CLOUTE', loadComponent: info, data: { topic: 'shipping' } },
+  { path: 'terms', title: 'Terms & Conditions | CLOUTE', loadComponent: info, data: { topic: 'terms' } },
   { path: 'privacy', title: 'Privacy Policy | CLOUTE', loadComponent: info, data: { topic: 'privacy' } },
   { path: 'admin', canActivate: [adminGuard], loadChildren: () => import('./features/admin/admin.routes').then((m) => m.ADMIN_ROUTES) },
   { path: '**', redirectTo: '' },

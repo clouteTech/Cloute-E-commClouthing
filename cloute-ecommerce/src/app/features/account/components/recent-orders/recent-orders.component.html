@@ -1,0 +1,35 @@
+<section class="panel p-4 sm:p-6" aria-labelledby="recent-heading">
+  <div class="flex flex-wrap items-center justify-between gap-3">
+    <h2 id="recent-heading" class="text-lg font-semibold">Recent orders</h2>
+    <a routerLink="/orders" class="inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-primary hover:underline">View all orders <svg lucideArrowRight [size]="14"></svg></a>
+  </div>
+
+  @if (recent().length) {
+    <ul class="mt-2 divide-y divide-line">
+      @for (order of recent(); track order.id) {
+        <li class="flex flex-wrap items-center gap-x-4 gap-y-3 py-4">
+          @let first = order.lines[0];
+          @if (first) {
+            <img [src]="first.product.image" [alt]="first.product.name" class="size-14 shrink-0 rounded-lg border border-line bg-white object-contain" />
+          } @else {
+            <span class="size-14 shrink-0 rounded-lg border border-line bg-section" aria-hidden="true"></span>
+          }
+          <div class="min-w-0 flex-1 basis-40">
+            <p class="truncate font-semibold">{{ first ? first.product.name : 'Order items unavailable' }}@if (order.lines.length > 1) { <span class="font-normal text-muted"> +{{ order.lines.length - 1 }} more</span> }</p>
+            <p class="text-xs text-muted">#{{ order.id }} · {{ order.placedAt | date: 'd MMM y' }}</p>
+          </div>
+          <p class="font-semibold sm:w-24 sm:text-right">{{ order.summary.total | currency: 'INR' : 'symbol' : '1.0-0' }}</p>
+          <span class="rounded-full px-3 py-1 text-xs font-semibold" [class]="badge(status(order))">{{ status(order) }}</span>
+          <a [routerLink]="['/track-order', order.id]" class="btn-outline min-h-11 py-2">Track Order</a>
+        </li>
+      }
+    </ul>
+  } @else if (!loaded()) {
+    <p class="mt-4 p-6 text-center text-sm text-muted">Loading your orders…</p>
+  } @else {
+    <div class="mt-4 rounded-xl bg-section p-6 text-center text-sm">
+      <p class="text-muted">You have not placed any orders yet.</p>
+      <a routerLink="/shop" class="btn-primary mt-3">Start shopping</a>
+    </div>
+  }
+</section>

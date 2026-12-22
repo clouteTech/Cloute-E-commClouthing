@@ -1,191 +1,2238 @@
 [
   {
-    "id": "shoes",
-    "name": "Shoes",
-    "category": "sports",
-    "image": "/assets/images/products/shoes.webp",
-    "description": "Lightweight white trainers with grey overlays and blue accents, cushioned for all-day comfort.",
-    "price": 3999,
-    "originalPrice": 6000,
-    "rating": 4.5,
-    "reviews": 1200,
-    "trending": true
-  },
-  {
-    "id": "premium-fragrance",
-    "name": "Premium Fragrances",
-    "category": "beauty",
-    "image": "/assets/images/products/premium-fragrance.webp",
-    "description": "A pair of everyday fragrances for day and evening wear.",
-    "price": 499,
-    "originalPrice": 999,
-    "rating": 4.3,
-    "reviews": 64,
-    "trending": false
-  },
-  {
-    "id": "smart-watch",
-    "name": "Smart Watch",
-    "category": "electronics",
-    "image": "/assets/images/products/smart-watch.webp",
-    "fit": "contain",
-    "description": "Digital sports watch with a bright display, stopwatch and a comfortable strap.",
-    "price": 3999,
-    "originalPrice": 5999,
-    "rating": 4.5,
-    "reviews": 856,
-    "trending": true
-  },
-  {
-    "id": "laptop-backpack",
-    "name": "Laptop Backpack",
-    "category": "fashion",
-    "image": "/assets/images/products/laptop-backpack.webp",
-    "fit": "contain",
-    "description": "Padded backpack with a laptop sleeve and several organiser pockets.",
-    "price": 1999,
-    "originalPrice": 2999,
-    "rating": 4.5,
-    "reviews": 642,
-    "trending": true
-  },
-  {
-    "id": "running-shoes",
-    "name": "Running Shoes",
-    "category": "sports",
-    "image": "/assets/images/products/running-shoes.webp",
-    "description": "Lightweight running shoes with a grippy sole and breathable upper.",
-    "price": 2999,
-    "originalPrice": 3999,
-    "rating": 4.5,
-    "reviews": 524,
+    "id": "designer-evening-gown",
+    "name": "Designer Evening Gown",
+    "category": "dresses-gowns",
+    "image": "/assets/images/fashion/gown.webp",
+    "description": "A floor-length satin gown in rich rust red, with a draped cowl neckline, delicate crossover back straps and a flowing A-line skirt that ends in a sweeping train.",
+    "price": 5999,
+    "originalPrice": 9999,
+    "rating": 4.7,
+    "reviews": 86,
     "trending": true,
+    "isNew": true,
     "sizes": [
-      "UK 7",
-      "UK 8",
-      "UK 9",
-      "UK 10"
+      "XS",
+      "S",
+      "M",
+      "L",
+      "XL",
+      "XXL"
+    ],
+    "colors": [
+      "Rust Red"
+    ],
+    "gallery": [
+      {
+        "src": "/assets/images/fashion/gown.webp",
+        "label": "Full look"
+      },
+      {
+        "src": "/assets/images/fashion/gown-detail-1.webp",
+        "label": "Upper detail"
+      },
+      {
+        "src": "/assets/images/fashion/gown-detail-2.webp",
+        "label": "Lower detail"
+      }
+    ],
+    "specs": [
+      {
+        "label": "Fabric",
+        "value": "Stretch satin with soft lining"
+      },
+      {
+        "label": "Fit",
+        "value": "Fitted bodice, A-line skirt with train"
+      },
+      {
+        "label": "Length",
+        "value": "Floor length"
+      },
+      {
+        "label": "Neckline",
+        "value": "Draped cowl neck"
+      },
+      {
+        "label": "Closure",
+        "value": "Adjustable crossover straps"
+      },
+      {
+        "label": "Care",
+        "value": "Dry clean recommended"
+      }
+    ],
+    "badge": "New"
+  },
+  {
+    "id": "traditional-silk-saree",
+    "name": "Traditional Silk Saree",
+    "category": "sarees",
+    "image": "/assets/images/fashion/saree.webp",
+    "description": "A crimson silk saree woven with gold zari motifs, a rich woven border and tasselled pallu, with a matching blouse piece.",
+    "price": 4499,
+    "originalPrice": 7499,
+    "rating": 4.8,
+    "reviews": 142,
+    "trending": true,
+    "isNew": false,
+    "sizes": [
+      "Free Size"
+    ],
+    "colors": [
+      "Crimson Red"
+    ],
+    "gallery": [
+      {
+        "src": "/assets/images/fashion/saree.webp",
+        "label": "Full look"
+      },
+      {
+        "src": "/assets/images/fashion/saree-detail-1.webp",
+        "label": "Upper detail"
+      },
+      {
+        "src": "/assets/images/fashion/saree-detail-2.webp",
+        "label": "Lower detail"
+      }
+    ],
+    "specs": [
+      {
+        "label": "Fabric",
+        "value": "Silk blend with gold zari weave"
+      },
+      {
+        "label": "Length",
+        "value": "5.5 m saree plus 0.8 m blouse piece"
+      },
+      {
+        "label": "Border",
+        "value": "Woven zari border with tassels"
+      },
+      {
+        "label": "Occasion",
+        "value": "Festive and wedding wear"
+      },
+      {
+        "label": "Care",
+        "value": "Dry clean only"
+      }
+    ],
+    "badge": "Bestseller"
+  },
+  {
+    "id": "embroidered-kurta-set",
+    "name": "Embroidered Kurta Set",
+    "category": "kurtas-sets",
+    "image": "/assets/images/fashion/kurta-set.webp",
+    "description": "A royal blue kurta with delicate white floral embroidery, paired with matching embroidered palazzo trousers.",
+    "price": 2799,
+    "originalPrice": 4599,
+    "rating": 4.6,
+    "reviews": 98,
+    "trending": true,
+    "isNew": true,
+    "sizes": [
+      "XS",
+      "S",
+      "M",
+      "L",
+      "XL",
+      "XXL"
+    ],
+    "colors": [
+      "Royal Blue"
+    ],
+    "gallery": [
+      {
+        "src": "/assets/images/fashion/kurta-set.webp",
+        "label": "Full look"
+      },
+      {
+        "src": "/assets/images/fashion/kurta-set-detail-1.webp",
+        "label": "Upper detail"
+      },
+      {
+        "src": "/assets/images/fashion/kurta-set-detail-2.webp",
+        "label": "Lower detail"
+      }
+    ],
+    "specs": [
+      {
+        "label": "Fabric",
+        "value": "Soft viscose blend"
+      },
+      {
+        "label": "Includes",
+        "value": "Kurta and palazzo"
+      },
+      {
+        "label": "Work",
+        "value": "White floral thread embroidery"
+      },
+      {
+        "label": "Fit",
+        "value": "Straight kurta, wide-leg palazzo"
+      },
+      {
+        "label": "Care",
+        "value": "Gentle hand wash or dry clean"
+      }
+    ],
+    "badge": "New"
+  },
+  {
+    "id": "anarkali-kurta-set",
+    "name": "Anarkali Kurta Set",
+    "category": "kurtas-sets",
+    "image": "/assets/images/fashion/anarkali-set.webp",
+    "description": "A red printed anarkali kurta with sequin detailing and a rich gold border, with matching trousers and a chiffon dupatta.",
+    "price": 3499,
+    "originalPrice": 5799,
+    "rating": 4.7,
+    "reviews": 109,
+    "trending": true,
+    "isNew": false,
+    "sizes": [
+      "XS",
+      "S",
+      "M",
+      "L",
+      "XL",
+      "XXL"
+    ],
+    "colors": [
+      "Red"
+    ],
+    "gallery": [
+      {
+        "src": "/assets/images/fashion/anarkali-set.webp",
+        "label": "Full look"
+      },
+      {
+        "src": "/assets/images/fashion/anarkali-set-detail-1.webp",
+        "label": "Upper detail"
+      },
+      {
+        "src": "/assets/images/fashion/anarkali-set-detail-2.webp",
+        "label": "Lower detail"
+      }
+    ],
+    "specs": [
+      {
+        "label": "Fabric",
+        "value": "Georgette with sequin print and chiffon dupatta"
+      },
+      {
+        "label": "Includes",
+        "value": "Anarkali kurta, trousers and dupatta"
+      },
+      {
+        "label": "Fit",
+        "value": "Fitted bodice, flared skirt"
+      },
+      {
+        "label": "Sleeves",
+        "value": "Three-quarter"
+      },
+      {
+        "label": "Care",
+        "value": "Dry clean recommended"
+      }
     ]
   },
   {
-    "id": "water-bottle",
-    "name": "Steel Water Bottle",
-    "category": "sports",
-    "image": "/assets/images/products/water-bottle.webp",
-    "fit": "contain",
-    "description": "Durable steel bottle with a leak-resistant cap and protective base.",
-    "price": 999,
-    "originalPrice": 1499,
+    "id": "long-knit-cardigan",
+    "name": "Long Hooded Knit Cardigan",
+    "category": "winter-wear",
+    "image": "/assets/images/fashion/cardigan.webp",
+    "description": "A warm, textured knit cardigan in soft grey with a hood, patch pockets and a relaxed full-length cut.",
+    "price": 3299,
+    "originalPrice": 5499,
     "rating": 4.5,
-    "reviews": 421,
-    "trending": true
+    "reviews": 64,
+    "trending": true,
+    "isNew": false,
+    "sizes": [
+      "XS",
+      "S",
+      "M",
+      "L",
+      "XL",
+      "XXL"
+    ],
+    "colors": [
+      "Heather Grey"
+    ],
+    "gallery": [
+      {
+        "src": "/assets/images/fashion/cardigan.webp",
+        "label": "Full look"
+      },
+      {
+        "src": "/assets/images/fashion/cardigan-detail-1.webp",
+        "label": "Upper detail"
+      },
+      {
+        "src": "/assets/images/fashion/cardigan-detail-2.webp",
+        "label": "Lower detail"
+      }
+    ],
+    "specs": [
+      {
+        "label": "Fabric",
+        "value": "Textured acrylic-wool blend knit"
+      },
+      {
+        "label": "Fit",
+        "value": "Relaxed, full length"
+      },
+      {
+        "label": "Features",
+        "value": "Hood, patch pockets, button front"
+      },
+      {
+        "label": "Season",
+        "value": "Winter"
+      },
+      {
+        "label": "Care",
+        "value": "Hand wash cold; dry flat"
+      }
+    ]
   },
   {
-    "id": "sunglasses",
-    "name": "Stylish Sunglasses",
-    "category": "fashion",
-    "image": "/assets/images/products/sunglasses.webp",
-    "description": "Metal-frame aviator sunglasses with tinted lenses.",
-    "price": 1499,
-    "originalPrice": 2499,
-    "rating": 4.5,
-    "reviews": 703,
-    "trending": true
-  },
-  {
-    "id": "headphones",
-    "name": "Studio Headphones",
-    "category": "electronics",
-    "image": "/assets/images/products/headphones.webp",
-    "description": "Over-ear headphones with deep bass and soft ear cushions.",
-    "price": 2499,
-    "originalPrice": 4999,
-    "rating": 4.6,
-    "reviews": 932,
-    "trending": false
-  },
-  {
-    "id": "ceramic-vase",
-    "name": "Ceramic Flower Vase",
-    "category": "home-living",
-    "image": "/assets/images/products/ceramic-vase.webp",
-    "description": "Matte ceramic vase that suits dining tables and shelves.",
-    "price": 899,
-    "originalPrice": 1299,
-    "rating": 4.3,
-    "reviews": 218,
-    "trending": false
-  },
-  {
-    "id": "lipstick",
-    "name": "Matte Lipstick Set",
-    "category": "beauty",
-    "image": "/assets/images/products/lipstick.webp",
-    "description": "Three long-wearing matte shades for everyday and evening looks.",
-    "price": 799,
-    "originalPrice": 1199,
+    "id": "everyday-casual-outfit",
+    "name": "Everyday Casual Outfit",
+    "category": "casual-wear",
+    "image": "/assets/images/fashion/casual-outfit.webp",
+    "description": "An easy everyday look: an olive shirt-jacket over a soft beige top, with straight-fit frayed-hem jeans.",
+    "price": 2199,
+    "originalPrice": 3499,
     "rating": 4.4,
-    "reviews": 367,
-    "trending": false
+    "reviews": 57,
+    "trending": false,
+    "isNew": true,
+    "sizes": [
+      "XS",
+      "S",
+      "M",
+      "L",
+      "XL",
+      "XXL"
+    ],
+    "colors": [
+      "Olive and Beige"
+    ],
+    "gallery": [
+      {
+        "src": "/assets/images/fashion/casual-outfit.webp",
+        "label": "Full look"
+      },
+      {
+        "src": "/assets/images/fashion/casual-outfit-detail-1.webp",
+        "label": "Upper detail"
+      },
+      {
+        "src": "/assets/images/fashion/casual-outfit-detail-2.webp",
+        "label": "Lower detail"
+      }
+    ],
+    "specs": [
+      {
+        "label": "Includes",
+        "value": "Shirt-jacket, top and jeans"
+      },
+      {
+        "label": "Fabric",
+        "value": "Cotton twill, jersey and stretch denim"
+      },
+      {
+        "label": "Fit",
+        "value": "Relaxed jacket, straight jeans"
+      },
+      {
+        "label": "Care",
+        "value": "Machine wash cold"
+      }
+    ],
+    "badge": "New"
   },
   {
-    "id": "makeup-palette",
-    "name": "Blush Palette",
-    "category": "beauty",
-    "image": "/assets/images/products/makeup-palette.webp",
-    "description": "Blendable blush palette with a soft application brush.",
-    "price": 1199,
-    "originalPrice": 1599,
-    "rating": 4.2,
-    "reviews": 154,
-    "trending": false
-  },
-  {
-    "id": "football",
-    "name": "Training Football",
-    "category": "sports",
-    "image": "/assets/images/products/football.webp",
-    "description": "Size 5 football with a stitched cover for practice sessions.",
-    "price": 1099,
-    "originalPrice": 1499,
-    "rating": 4.4,
-    "reviews": 289,
-    "trending": false
-  },
-  {
-    "id": "teddy-bear",
-    "name": "Plush Teddy Bear",
-    "category": "toys",
-    "image": "/assets/images/products/teddy-bear.webp",
-    "description": "Soft plush bear with child-safe stitching.",
-    "price": 699,
-    "originalPrice": 999,
-    "rating": 4.8,
-    "reviews": 512,
-    "trending": false
-  },
-  {
-    "id": "tea-set",
-    "name": "Clay Tea Set",
-    "category": "kitchen",
-    "image": "/assets/images/products/tea-set.webp",
-    "description": "Hand-finished teapot with cups for a slow evening brew.",
+    "id": "traditional-necklace-set",
+    "name": "Traditional Necklace Set",
+    "category": "jewellery",
+    "image": "/assets/images/fashion/jewellery-set.webp",
+    "description": "A gold-tone choker necklace with red stones and pearl drops, with matching earrings. Made for festive and wedding wear.",
     "price": 1899,
-    "originalPrice": 2599,
-    "rating": 4.6,
-    "reviews": 176,
-    "trending": false
+    "originalPrice": 3299,
+    "rating": 4.7,
+    "reviews": 121,
+    "trending": true,
+    "isNew": true,
+    "type": "Necklace set",
+    "colors": [
+      "Gold"
+    ],
+    "gallery": [
+      {
+        "src": "/assets/images/fashion/jewellery-set.webp",
+        "label": "Full set"
+      },
+      {
+        "src": "/assets/images/fashion/jewellery-set-detail-1.webp",
+        "label": "Necklace detail"
+      },
+      {
+        "src": "/assets/images/fashion/jewellery-set-detail-2.webp",
+        "label": "Earrings detail"
+      }
+    ],
+    "specs": [
+      {
+        "label": "Type",
+        "value": "Necklace set"
+      },
+      {
+        "label": "Material",
+        "value": "Gold-tone alloy with faux pearls and red stones"
+      },
+      {
+        "label": "Includes",
+        "value": "Choker necklace and a pair of earrings"
+      },
+      {
+        "label": "Closure",
+        "value": "Adjustable dori tie"
+      },
+      {
+        "label": "Care",
+        "value": "Keep dry; store in the box"
+      }
+    ],
+    "badge": "New"
   },
   {
-    "id": "ceramic-bowl",
-    "name": "Stoneware Serving Bowl",
-    "category": "kitchen",
-    "image": "/assets/images/products/ceramic-bowl.webp",
-    "description": "Speckled stoneware bowl for snacks, fruit and salads.",
-    "price": 549,
-    "originalPrice": 799,
+    "id": "elegant-party-wear-gown",
+    "name": "Elegant Party Wear Gown",
+    "category": "dresses-gowns",
+    "image": "/assets/images/fashion/elegant-party-wear-gown.webp",
+    "description": "An off-shoulder satin ball gown in bright sky blue, with lace appliqué on the bodice and long sheer lace sleeves above a full, floor-length skirt.",
+    "price": 6499,
+    "originalPrice": 10999,
+    "rating": 4.6,
+    "reviews": 73,
+    "trending": true,
+    "isNew": false,
+    "sizes": [
+      "XS",
+      "S",
+      "M",
+      "L",
+      "XL",
+      "XXL"
+    ],
+    "colors": [
+      "Sky Blue"
+    ],
+    "gallery": [
+      {
+        "src": "/assets/images/fashion/elegant-party-wear-gown.webp",
+        "label": "Full look"
+      }
+    ],
+    "specs": [
+      {
+        "label": "Fabric",
+        "value": "Satin with lace appliqué"
+      },
+      {
+        "label": "Fit",
+        "value": "Fitted bodice, full ball skirt"
+      },
+      {
+        "label": "Length",
+        "value": "Floor length"
+      },
+      {
+        "label": "Neckline",
+        "value": "Off-shoulder"
+      },
+      {
+        "label": "Sleeves",
+        "value": "Full sleeve, sheer lace"
+      },
+      {
+        "label": "Care",
+        "value": "Dry clean only"
+      }
+    ],
+    "badge": "Bestseller"
+  },
+  {
+    "id": "tie-strap-maxi-dress",
+    "name": "Tie-Strap Tiered Maxi Dress",
+    "category": "dresses-gowns",
+    "image": "/assets/images/fashion/tie-strap-maxi-dress.webp",
+    "description": "A flowing dusty-rose maxi dress with a ruched bodice, knotted shoulder ties and a tiered, ruffle-trimmed skirt.",
+    "price": 2999,
+    "originalPrice": 4999,
+    "rating": 4.5,
+    "reviews": 64,
+    "trending": true,
+    "isNew": true,
+    "sizes": [
+      "XS",
+      "S",
+      "M",
+      "L",
+      "XL",
+      "XXL"
+    ],
+    "colors": [
+      "Dusty Rose"
+    ],
+    "gallery": [
+      {
+        "src": "/assets/images/fashion/tie-strap-maxi-dress.webp",
+        "label": "Full look"
+      },
+      {
+        "src": "/assets/images/fashion/tie-strap-maxi-dress-detail-1.webp",
+        "label": "Upper detail"
+      },
+      {
+        "src": "/assets/images/fashion/tie-strap-maxi-dress-detail-2.webp",
+        "label": "Lower detail"
+      }
+    ],
+    "specs": [
+      {
+        "label": "Fabric",
+        "value": "Lightweight chiffon with lining"
+      },
+      {
+        "label": "Fit",
+        "value": "Ruched bodice, flowing skirt"
+      },
+      {
+        "label": "Length",
+        "value": "Maxi"
+      },
+      {
+        "label": "Straps",
+        "value": "Tie-up shoulder straps"
+      },
+      {
+        "label": "Care",
+        "value": "Hand wash cold"
+      }
+    ],
+    "badge": "New"
+  },
+  {
+    "id": "ruffle-chiffon-maxi-dress",
+    "name": "Ruffle Chiffon Maxi Dress",
+    "category": "dresses-gowns",
+    "image": "/assets/images/fashion/ruffle-chiffon-maxi-dress.webp",
+    "description": "A sunny yellow maxi dress with slim straps and cascading diagonal ruffles across the bodice and skirt.",
+    "price": 3199,
+    "originalPrice": 5299,
+    "rating": 4.4,
+    "reviews": 58,
+    "trending": true,
+    "isNew": false,
+    "sizes": [
+      "XS",
+      "S",
+      "M",
+      "L",
+      "XL",
+      "XXL"
+    ],
+    "colors": [
+      "Sunshine Yellow"
+    ],
+    "gallery": [
+      {
+        "src": "/assets/images/fashion/ruffle-chiffon-maxi-dress.webp",
+        "label": "Full look"
+      },
+      {
+        "src": "/assets/images/fashion/ruffle-chiffon-maxi-dress-detail-1.webp",
+        "label": "Upper detail"
+      },
+      {
+        "src": "/assets/images/fashion/ruffle-chiffon-maxi-dress-detail-2.webp",
+        "label": "Lower detail"
+      }
+    ],
+    "specs": [
+      {
+        "label": "Fabric",
+        "value": "Soft chiffon with lining"
+      },
+      {
+        "label": "Fit",
+        "value": "Fitted bodice, flared skirt"
+      },
+      {
+        "label": "Length",
+        "value": "Maxi"
+      },
+      {
+        "label": "Neckline",
+        "value": "V-neck, slim straps"
+      },
+      {
+        "label": "Care",
+        "value": "Hand wash cold"
+      }
+    ]
+  },
+  {
+    "id": "satin-puff-sleeve-midi-dress",
+    "name": "Satin Puff-Sleeve Midi Dress",
+    "category": "dresses-gowns",
+    "image": "/assets/images/fashion/satin-puff-sleeve-midi-dress.webp",
+    "description": "A glossy orange satin midi dress with a square neckline, puffed sleeves with bow ties and a full, gathered skirt.",
+    "price": 3799,
+    "originalPrice": 6299,
+    "rating": 4.7,
+    "reviews": 91,
+    "trending": true,
+    "isNew": true,
+    "sizes": [
+      "XS",
+      "S",
+      "M",
+      "L",
+      "XL",
+      "XXL"
+    ],
+    "colors": [
+      "Burnt Orange"
+    ],
+    "gallery": [
+      {
+        "src": "/assets/images/fashion/satin-puff-sleeve-midi-dress.webp",
+        "label": "Full look"
+      },
+      {
+        "src": "/assets/images/fashion/satin-puff-sleeve-midi-dress-detail-1.webp",
+        "label": "Upper detail"
+      },
+      {
+        "src": "/assets/images/fashion/satin-puff-sleeve-midi-dress-detail-2.webp",
+        "label": "Lower detail"
+      }
+    ],
+    "specs": [
+      {
+        "label": "Fabric",
+        "value": "Satin with lining"
+      },
+      {
+        "label": "Fit",
+        "value": "Fitted waist, full skirt"
+      },
+      {
+        "label": "Length",
+        "value": "Midi"
+      },
+      {
+        "label": "Sleeves",
+        "value": "Puff sleeve with bow detail"
+      },
+      {
+        "label": "Care",
+        "value": "Dry clean recommended"
+      }
+    ],
+    "badge": "New"
+  },
+  {
+    "id": "olive-green-cotton-saree",
+    "name": "Olive Green Cotton Saree",
+    "category": "sarees",
+    "image": "/assets/images/fashion/olive-green-cotton-saree.webp",
+    "description": "A soft olive-green saree in a plain weave with tasselled pallu ends, worn with a matching half-sleeve blouse.",
+    "price": 1799,
+    "originalPrice": 2999,
     "rating": 4.3,
-    "reviews": 98,
-    "trending": false
+    "reviews": 49,
+    "trending": false,
+    "isNew": false,
+    "sizes": [
+      "Free Size"
+    ],
+    "colors": [
+      "Olive Green"
+    ],
+    "gallery": [
+      {
+        "src": "/assets/images/fashion/olive-green-cotton-saree.webp",
+        "label": "Full look"
+      },
+      {
+        "src": "/assets/images/fashion/olive-green-cotton-saree-detail-1.webp",
+        "label": "Upper detail"
+      },
+      {
+        "src": "/assets/images/fashion/olive-green-cotton-saree-detail-2.webp",
+        "label": "Lower detail"
+      }
+    ],
+    "specs": [
+      {
+        "label": "Fabric",
+        "value": "Cotton blend"
+      },
+      {
+        "label": "Length",
+        "value": "5.5 m saree plus blouse piece"
+      },
+      {
+        "label": "Pallu",
+        "value": "Tasselled ends"
+      },
+      {
+        "label": "Occasion",
+        "value": "Everyday and office wear"
+      },
+      {
+        "label": "Care",
+        "value": "Gentle machine wash"
+      }
+    ]
+  },
+  {
+    "id": "sky-blue-sequin-saree",
+    "name": "Sky Blue Sequin Party Wear Saree",
+    "category": "sarees",
+    "image": "/assets/images/fashion/sky-blue-sequin-saree.webp",
+    "description": "A sheer sky-blue saree with sequin and thread work in a scattered floral pattern and a matching embellished blouse.",
+    "price": 3999,
+    "originalPrice": 6999,
+    "rating": 4.6,
+    "reviews": 77,
+    "trending": true,
+    "isNew": true,
+    "sizes": [
+      "Free Size"
+    ],
+    "colors": [
+      "Sky Blue"
+    ],
+    "gallery": [
+      {
+        "src": "/assets/images/fashion/sky-blue-sequin-saree.webp",
+        "label": "Full look"
+      }
+    ],
+    "specs": [
+      {
+        "label": "Fabric",
+        "value": "Organza-style net with sequin work"
+      },
+      {
+        "label": "Length",
+        "value": "5.5 m saree plus blouse piece"
+      },
+      {
+        "label": "Work",
+        "value": "Sequin and thread embroidery"
+      },
+      {
+        "label": "Occasion",
+        "value": "Parties and receptions"
+      },
+      {
+        "label": "Care",
+        "value": "Dry clean only"
+      }
+    ],
+    "badge": "New"
+  },
+  {
+    "id": "green-zari-striped-saree",
+    "name": "Green Zari Striped Saree",
+    "category": "sarees",
+    "image": "/assets/images/fashion/green-zari-striped-saree.webp",
+    "description": "A deep green saree with gold zari stripes, a contrast purple paisley border, a pink edge line and tasselled pallu.",
+    "price": 5499,
+    "originalPrice": 8999,
+    "rating": 4.8,
+    "reviews": 118,
+    "trending": true,
+    "isNew": false,
+    "sizes": [
+      "Free Size"
+    ],
+    "colors": [
+      "Green and Purple"
+    ],
+    "gallery": [
+      {
+        "src": "/assets/images/fashion/green-zari-striped-saree.webp",
+        "label": "Full look"
+      },
+      {
+        "src": "/assets/images/fashion/green-zari-striped-saree-detail-1.webp",
+        "label": "Upper detail"
+      },
+      {
+        "src": "/assets/images/fashion/green-zari-striped-saree-detail-2.webp",
+        "label": "Lower detail"
+      }
+    ],
+    "specs": [
+      {
+        "label": "Fabric",
+        "value": "Cotton-silk blend with zari weave"
+      },
+      {
+        "label": "Length",
+        "value": "5.5 m saree plus blouse piece"
+      },
+      {
+        "label": "Border",
+        "value": "Woven paisley border"
+      },
+      {
+        "label": "Pallu",
+        "value": "Zari stripes with tassels"
+      },
+      {
+        "label": "Care",
+        "value": "Dry clean only"
+      }
+    ],
+    "badge": "Bestseller"
+  },
+  {
+    "id": "teal-embroidered-saree",
+    "name": "Teal Embroidered Border Saree",
+    "category": "sarees",
+    "image": "/assets/images/fashion/teal-embroidered-saree.webp",
+    "description": "A rich teal saree with a delicate embroidered border and scattered motifs, paired with a contrast pink embroidered blouse.",
+    "price": 4299,
+    "originalPrice": 7199,
+    "rating": 4.5,
+    "reviews": 66,
+    "trending": false,
+    "isNew": false,
+    "sizes": [
+      "Free Size"
+    ],
+    "colors": [
+      "Teal"
+    ],
+    "gallery": [
+      {
+        "src": "/assets/images/fashion/teal-embroidered-saree.webp",
+        "label": "Full look"
+      }
+    ],
+    "specs": [
+      {
+        "label": "Fabric",
+        "value": "Silk blend"
+      },
+      {
+        "label": "Length",
+        "value": "5.5 m saree plus blouse piece"
+      },
+      {
+        "label": "Work",
+        "value": "Embroidered border and motifs"
+      },
+      {
+        "label": "Occasion",
+        "value": "Festive and wedding wear"
+      },
+      {
+        "label": "Care",
+        "value": "Dry clean only"
+      }
+    ]
+  },
+  {
+    "id": "black-striped-pallu-saree",
+    "name": "Black Saree with Striped Pallu",
+    "category": "sarees",
+    "image": "/assets/images/fashion/black-striped-pallu-saree.webp",
+    "description": "A black cotton-style saree with a bold multicolour striped pallu finished with colourful tassels.",
+    "price": 1999,
+    "originalPrice": 3499,
+    "rating": 4.4,
+    "reviews": 52,
+    "trending": false,
+    "isNew": true,
+    "sizes": [
+      "Free Size"
+    ],
+    "colors": [
+      "Black"
+    ],
+    "gallery": [
+      {
+        "src": "/assets/images/fashion/black-striped-pallu-saree.webp",
+        "label": "Full look"
+      },
+      {
+        "src": "/assets/images/fashion/black-striped-pallu-saree-detail-1.webp",
+        "label": "Upper detail"
+      },
+      {
+        "src": "/assets/images/fashion/black-striped-pallu-saree-detail-2.webp",
+        "label": "Lower detail"
+      }
+    ],
+    "specs": [
+      {
+        "label": "Fabric",
+        "value": "Cotton blend"
+      },
+      {
+        "label": "Length",
+        "value": "5.5 m saree plus blouse piece"
+      },
+      {
+        "label": "Pallu",
+        "value": "Multicolour stripes with tassels"
+      },
+      {
+        "label": "Occasion",
+        "value": "Everyday and casual wear"
+      },
+      {
+        "label": "Care",
+        "value": "Gentle machine wash"
+      }
+    ],
+    "badge": "New"
+  },
+  {
+    "id": "mustard-banarasi-style-saree",
+    "name": "Mustard Silk Saree with Maroon Border",
+    "category": "sarees",
+    "image": "/assets/images/fashion/mustard-banarasi-style-saree.webp",
+    "description": "A mustard-yellow silk-look saree with gold zari figures, a deep maroon woven border and pallu, and a maroon blouse.",
+    "price": 5999,
+    "originalPrice": 9999,
+    "rating": 4.8,
+    "reviews": 133,
+    "trending": true,
+    "isNew": true,
+    "sizes": [
+      "Free Size"
+    ],
+    "colors": [
+      "Mustard and Maroon"
+    ],
+    "gallery": [
+      {
+        "src": "/assets/images/fashion/mustard-banarasi-style-saree.webp",
+        "label": "Full look"
+      },
+      {
+        "src": "/assets/images/fashion/mustard-banarasi-style-saree-detail-1.webp",
+        "label": "Upper detail"
+      },
+      {
+        "src": "/assets/images/fashion/mustard-banarasi-style-saree-detail-2.webp",
+        "label": "Lower detail"
+      }
+    ],
+    "specs": [
+      {
+        "label": "Fabric",
+        "value": "Silk blend with zari weave"
+      },
+      {
+        "label": "Length",
+        "value": "5.5 m saree plus blouse piece"
+      },
+      {
+        "label": "Border",
+        "value": "Maroon woven border with figures"
+      },
+      {
+        "label": "Occasion",
+        "value": "Weddings and festive wear"
+      },
+      {
+        "label": "Care",
+        "value": "Dry clean only"
+      }
+    ],
+    "badge": "New"
+  },
+  {
+    "id": "white-embroidered-kurta-set",
+    "name": "White Embroidered Kurta Set",
+    "category": "kurtas-sets",
+    "image": "/assets/images/fashion/white-embroidered-kurta-set.webp",
+    "description": "A white straight kurta with a gold-and-silver embroidered yoke, matching trousers and a sheer dupatta with a scalloped gold border.",
+    "price": 3299,
+    "originalPrice": 5499,
+    "rating": 4.7,
+    "reviews": 102,
+    "trending": true,
+    "isNew": true,
+    "sizes": [
+      "XS",
+      "S",
+      "M",
+      "L",
+      "XL",
+      "XXL"
+    ],
+    "colors": [
+      "White"
+    ],
+    "gallery": [
+      {
+        "src": "/assets/images/fashion/white-embroidered-kurta-set.webp",
+        "label": "Full look"
+      },
+      {
+        "src": "/assets/images/fashion/white-embroidered-kurta-set-detail-1.webp",
+        "label": "Upper detail"
+      },
+      {
+        "src": "/assets/images/fashion/white-embroidered-kurta-set-detail-2.webp",
+        "label": "Lower detail"
+      }
+    ],
+    "specs": [
+      {
+        "label": "Includes",
+        "value": "Kurta, trousers and dupatta"
+      },
+      {
+        "label": "Fabric",
+        "value": "Cotton silk blend with net dupatta"
+      },
+      {
+        "label": "Work",
+        "value": "Embroidered yoke and cuffs"
+      },
+      {
+        "label": "Fit",
+        "value": "Straight kurta, slim trousers"
+      },
+      {
+        "label": "Care",
+        "value": "Dry clean recommended"
+      }
+    ],
+    "badge": "New"
+  },
+  {
+    "id": "peach-organza-sleeve-kurta-set",
+    "name": "Peach A-Line Kurta Set",
+    "category": "kurtas-sets",
+    "image": "/assets/images/fashion/peach-organza-sleeve-kurta-set.webp",
+    "description": "A peach A-line kurta with a scalloped neckline and sheer embroidered flared sleeves, paired with straight palazzo-style trousers.",
+    "price": 2599,
+    "originalPrice": 4299,
+    "rating": 4.5,
+    "reviews": 71,
+    "trending": true,
+    "isNew": false,
+    "sizes": [
+      "XS",
+      "S",
+      "M",
+      "L",
+      "XL",
+      "XXL"
+    ],
+    "colors": [
+      "Peach"
+    ],
+    "gallery": [
+      {
+        "src": "/assets/images/fashion/peach-organza-sleeve-kurta-set.webp",
+        "label": "Full look"
+      },
+      {
+        "src": "/assets/images/fashion/peach-organza-sleeve-kurta-set-detail-1.webp",
+        "label": "Upper detail"
+      },
+      {
+        "src": "/assets/images/fashion/peach-organza-sleeve-kurta-set-detail-2.webp",
+        "label": "Lower detail"
+      }
+    ],
+    "specs": [
+      {
+        "label": "Includes",
+        "value": "Kurta and trousers"
+      },
+      {
+        "label": "Fabric",
+        "value": "Cotton with organza sleeve panels"
+      },
+      {
+        "label": "Work",
+        "value": "Floral embroidery on sleeves and yoke"
+      },
+      {
+        "label": "Fit",
+        "value": "A-line kurta, straight trousers"
+      },
+      {
+        "label": "Care",
+        "value": "Gentle hand wash"
+      }
+    ]
+  },
+  {
+    "id": "brown-anarkali-kurta-set",
+    "name": "Brown Pleated Anarkali Set",
+    "category": "kurtas-sets",
+    "image": "/assets/images/fashion/brown-anarkali-kurta-set.webp",
+    "description": "A chocolate-brown pleated anarkali kurta with full sleeves and a covered-button placket, with trousers and a printed kota-style dupatta.",
+    "price": 3899,
+    "originalPrice": 6499,
+    "rating": 4.7,
+    "reviews": 86,
+    "trending": true,
+    "isNew": false,
+    "sizes": [
+      "XS",
+      "S",
+      "M",
+      "L",
+      "XL",
+      "XXL"
+    ],
+    "colors": [
+      "Chocolate Brown"
+    ],
+    "gallery": [
+      {
+        "src": "/assets/images/fashion/brown-anarkali-kurta-set.webp",
+        "label": "Full look"
+      },
+      {
+        "src": "/assets/images/fashion/brown-anarkali-kurta-set-detail-1.webp",
+        "label": "Upper detail"
+      },
+      {
+        "src": "/assets/images/fashion/brown-anarkali-kurta-set-detail-2.webp",
+        "label": "Lower detail"
+      }
+    ],
+    "specs": [
+      {
+        "label": "Includes",
+        "value": "Anarkali kurta, trousers and dupatta"
+      },
+      {
+        "label": "Fabric",
+        "value": "Cotton with block-print dupatta"
+      },
+      {
+        "label": "Fit",
+        "value": "Fitted bodice, pleated flare"
+      },
+      {
+        "label": "Sleeves",
+        "value": "Full sleeve"
+      },
+      {
+        "label": "Care",
+        "value": "Hand wash cold"
+      }
+    ]
+  },
+  {
+    "id": "green-floral-embroidered-kurta-set",
+    "name": "Green Floral Embroidered Kurta Set",
+    "category": "kurtas-sets",
+    "image": "/assets/images/fashion/green-floral-embroidered-kurta-set.webp",
+    "description": "A sage-green kurta with floral sequin embroidery along the neckline and a diagonal panel, with straight trousers and a matching organza dupatta with tassels.",
+    "price": 4499,
+    "originalPrice": 7499,
+    "rating": 4.8,
+    "reviews": 95,
+    "trending": true,
+    "isNew": true,
+    "sizes": [
+      "XS",
+      "S",
+      "M",
+      "L",
+      "XL",
+      "XXL"
+    ],
+    "colors": [
+      "Sage Green"
+    ],
+    "gallery": [
+      {
+        "src": "/assets/images/fashion/green-floral-embroidered-kurta-set.webp",
+        "label": "Full look"
+      },
+      {
+        "src": "/assets/images/fashion/green-floral-embroidered-kurta-set-detail-1.webp",
+        "label": "Upper detail"
+      },
+      {
+        "src": "/assets/images/fashion/green-floral-embroidered-kurta-set-detail-2.webp",
+        "label": "Lower detail"
+      }
+    ],
+    "specs": [
+      {
+        "label": "Includes",
+        "value": "Kurta, trousers and dupatta"
+      },
+      {
+        "label": "Fabric",
+        "value": "Silk blend with organza dupatta"
+      },
+      {
+        "label": "Work",
+        "value": "Floral thread and sequin embroidery"
+      },
+      {
+        "label": "Fit",
+        "value": "Straight kurta, slim trousers"
+      },
+      {
+        "label": "Care",
+        "value": "Dry clean only"
+      }
+    ],
+    "badge": "New"
+  },
+  {
+    "id": "red-ajrakh-print-kurta-set",
+    "name": "Red Kurta Set with Printed Dupatta",
+    "category": "kurtas-sets",
+    "image": "/assets/images/fashion/red-ajrakh-print-kurta-set.webp",
+    "description": "A red straight kurta with a navy printed yoke and cuffs, matching printed trousers and a navy block-print dupatta.",
+    "price": 2999,
+    "originalPrice": 4999,
+    "rating": 4.5,
+    "reviews": 67,
+    "trending": false,
+    "isNew": false,
+    "sizes": [
+      "XS",
+      "S",
+      "M",
+      "L",
+      "XL",
+      "XXL"
+    ],
+    "colors": [
+      "Red and Navy"
+    ],
+    "gallery": [
+      {
+        "src": "/assets/images/fashion/red-ajrakh-print-kurta-set.webp",
+        "label": "Full look"
+      },
+      {
+        "src": "/assets/images/fashion/red-ajrakh-print-kurta-set-detail-1.webp",
+        "label": "Upper detail"
+      },
+      {
+        "src": "/assets/images/fashion/red-ajrakh-print-kurta-set-detail-2.webp",
+        "label": "Lower detail"
+      }
+    ],
+    "specs": [
+      {
+        "label": "Includes",
+        "value": "Kurta, trousers and dupatta"
+      },
+      {
+        "label": "Fabric",
+        "value": "Cotton"
+      },
+      {
+        "label": "Print",
+        "value": "Block-style print on yoke, trousers and dupatta"
+      },
+      {
+        "label": "Fit",
+        "value": "Straight kurta, slim trousers"
+      },
+      {
+        "label": "Care",
+        "value": "Machine wash cold"
+      }
+    ]
+  },
+  {
+    "id": "beige-double-breasted-coat",
+    "name": "Beige Double-Breasted Coat",
+    "category": "winter-wear",
+    "image": "/assets/images/fashion/beige-double-breasted-coat.webp",
+    "description": "A tailored beige double-breasted coat with notch lapels and a flap pocket, shown with a knit beanie and gloves.",
+    "price": 5999,
+    "originalPrice": 9999,
+    "rating": 4.6,
+    "reviews": 61,
+    "trending": true,
+    "isNew": true,
+    "sizes": [
+      "XS",
+      "S",
+      "M",
+      "L",
+      "XL",
+      "XXL"
+    ],
+    "colors": [
+      "Beige"
+    ],
+    "gallery": [
+      {
+        "src": "/assets/images/fashion/beige-double-breasted-coat.webp",
+        "label": "Full look"
+      },
+      {
+        "src": "/assets/images/fashion/beige-double-breasted-coat-detail-1.webp",
+        "label": "Upper detail"
+      },
+      {
+        "src": "/assets/images/fashion/beige-double-breasted-coat-detail-2.webp",
+        "label": "Lower detail"
+      }
+    ],
+    "specs": [
+      {
+        "label": "Fabric",
+        "value": "Wool-blend suiting"
+      },
+      {
+        "label": "Fit",
+        "value": "Tailored, mid-thigh length"
+      },
+      {
+        "label": "Closure",
+        "value": "Double-breasted buttons"
+      },
+      {
+        "label": "Lining",
+        "value": "Fully lined"
+      },
+      {
+        "label": "Care",
+        "value": "Dry clean only"
+      }
+    ],
+    "badge": "New"
+  },
+  {
+    "id": "camel-long-coat",
+    "name": "Camel Long Coat",
+    "category": "winter-wear",
+    "image": "/assets/images/fashion/camel-long-coat.webp",
+    "description": "A relaxed camel long coat with an open front and tie belt, shown with a cream fringed scarf and knit beanie.",
+    "price": 5499,
+    "originalPrice": 8999,
+    "rating": 4.5,
+    "reviews": 54,
+    "trending": true,
+    "isNew": false,
+    "sizes": [
+      "XS",
+      "S",
+      "M",
+      "L",
+      "XL",
+      "XXL"
+    ],
+    "colors": [
+      "Camel"
+    ],
+    "gallery": [
+      {
+        "src": "/assets/images/fashion/camel-long-coat.webp",
+        "label": "Full look"
+      },
+      {
+        "src": "/assets/images/fashion/camel-long-coat-detail-1.webp",
+        "label": "Upper detail"
+      },
+      {
+        "src": "/assets/images/fashion/camel-long-coat-detail-2.webp",
+        "label": "Lower detail"
+      }
+    ],
+    "specs": [
+      {
+        "label": "Fabric",
+        "value": "Wool-blend"
+      },
+      {
+        "label": "Fit",
+        "value": "Relaxed, below-hip length"
+      },
+      {
+        "label": "Closure",
+        "value": "Open front"
+      },
+      {
+        "label": "Lining",
+        "value": "Lined"
+      },
+      {
+        "label": "Care",
+        "value": "Dry clean only"
+      }
+    ]
+  },
+  {
+    "id": "cream-ribbed-knit-sweater",
+    "name": "Cream Ribbed Knit Sweater",
+    "category": "winter-wear",
+    "image": "/assets/images/fashion/cream-ribbed-knit-sweater.webp",
+    "description": "A cream knit sweater with a mock neck, ribbed and waffle panels and relaxed drop shoulders.",
+    "price": 2499,
+    "originalPrice": 3999,
+    "rating": 4.6,
+    "reviews": 88,
+    "trending": true,
+    "isNew": true,
+    "sizes": [
+      "XS",
+      "S",
+      "M",
+      "L",
+      "XL",
+      "XXL"
+    ],
+    "colors": [
+      "Cream"
+    ],
+    "gallery": [
+      {
+        "src": "/assets/images/fashion/cream-ribbed-knit-sweater.webp",
+        "label": "Full look"
+      },
+      {
+        "src": "/assets/images/fashion/cream-ribbed-knit-sweater-detail-1.webp",
+        "label": "Upper detail"
+      },
+      {
+        "src": "/assets/images/fashion/cream-ribbed-knit-sweater-detail-2.webp",
+        "label": "Lower detail"
+      }
+    ],
+    "specs": [
+      {
+        "label": "Fabric",
+        "value": "Soft knit"
+      },
+      {
+        "label": "Fit",
+        "value": "Relaxed"
+      },
+      {
+        "label": "Neckline",
+        "value": "Mock neck"
+      },
+      {
+        "label": "Sleeves",
+        "value": "Full sleeve with ribbed cuffs"
+      },
+      {
+        "label": "Care",
+        "value": "Hand wash cold, dry flat"
+      }
+    ],
+    "badge": "New"
+  },
+  {
+    "id": "red-heart-knit-sweater",
+    "name": "Red Heart Knit Sweater",
+    "category": "winter-wear",
+    "image": "/assets/images/fashion/red-heart-knit-sweater.webp",
+    "description": "A red knit pullover with scattered white heart motifs, a white collar layer and contrast ribbed hems.",
+    "price": 1999,
+    "originalPrice": 3299,
+    "rating": 4.4,
+    "reviews": 69,
+    "trending": false,
+    "isNew": true,
+    "sizes": [
+      "XS",
+      "S",
+      "M",
+      "L",
+      "XL",
+      "XXL"
+    ],
+    "colors": [
+      "Red"
+    ],
+    "gallery": [
+      {
+        "src": "/assets/images/fashion/red-heart-knit-sweater.webp",
+        "label": "Full look"
+      },
+      {
+        "src": "/assets/images/fashion/red-heart-knit-sweater-detail-1.webp",
+        "label": "Upper detail"
+      },
+      {
+        "src": "/assets/images/fashion/red-heart-knit-sweater-detail-2.webp",
+        "label": "Lower detail"
+      }
+    ],
+    "specs": [
+      {
+        "label": "Fabric",
+        "value": "Soft knit"
+      },
+      {
+        "label": "Fit",
+        "value": "Regular"
+      },
+      {
+        "label": "Neckline",
+        "value": "Crew neck"
+      },
+      {
+        "label": "Sleeves",
+        "value": "Full sleeve with contrast cuffs"
+      },
+      {
+        "label": "Care",
+        "value": "Hand wash cold"
+      }
+    ],
+    "badge": "New"
+  },
+  {
+    "id": "navy-quilted-puffer-jacket",
+    "name": "Navy Quilted Puffer Jacket",
+    "category": "winter-wear",
+    "image": "/assets/images/fashion/navy-quilted-puffer-jacket.webp",
+    "description": "A navy quilted puffer jacket with a stand collar, front zip and side pockets, in a cropped, easy fit.",
+    "price": 3499,
+    "originalPrice": 5499,
+    "rating": 4.5,
+    "reviews": 76,
+    "trending": true,
+    "isNew": false,
+    "sizes": [
+      "XS",
+      "S",
+      "M",
+      "L",
+      "XL",
+      "XXL"
+    ],
+    "colors": [
+      "Navy"
+    ],
+    "gallery": [
+      {
+        "src": "/assets/images/fashion/navy-quilted-puffer-jacket.webp",
+        "label": "Full look"
+      },
+      {
+        "src": "/assets/images/fashion/navy-quilted-puffer-jacket-detail-1.webp",
+        "label": "Upper detail"
+      },
+      {
+        "src": "/assets/images/fashion/navy-quilted-puffer-jacket-detail-2.webp",
+        "label": "Lower detail"
+      }
+    ],
+    "specs": [
+      {
+        "label": "Fabric",
+        "value": "Water-resistant shell with padded fill"
+      },
+      {
+        "label": "Fit",
+        "value": "Regular, hip length"
+      },
+      {
+        "label": "Closure",
+        "value": "Front zip"
+      },
+      {
+        "label": "Pockets",
+        "value": "Two side pockets"
+      },
+      {
+        "label": "Care",
+        "value": "Machine wash cold"
+      }
+    ]
+  },
+  {
+    "id": "brown-double-breasted-long-coat",
+    "name": "Brown Double-Breasted Long Coat",
+    "category": "winter-wear",
+    "image": "/assets/images/fashion/brown-double-breasted-long-coat.webp",
+    "description": "A chocolate-brown double-breasted long coat with wide lapels, a tie belt and a contrasting red lining.",
+    "price": 6299,
+    "originalPrice": 10499,
+    "rating": 4.7,
+    "reviews": 97,
+    "trending": true,
+    "isNew": false,
+    "sizes": [
+      "XS",
+      "S",
+      "M",
+      "L",
+      "XL",
+      "XXL"
+    ],
+    "colors": [
+      "Chocolate Brown"
+    ],
+    "gallery": [
+      {
+        "src": "/assets/images/fashion/brown-double-breasted-long-coat.webp",
+        "label": "Full look"
+      },
+      {
+        "src": "/assets/images/fashion/brown-double-breasted-long-coat-detail-1.webp",
+        "label": "Upper detail"
+      },
+      {
+        "src": "/assets/images/fashion/brown-double-breasted-long-coat-detail-2.webp",
+        "label": "Lower detail"
+      }
+    ],
+    "specs": [
+      {
+        "label": "Fabric",
+        "value": "Wool-blend"
+      },
+      {
+        "label": "Fit",
+        "value": "Relaxed, knee length"
+      },
+      {
+        "label": "Closure",
+        "value": "Double-breasted buttons with belt"
+      },
+      {
+        "label": "Lining",
+        "value": "Red lining"
+      },
+      {
+        "label": "Care",
+        "value": "Dry clean only"
+      }
+    ],
+    "badge": "Bestseller"
+  },
+  {
+    "id": "brown-cable-knit-sweater",
+    "name": "Brown Cable-Knit Sweater",
+    "category": "winter-wear",
+    "image": "/assets/images/fashion/brown-cable-knit-sweater.webp",
+    "description": "A chocolate-brown cable-knit sweater with a crew neck and ribbed cuffs, in a regular fit.",
+    "price": 2799,
+    "originalPrice": 4499,
+    "rating": 4.6,
+    "reviews": 73,
+    "trending": false,
+    "isNew": false,
+    "sizes": [
+      "XS",
+      "S",
+      "M",
+      "L",
+      "XL",
+      "XXL"
+    ],
+    "colors": [
+      "Chocolate Brown"
+    ],
+    "gallery": [
+      {
+        "src": "/assets/images/fashion/brown-cable-knit-sweater.webp",
+        "label": "Full look"
+      },
+      {
+        "src": "/assets/images/fashion/brown-cable-knit-sweater-detail-1.webp",
+        "label": "Upper detail"
+      },
+      {
+        "src": "/assets/images/fashion/brown-cable-knit-sweater-detail-2.webp",
+        "label": "Lower detail"
+      }
+    ],
+    "specs": [
+      {
+        "label": "Fabric",
+        "value": "Cable knit"
+      },
+      {
+        "label": "Fit",
+        "value": "Regular"
+      },
+      {
+        "label": "Neckline",
+        "value": "Crew neck"
+      },
+      {
+        "label": "Sleeves",
+        "value": "Full sleeve with ribbed cuffs"
+      },
+      {
+        "label": "Care",
+        "value": "Hand wash cold, dry flat"
+      }
+    ]
+  },
+  {
+    "id": "navy-jacket-plaid-trouser-set",
+    "name": "Navy Jacket and Plaid Trouser Look",
+    "category": "casual-wear",
+    "image": "/assets/images/fashion/navy-jacket-plaid-trouser-set.webp",
+    "description": "A navy zip jacket worn over a white graphic tee with wide-leg plaid trousers and white sneakers.",
+    "price": 3299,
+    "originalPrice": 5499,
+    "rating": 4.4,
+    "reviews": 48,
+    "trending": false,
+    "isNew": true,
+    "sizes": [
+      "XS",
+      "S",
+      "M",
+      "L",
+      "XL",
+      "XXL"
+    ],
+    "colors": [
+      "Navy and Brown"
+    ],
+    "gallery": [
+      {
+        "src": "/assets/images/fashion/navy-jacket-plaid-trouser-set.webp",
+        "label": "Full look"
+      },
+      {
+        "src": "/assets/images/fashion/navy-jacket-plaid-trouser-set-detail-1.webp",
+        "label": "Upper detail"
+      },
+      {
+        "src": "/assets/images/fashion/navy-jacket-plaid-trouser-set-detail-2.webp",
+        "label": "Lower detail"
+      }
+    ],
+    "specs": [
+      {
+        "label": "Includes",
+        "value": "Jacket, tee and trousers"
+      },
+      {
+        "label": "Fabric",
+        "value": "Cotton jacket, jersey tee, woven trousers"
+      },
+      {
+        "label": "Fit",
+        "value": "Relaxed jacket, wide-leg trousers"
+      },
+      {
+        "label": "Care",
+        "value": "Machine wash cold"
+      }
+    ],
+    "badge": "New"
+  },
+  {
+    "id": "flared-sleeve-top-wide-jeans",
+    "name": "Flared-Sleeve Top with Wide-Leg Jeans",
+    "category": "casual-wear",
+    "image": "/assets/images/fashion/flared-sleeve-top-wide-jeans.webp",
+    "description": "A fitted black top with a square neckline, pearl trim and flared sleeves, styled with high-waist wide-leg jeans.",
+    "price": 2799,
+    "originalPrice": 4599,
+    "rating": 4.5,
+    "reviews": 62,
+    "trending": true,
+    "isNew": false,
+    "sizes": [
+      "XS",
+      "S",
+      "M",
+      "L",
+      "XL",
+      "XXL"
+    ],
+    "colors": [
+      "Black and Denim Blue"
+    ],
+    "gallery": [
+      {
+        "src": "/assets/images/fashion/flared-sleeve-top-wide-jeans.webp",
+        "label": "Full look"
+      }
+    ],
+    "specs": [
+      {
+        "label": "Includes",
+        "value": "Top and jeans"
+      },
+      {
+        "label": "Fabric",
+        "value": "Ribbed knit top, cotton denim"
+      },
+      {
+        "label": "Fit",
+        "value": "Fitted top, wide-leg jeans"
+      },
+      {
+        "label": "Care",
+        "value": "Machine wash cold"
+      }
+    ]
+  },
+  {
+    "id": "grey-blazer-smart-casual-look",
+    "name": "Grey Blazer Smart Casual Look",
+    "category": "casual-wear",
+    "image": "/assets/images/fashion/grey-blazer-smart-casual-look.webp",
+    "description": "A relaxed grey blazer over a white shirt with slim blue jeans, a smart-casual look for work and weekends.",
+    "price": 3999,
+    "originalPrice": 6499,
+    "rating": 4.6,
+    "reviews": 55,
+    "trending": true,
+    "isNew": false,
+    "sizes": [
+      "XS",
+      "S",
+      "M",
+      "L",
+      "XL",
+      "XXL"
+    ],
+    "colors": [
+      "Grey and Blue"
+    ],
+    "gallery": [
+      {
+        "src": "/assets/images/fashion/grey-blazer-smart-casual-look.webp",
+        "label": "Full look"
+      },
+      {
+        "src": "/assets/images/fashion/grey-blazer-smart-casual-look-detail-1.webp",
+        "label": "Upper detail"
+      },
+      {
+        "src": "/assets/images/fashion/grey-blazer-smart-casual-look-detail-2.webp",
+        "label": "Lower detail"
+      }
+    ],
+    "specs": [
+      {
+        "label": "Includes",
+        "value": "Blazer, shirt and jeans"
+      },
+      {
+        "label": "Fabric",
+        "value": "Woven blazer, cotton shirt, stretch denim"
+      },
+      {
+        "label": "Fit",
+        "value": "Relaxed blazer, slim jeans"
+      },
+      {
+        "label": "Care",
+        "value": "Dry clean blazer; machine wash the rest"
+      }
+    ]
+  },
+  {
+    "id": "white-blouse-linen-trouser-set",
+    "name": "White Blouse and Linen Trouser Set",
+    "category": "casual-wear",
+    "image": "/assets/images/fashion/white-blouse-linen-trouser-set.webp",
+    "description": "A white relaxed blouse with a V-neck and tapered beige trousers with a tan belt, styled for a breezy day.",
+    "price": 2299,
+    "originalPrice": 3799,
+    "rating": 4.4,
+    "reviews": 44,
+    "trending": false,
+    "isNew": false,
+    "sizes": [
+      "XS",
+      "S",
+      "M",
+      "L",
+      "XL",
+      "XXL"
+    ],
+    "colors": [
+      "White and Beige"
+    ],
+    "gallery": [
+      {
+        "src": "/assets/images/fashion/white-blouse-linen-trouser-set.webp",
+        "label": "Full look"
+      },
+      {
+        "src": "/assets/images/fashion/white-blouse-linen-trouser-set-detail-1.webp",
+        "label": "Upper detail"
+      },
+      {
+        "src": "/assets/images/fashion/white-blouse-linen-trouser-set-detail-2.webp",
+        "label": "Lower detail"
+      }
+    ],
+    "specs": [
+      {
+        "label": "Includes",
+        "value": "Blouse and trousers"
+      },
+      {
+        "label": "Fabric",
+        "value": "Cotton blouse, linen-blend trousers"
+      },
+      {
+        "label": "Fit",
+        "value": "Relaxed blouse, tapered trousers"
+      },
+      {
+        "label": "Care",
+        "value": "Machine wash cold"
+      }
+    ]
+  },
+  {
+    "id": "pinstripe-baseball-tee-jeans",
+    "name": "Pinstripe Baseball Tee with Jeans",
+    "category": "casual-wear",
+    "image": "/assets/images/fashion/pinstripe-baseball-tee-jeans.webp",
+    "description": "A red-and-cream pinstripe baseball tee with a bow and basketball patch, worn with relaxed light-wash jeans.",
+    "price": 1999,
+    "originalPrice": 3299,
+    "rating": 4.5,
+    "reviews": 70,
+    "trending": true,
+    "isNew": true,
+    "sizes": [
+      "XS",
+      "S",
+      "M",
+      "L",
+      "XL",
+      "XXL"
+    ],
+    "colors": [
+      "Red and Cream"
+    ],
+    "gallery": [
+      {
+        "src": "/assets/images/fashion/pinstripe-baseball-tee-jeans.webp",
+        "label": "Full look"
+      },
+      {
+        "src": "/assets/images/fashion/pinstripe-baseball-tee-jeans-detail-1.webp",
+        "label": "Upper detail"
+      },
+      {
+        "src": "/assets/images/fashion/pinstripe-baseball-tee-jeans-detail-2.webp",
+        "label": "Lower detail"
+      }
+    ],
+    "specs": [
+      {
+        "label": "Includes",
+        "value": "Tee and jeans"
+      },
+      {
+        "label": "Fabric",
+        "value": "Cotton jersey tee, cotton denim"
+      },
+      {
+        "label": "Fit",
+        "value": "Oversized tee, relaxed jeans"
+      },
+      {
+        "label": "Care",
+        "value": "Machine wash cold"
+      }
+    ],
+    "badge": "New"
+  },
+  {
+    "id": "ribbed-turtleneck-pleated-trousers",
+    "name": "Ribbed Turtleneck with Pleated Trousers",
+    "category": "casual-wear",
+    "image": "/assets/images/fashion/ribbed-turtleneck-pleated-trousers.webp",
+    "description": "A cream ribbed turtleneck paired with high-waist charcoal pleated trousers, a polished everyday look.",
+    "price": 3199,
+    "originalPrice": 5299,
+    "rating": 4.7,
+    "reviews": 83,
+    "trending": true,
+    "isNew": false,
+    "sizes": [
+      "XS",
+      "S",
+      "M",
+      "L",
+      "XL",
+      "XXL"
+    ],
+    "colors": [
+      "Cream and Charcoal"
+    ],
+    "gallery": [
+      {
+        "src": "/assets/images/fashion/ribbed-turtleneck-pleated-trousers.webp",
+        "label": "Full look"
+      },
+      {
+        "src": "/assets/images/fashion/ribbed-turtleneck-pleated-trousers-detail-1.webp",
+        "label": "Upper detail"
+      },
+      {
+        "src": "/assets/images/fashion/ribbed-turtleneck-pleated-trousers-detail-2.webp",
+        "label": "Lower detail"
+      }
+    ],
+    "specs": [
+      {
+        "label": "Includes",
+        "value": "Turtleneck and trousers"
+      },
+      {
+        "label": "Fabric",
+        "value": "Fine rib knit, wool-blend trousers"
+      },
+      {
+        "label": "Fit",
+        "value": "Slim top, wide pleated trousers"
+      },
+      {
+        "label": "Care",
+        "value": "Hand wash knit; dry clean trousers"
+      }
+    ]
+  },
+  {
+    "id": "gold-kundan-necklace-set",
+    "name": "Gold Kundan Necklace Set",
+    "category": "jewellery",
+    "image": "/assets/images/fashion/gold-kundan-necklace-set.webp",
+    "description": "A broad gold-tone floral necklace with kundan stones and an emerald-green drop, with matching drop earrings.",
+    "price": 2899,
+    "originalPrice": 4999,
+    "rating": 4.7,
+    "reviews": 109,
+    "trending": true,
+    "isNew": true,
+    "type": "Necklace set",
+    "colors": [
+      "Gold and Green"
+    ],
+    "gallery": [
+      {
+        "src": "/assets/images/fashion/gold-kundan-necklace-set.webp",
+        "label": "Full set"
+      },
+      {
+        "src": "/assets/images/fashion/gold-kundan-necklace-set-detail-1.webp",
+        "label": "Necklace"
+      },
+      {
+        "src": "/assets/images/fashion/gold-kundan-necklace-set-detail-2.webp",
+        "label": "Pendant detail"
+      }
+    ],
+    "specs": [
+      {
+        "label": "Type",
+        "value": "Necklace set"
+      },
+      {
+        "label": "Material",
+        "value": "Gold-tone alloy with kundan-style stones"
+      },
+      {
+        "label": "Includes",
+        "value": "Necklace and a pair of earrings"
+      },
+      {
+        "label": "Closure",
+        "value": "Adjustable dori tie"
+      },
+      {
+        "label": "Care",
+        "value": "Keep dry; store in the box"
+      }
+    ],
+    "badge": "New"
+  },
+  {
+    "id": "antique-gold-bangles",
+    "name": "Antique Gold-Tone Bangles",
+    "category": "jewellery",
+    "image": "/assets/images/fashion/antique-gold-bangles.webp",
+    "description": "A pair of carved gold-tone bangles with an antique rose and leaf pattern.",
+    "price": 1599,
+    "originalPrice": 2799,
+    "rating": 4.6,
+    "reviews": 84,
+    "trending": true,
+    "isNew": false,
+    "type": "Bangles",
+    "colors": [
+      "Antique Gold"
+    ],
+    "gallery": [
+      {
+        "src": "/assets/images/fashion/antique-gold-bangles.webp",
+        "label": "Full set"
+      },
+      {
+        "src": "/assets/images/fashion/antique-gold-bangles-detail-1.webp",
+        "label": "Close-up"
+      },
+      {
+        "src": "/assets/images/fashion/antique-gold-bangles-detail-2.webp",
+        "label": "Side view"
+      }
+    ],
+    "specs": [
+      {
+        "label": "Type",
+        "value": "Bangles"
+      },
+      {
+        "label": "Material",
+        "value": "Gold-tone alloy"
+      },
+      {
+        "label": "Includes",
+        "value": "Set of 2 bangles"
+      },
+      {
+        "label": "Finish",
+        "value": "Antique gold"
+      },
+      {
+        "label": "Care",
+        "value": "Keep dry; store in the box"
+      }
+    ]
+  },
+  {
+    "id": "layered-necklace-and-bangle-stack",
+    "name": "Layered Necklace and Bangle Stack",
+    "category": "jewellery",
+    "image": "/assets/images/fashion/layered-necklace-and-bangle-stack.webp",
+    "description": "Fine gold-tone layered chain necklaces with delicate pendants, worn with slim stacking bangles, a bracelet and rings.",
+    "price": 1299,
+    "originalPrice": 2199,
+    "rating": 4.5,
+    "reviews": 57,
+    "trending": false,
+    "isNew": true,
+    "type": "Layered necklaces",
+    "colors": [
+      "Gold"
+    ],
+    "gallery": [
+      {
+        "src": "/assets/images/fashion/layered-necklace-and-bangle-stack.webp",
+        "label": "Full view"
+      },
+      {
+        "src": "/assets/images/fashion/layered-necklace-and-bangle-stack-detail-1.webp",
+        "label": "Layered necklaces"
+      },
+      {
+        "src": "/assets/images/fashion/layered-necklace-and-bangle-stack-detail-2.webp",
+        "label": "Rings and bracelet"
+      }
+    ],
+    "specs": [
+      {
+        "label": "Type",
+        "value": "Layered necklaces and stacking pieces"
+      },
+      {
+        "label": "Material",
+        "value": "Gold-tone alloy"
+      },
+      {
+        "label": "Style",
+        "value": "Minimal, delicate"
+      },
+      {
+        "label": "Care",
+        "value": "Keep dry; store in the box"
+      }
+    ],
+    "badge": "New"
+  },
+  {
+    "id": "green-stone-necklace-set",
+    "name": "Green Stone Necklace Set",
+    "category": "jewellery",
+    "image": "/assets/images/fashion/green-stone-necklace-set.webp",
+    "description": "A gold-tone floral necklace set with an emerald-green teardrop pendant and matching drop earrings.",
+    "price": 2399,
+    "originalPrice": 3999,
+    "rating": 4.6,
+    "reviews": 76,
+    "trending": true,
+    "isNew": false,
+    "type": "Necklace set",
+    "colors": [
+      "Gold and Green"
+    ],
+    "gallery": [
+      {
+        "src": "/assets/images/fashion/green-stone-necklace-set.webp",
+        "label": "Full view"
+      },
+      {
+        "src": "/assets/images/fashion/green-stone-necklace-set-detail-1.webp",
+        "label": "Necklace detail"
+      },
+      {
+        "src": "/assets/images/fashion/green-stone-necklace-set-detail-2.webp",
+        "label": "Earring detail"
+      }
+    ],
+    "specs": [
+      {
+        "label": "Type",
+        "value": "Necklace set"
+      },
+      {
+        "label": "Material",
+        "value": "Gold-tone alloy with stones"
+      },
+      {
+        "label": "Includes",
+        "value": "Necklace and a pair of earrings"
+      },
+      {
+        "label": "Closure",
+        "value": "Adjustable hook"
+      },
+      {
+        "label": "Care",
+        "value": "Keep dry; store in the box"
+      }
+    ]
   }
 ]

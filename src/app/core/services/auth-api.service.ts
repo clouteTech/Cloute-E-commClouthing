@@ -31,11 +31,17 @@ export class AuthApiService {
   }
 
   private async send(request: Promise<AuthSession>): Promise<AuthSession> {
+    let session: AuthSession;
     try {
-      return await request;
+      session = await request;
     } catch (error) {
       const code = error instanceof HttpErrorResponse ? error.error?.code : undefined;
       throw new AuthError(code ?? 'REJECTED', errorMessage(error));
     }
+    // An outdated server can answer 200 with a different shape, which would look signed in and then drop out.
+    if (!session?.token || !session.user?.id || !(session.expiresAt > Date.now())) {
+      throw new AuthError('UNAVAILABLE', 'The server sent an invalid login reply. Stop all old servers and run "npm start" again.');
+    }
+    return session;
   }
 }

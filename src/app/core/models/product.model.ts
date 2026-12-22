@@ -14,6 +14,12 @@ export interface Product {
   rating: number;
   reviews: number;
   trending: boolean;
+  /** Listed under New Arrivals. */
+  isNew?: boolean;
+  /** Jewellery type, for example Necklace set. */
+  type?: string;
+  /** Units on the shelf; unknown while only the built-in data is shown. */
+  stock?: number;
   /** Everything below is shown on the product details page only. */
   details?: ProductDetails;
 }

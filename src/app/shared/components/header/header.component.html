@@ -1,5 +1,5 @@
-<header class="relative border-b border-header-line bg-header text-on-header">
-  <div class="container-page flex flex-wrap items-center gap-x-2 py-2.5 md:h-[88px] md:flex-nowrap md:gap-x-4 md:py-0">
+<header class="relative z-30 border-b border-header-line bg-header text-on-header">
+  <div class="container-page flex flex-wrap items-center gap-x-2 py-2.5 md:h-[76px] md:flex-nowrap md:gap-x-4 md:py-0">
     <button
       type="button"
       class="-ml-1 grid size-9 place-items-center rounded-full hover:bg-current/10 lg:hidden"
@@ -15,22 +15,32 @@
       }
     </button>
 
-    <a routerLink="/" class="flex shrink-0 items-center gap-2" aria-label="CLOUTE Technology home">
+    <a routerLink="/" class="flex shrink-0 items-center gap-2" aria-label="CLOUTE home">
       <img src="/assets/images/logo/cloute-technologies.svg" alt="Cloute Technologies Pvt Ltd" width="233" height="44" class="brand-logo-dark h-7 w-auto sm:h-9 lg:h-8 xl:h-11" />
       <img src="/assets/images/logo/cloute-technologies-light.svg" alt="Cloute Technologies Pvt Ltd" width="233" height="44" class="brand-logo-light h-7 w-auto sm:h-9 lg:h-8 xl:h-11" />
     </a>
 
-    <app-navbar class="lg:ml-2 xl:ml-6" />
+    <app-navbar />
 
-    <app-search-bar class="order-last mt-2.5 w-full md:order-none md:mt-0 md:min-w-0 md:flex-1 lg:ml-2 xl:ml-6" />
+    <app-search-bar class="order-last mt-2.5 w-full md:order-none md:mt-0 md:min-w-0 md:flex-1 lg:mx-2 xl:mx-6" />
 
-    <div class="ml-auto flex items-center gap-0.5 sm:gap-1.5 lg:ml-2 xl:ml-6">
+    <div class="ml-auto flex items-center gap-0.5 sm:gap-1.5">
       <app-theme-switcher />
       @if (auth.user(); as user) {
-        <a routerLink="/account" class="flex h-8 items-center gap-1 rounded-full px-1.5 hover:bg-current/10 sm:h-9 sm:gap-1.5 sm:px-2" [attr.aria-label]="'My account, ' + user.name" [title]="user.name">
-          <svg lucideUser [size]="25"></svg>
-          <span data-testid="header-username" class="max-w-[64px] truncate text-xs font-semibold sm:max-w-[110px] sm:text-sm xl:max-w-[150px]">{{ auth.firstName() }}</span>
-        </a>
+        <div class="relative" data-account-menu>
+          <button type="button" class="flex h-8 items-center gap-1 rounded-full px-1.5 hover:bg-current/10 sm:h-9 sm:gap-1.5 sm:px-2" aria-controls="account-menu" [attr.aria-expanded]="menuOpen()" [attr.aria-label]="'Account menu, ' + user.name" [title]="user.name" (click)="menuOpen.set(!menuOpen())">
+            <svg lucideUser [size]="25"></svg>
+            <span data-testid="header-username" class="max-w-[64px] truncate text-xs font-semibold sm:max-w-[110px] sm:text-sm xl:max-w-[150px]">{{ auth.firstName() }}</span>
+            <svg lucideChevronDown [size]="14" class="hidden sm:block"></svg>
+          </button>
+          @if (menuOpen()) {
+            <div id="account-menu" class="panel absolute right-0 top-full z-50 mt-2 w-44 py-1 text-sm text-ink shadow-lg">
+              <a routerLink="/account" class="block px-4 py-2 hover:bg-section" (click)="menuOpen.set(false)">My Account</a>
+              <a routerLink="/orders" class="block px-4 py-2 hover:bg-section" (click)="menuOpen.set(false)">My Orders</a>
+              <button type="button" class="block w-full px-4 py-2 text-left hover:bg-section" (click)="logout()">Logout</button>
+            </div>
+          }
+        </div>
       } @else {
         <a routerLink="/login" class="flex h-8 items-center gap-1 rounded-full px-1.5 hover:bg-current/10 sm:h-9 sm:gap-1.5 sm:px-2" aria-label="Login or create an account">
           <svg lucideUser [size]="25"></svg>

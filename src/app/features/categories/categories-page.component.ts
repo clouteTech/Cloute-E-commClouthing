@@ -1,20 +1,12 @@
-import { Component, computed, inject } from '@angular/core';
-import { RouterLink } from '@angular/router';
-import { LucideDynamicIcon } from '@lucide/angular';
+import { Component, inject } from '@angular/core';
 import { ProductService } from '../../core/services/product.service';
+import { CategoryCardComponent } from '../../shared/components/category-card/category-card.component';
 
 @Component({
   selector: 'app-categories-page',
-  imports: [RouterLink, LucideDynamicIcon],
+  imports: [CategoryCardComponent],
   templateUrl: './categories-page.component.html',
 })
 export class CategoriesPageComponent {
-  private readonly catalogue = inject(ProductService);
-
-  protected readonly categories = computed(() =>
-    this.catalogue.categories().map((category) => ({
-      ...category,
-      count: this.catalogue.products().filter((p) => p.category === category.id).length,
-    })),
-  );
+  protected readonly categories = inject(ProductService).categories;
 }

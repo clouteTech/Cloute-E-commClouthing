@@ -1,7 +1,7 @@
 import { Component, computed, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
-type Topic = 'help' | 'returns' | 'shipping' | 'privacy';
+type Topic = 'help' | 'returns' | 'shipping' | 'privacy' | 'terms';
 
 const CONTENT: Record<Topic, { title: string; items: { heading: string; text: string }[] }> = {
   help: {
@@ -9,13 +9,14 @@ const CONTENT: Record<Topic, { title: string; items: { heading: string; text: st
     items: [
       { heading: 'How do I add a product to my cart?', text: 'Use the cart button on any product card or on the product page.' },
       { heading: 'How do I save a product for later?', text: 'Tap the heart icon. Saved items appear on your wishlist.' },
-      { heading: 'How do I change the colour theme?', text: 'Use the palette button in the header.' },
+      { heading: 'How do I choose my size?', text: 'Open a clothing product and use the Size guide link beside the size options.' },
     ],
   },
   returns: {
     title: 'Returns & Refunds',
     items: [
-      { heading: '30-day returns', text: 'Unused products can be returned within 30 days of delivery.' },
+      { heading: '5-day returns and exchanges', text: 'Unused products with tags and original packaging can be returned within 5 days of delivery. Clothing can also be exchanged for another size or colour, subject to stock.' },
+      { heading: 'How to request', text: 'Open My Orders, choose the order and select Return or Exchange.' },
       { heading: 'Refunds', text: 'Refunds go back to the original payment method after the item is checked.' },
     ],
   },
@@ -25,6 +26,15 @@ const CONTENT: Record<Topic, { title: string; items: { heading: string; text: st
       { heading: 'Delivery charges', text: 'Charges depend on the distance to your pincode, from ₹40 nearby to ₹230 for the longest distances. Check your pincode on any product page.' },
       { heading: 'Free shipping', text: 'Orders of ₹500 or more are delivered free within about 150 km of our warehouse.' },
       { heading: 'Delivery time', text: 'From 1 to 7 days, depending on distance. Some locations are not serviced yet.' },
+    ],
+  },
+  terms: {
+    title: 'Terms & Conditions',
+    items: [
+      { heading: 'Orders', text: 'An order is confirmed once payment or Cash on Delivery is accepted and stock is available. Prices include applicable taxes.' },
+      { heading: 'Returns', text: 'Returns and exchanges follow the Return & Exchange Policy: 5 days from delivery, unused and with tags.' },
+      { heading: 'Accounts', text: 'Keep your sign-in details private. You are responsible for activity on your account.' },
+      { heading: 'Product images', text: 'Colours may look slightly different on different screens.' },
     ],
   },
   privacy: {

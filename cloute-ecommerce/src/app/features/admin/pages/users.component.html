@@ -1,0 +1,80 @@
+<app-page-header eyebrow="Administration / Users" heading="User Management" subtitle="Manage your team, customers and account permissions.">
+  <a class="btn-primary !rounded-lg" routerLink="/admin/users/new"><svg lucidePlus [size]="16"></svg>Add New User</a>
+</app-page-header>
+
+<app-flash-banner [message]="flash()" />
+
+<dl class="admin-card mb-4 grid grid-cols-3 gap-3">
+  <div class="flex flex-col-reverse"><dt class="text-[13px] text-muted">Total users</dt><dd class="text-[26px] font-bold">{{ users().length | number }}</dd></div>
+  <div class="flex flex-col-reverse"><dt class="text-[13px] text-muted">Active</dt><dd class="text-[26px] font-bold">{{ active() | number }}</dd></div>
+  <div class="flex flex-col-reverse"><dt class="text-[13px] text-muted">Inactive</dt><dd class="text-[26px] font-bold">{{ users().length - active() | number }}</dd></div>
+</dl>
+
+<section class="admin-card">
+  <div class="mb-3 flex items-center justify-between gap-3">
+    <h2 class="admin-card-title">All users</h2>
+    <span class="text-xs text-muted">{{ users().length | number }} members</span>
+  </div>
+
+  <div class="mb-3 flex flex-wrap gap-3">
+    <label class="relative min-w-[14rem] grow">
+      <svg lucideSearch [size]="16" class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted"></svg>
+      <input #search type="search" class="field !pl-9" placeholder="Search by name or email" aria-label="Search by name or email" [value]="term()" (input)="term.set(search.value)" />
+    </label>
+    <select #roleFilter class="field !w-auto" aria-label="Filter by role" (change)="role.set(roleFilter.value)">
+      <option value="">All roles</option>
+      @for (name of roles; track name) { <option [value]="name">{{ name }}</option> }
+    </select>
+    <select #statusFilter class="field !w-auto" aria-label="Filter by status" (change)="status.set(statusFilter.value)">
+      <option value="">All status</option>
+      <option value="Active">Active</option>
+      <option value="Inactive">Inactive</option>
+    </select>
+  </div>
+
+  <div class="overflow-x-auto">
+    <table class="admin-table min-w-[860px]">
+      <thead><tr><th>User ID</th><th>Profile</th><th>Name</th><th>Email</th><th>Mobile</th><th>Role</th><th>Status</th><th>Actions</th></tr></thead>
+      <tbody>
+        @for (user of rows(); track user.id) {
+          <tr>
+            <td class="whitespace-nowrap text-muted">#{{ user.id }}</td>
+            <td><app-avatar [name]="user.name" /></td>
+            <td class="whitespace-nowrap font-medium">{{ user.name }}</td>
+            <td>{{ user.email }}</td>
+            <td class="whitespace-nowrap">{{ user.mobile }}</td>
+            <td>{{ user.role }}</td>
+            <td><span class="badge" [class.badge-off]="!user.active">{{ user.active ? 'Active' : 'Inactive' }}</span></td>
+            <td class="whitespace-nowrap">
+              <a class="icon-btn" [routerLink]="['/admin/users', user.id]" [attr.aria-label]="'View ' + user.name" title="View"><svg lucideEye [size]="17"></svg></a>
+              <a class="icon-btn" [routerLink]="['/admin/users', user.id, 'edit']" [attr.aria-label]="'Edit ' + user.name" title="Edit"><svg lucidePencil [size]="16"></svg></a>
+              <button type="button" class="icon-btn" [attr.aria-label]="'Delete ' + user.name" title="Delete" (click)="askDelete(user)"><svg lucideTrash2 [size]="16"></svg></button>
+            </td>
+          </tr>
+        } @empty {
+          <tr><td colspan="8" class="py-8 text-center text-muted">No users match.</td></tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <div class="mt-4 flex flex-wrap items-center justify-between gap-3">
+    <p class="text-[13px] text-muted">
+      Showing {{ filtered().length ? from() + 1 : 0 }}–{{ from() + rows().length }} of {{ filtered().length | number }} users
+    </p>
+    <nav class="flex gap-1" aria-label="Pages">
+      <button type="button" class="page-btn" aria-label="Previous page" [disabled]="current() === 1" (click)="page.set(current() - 1)"><svg lucideChevronLeft [size]="15"></svg></button>
+      @for (number of pages(); track number) {
+        <button type="button" class="page-btn" [class.page-current]="number === current()" [attr.aria-current]="number === current() ? 'page' : null" (click)="page.set(number)">{{ number }}</button>
+      }
+      <button type="button" class="page-btn" aria-label="Next page" [disabled]="current() === pageCount()" (click)="page.set(current() + 1)"><svg lucideChevronRight [size]="15"></svg></button>
+    </nav>
+  </div>
+</section>
+
+<app-confirm-dialog
+  heading="Delete this user?"
+  [text]="'You’re about to delete ' + (deleting()?.name ?? '') + ' (#' + (deleting()?.id ?? '') + '). This will permanently remove their account and role assignments.'"
+  action="Delete user"
+  (confirmed)="remove()"
+/>

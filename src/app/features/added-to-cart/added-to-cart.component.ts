@@ -23,6 +23,6 @@ export class AddedToCartComponent {
   protected readonly benefits = [
     { title: 'Free local delivery', text: 'On eligible nearby orders' },
     { title: 'Secure payment', text: 'Protected checkout' },
-    { title: 'Easy returns', text: 'Within 7 days of delivery' },
+    { title: 'Easy returns', text: 'Within 5 days of delivery' },
   ];
 }

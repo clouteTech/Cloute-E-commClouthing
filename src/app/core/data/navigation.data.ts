@@ -1,27 +1,37 @@
+import { CATEGORIES } from './categories.data';
+
 export interface NavLink {
   label: string;
   path: string;
 }
 
-/** Top navigation bar. About and Contact are reachable from the footer only. */
+/** Top navigation bar. The Collections dropdown sits after "Shop". */
 export const NAV_LINKS: NavLink[] = [
   { label: 'Home', path: '/' },
   { label: 'Shop', path: '/shop' },
-  { label: 'Categories', path: '/categories' },
-];
-
-/** Footer "Quick Links". */
-export const QUICK_LINKS: NavLink[] = [
-  ...NAV_LINKS,
   { label: 'About', path: '/about' },
   { label: 'Contact', path: '/contact' },
 ];
 
-export const CARE_LINKS: NavLink[] = [
-  { label: 'Help Center', path: '/help' },
+/** Footer "Shop" column. */
+export const SHOP_LINKS: NavLink[] = [
+  { label: "Women's Clothing", path: '/shop' },
+  ...CATEGORIES.map((c) => ({ label: c.navLabel, path: `/collections/${c.id}` })),
+];
+
+/** Footer "Quick Links". */
+export const QUICK_LINKS: NavLink[] = [
+  { label: 'About Us', path: '/about' },
+  { label: 'Contact Us', path: '/contact' },
   { label: 'My Orders', path: '/orders' },
   { label: 'Track Order', path: '/track-order' },
-  { label: 'Returns & Refunds', path: '/returns' },
+  { label: 'Help Center', path: '/help' },
+];
+
+/** Footer policies. */
+export const POLICY_LINKS: NavLink[] = [
+  { label: 'Return & Exchange Policy', path: '/returns' },
   { label: 'Shipping Policy', path: '/shipping' },
   { label: 'Privacy Policy', path: '/privacy' },
+  { label: 'Terms & Conditions', path: '/terms' },
 ];

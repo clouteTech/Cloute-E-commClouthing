@@ -2,6 +2,7 @@ import { randomInt } from 'node:crypto';
 import { authenticate } from '../auth.js';
 import { daysBetween, isDay, istDay, moveToDay } from '../dates.js';
 import { transaction } from '../db.js';
+import { config } from '../config.js';
 import { policy, quote } from '../delivery.js';
 import { HttpError, readJson, send, text } from '../http.js';
 import { issueInvoice } from '../invoice.js';
@@ -29,7 +30,7 @@ export const toOrder = (row) => ({
 function priceLines(catalogue, input) {
   if (!Array.isArray(input) || !input.length || input.length > 50) throw new HttpError(400, 'Your shopping bag is empty.');
   const seen = new Set();
-  return input.map((item) => {
+  const lines = input.map((item) => {
     const product = catalogue.get(item?.productId);
     const { quantity } = item ?? {};
     if (!product || !Number.isInteger(quantity) || quantity < 1 || quantity > MAX_QUANTITY) {
@@ -47,9 +48,26 @@ function priceLines(catalogue, input) {
     seen.add(key);
     return { key, productId: product.id, product, quantity, size, color, total: product.price * quantity };
   });
+  checkStock(lines);
+  return lines;
 }
 
-export function orderRoutes({ db, catalogue }) {
+/** Units wanted per product, so two lines of one product (for example two sizes) share its stock. */
+function wanted(lines) {
+  const units = new Map();
+  for (const l of lines) units.set(l.productId, (units.get(l.productId) ?? 0) + l.quantity);
+  return units;
+}
+
+function checkStock(lines) {
+  for (const [id, quantity] of wanted(lines)) {
+    const { name, stock } = lines.find((l) => l.productId === id).product;
+    if (stock <= 0) throw new HttpError(409, `${name} is out of stock.`, 'OUT_OF_STOCK');
+    if (quantity > stock) throw new HttpError(409, `Only ${stock} of ${name} left in stock.`, 'OUT_OF_STOCK');
+  }
+}
+
+export function orderRoutes({ db, catalogue, reloadCatalogue }) {
   const find = (id) => db.prepare('SELECT * FROM orders WHERE id = ?').get(id);
   /** Another user's order looks exactly like a missing one. */
   const own = (user, id) => {
@@ -86,9 +104,16 @@ export function orderRoutes({ db, catalogue }) {
       const delivery = quote(input.pincode, net);
       if (!delivery.serviceable) throw new HttpError(422, delivery.message, 'NOT_SERVICEABLE');
       const subtotal = lines.reduce((sum, l) => sum + l.product.originalPrice * l.quantity, 0);
-      const summary = { subtotal, discount: subtotal - net, delivery: delivery.charge, total: net + delivery.charge };
+      const total = net + delivery.charge;
+      // Prices include GST: this is the tax contained in what the customer pays (shown on the invoice too).
+      const rate = config.invoice.gst.defaultRate;
+      const summary = { subtotal, discount: subtotal - net, delivery: delivery.charge, total, tax: Math.round((total * rate) / (100 + rate)), taxRate: rate };
 
       const row = transaction(db, () => {
+        for (const [productId, quantity] of wanted(lines)) {
+          const taken = db.prepare('UPDATE products SET stock = stock - ? WHERE id = ? AND stock >= ?').run(quantity, productId, quantity);
+          if (!taken.changes) throw new HttpError(409, 'This item just went out of stock. Please review your bag.', 'OUT_OF_STOCK');
+        }
         const address = saveAddress(db, user.id, body.address.id, input);
         let id;
         do id = `CLT-${randomInt(10_000_000, 100_000_000)}`; while (find(id));
@@ -102,12 +127,19 @@ export function orderRoutes({ db, catalogue }) {
         issueInvoice(db, toOrder(placed), user); // same transaction: an order never exists without its invoice
         return placed;
       });
+      reloadCatalogue();
       send(res, 201, toOrder(row));
     }],
     ['POST', '/api/orders/:id/cancel', (req, res, { id }) => {
       const order = toOrder(own(authenticate(db, req), id));
       if (!canCancel(order)) throw new HttpError(409, 'This order can no longer be cancelled.');
-      db.prepare('UPDATE orders SET cancelled_at = ? WHERE id = ?').run(new Date().toISOString(), id);
+      transaction(db, () => {
+        db.prepare('UPDATE orders SET cancelled_at = ? WHERE id = ?').run(new Date().toISOString(), id);
+        for (const [productId, quantity] of wanted(order.lines)) {
+          db.prepare('UPDATE products SET stock = stock + ? WHERE id = ?').run(quantity, productId);
+        }
+      });
+      reloadCatalogue();
       send(res, 200, toOrder(find(id)));
     }],
 

@@ -24,8 +24,9 @@ const catalogue = PRODUCTS.map((p) => {
   const extra = p.details ?? details[p.id];
   return {
     id: p.id, name: p.name, category: p.category, image: p.image, fit: p.fit, description: p.description,
-    price: p.price, originalPrice: p.originalPrice, rating: p.rating, reviews: p.reviews, trending: p.trending,
-    sizes: extra?.sizes, colors: extra?.colors,
+    price: p.price, originalPrice: p.originalPrice, rating: p.rating, reviews: p.reviews, trending: p.trending, isNew: p.isNew, type: p.type,
+    stock: p.stock, sizes: extra?.sizes, colors: extra?.colors,
+    gallery: extra?.gallery, specs: extra?.specs, badge: extra?.badge, variant: extra?.variant,
   };
 });
 

@@ -1,0 +1,32 @@
+<button
+  type="button"
+  class="grid size-8 place-items-center rounded-full hover:bg-current/10 sm:size-9"
+  aria-haspopup="true"
+  title="Change colour theme"
+  [attr.aria-expanded]="open()"
+  [attr.aria-label]="'Colour theme: ' + themes.currentTheme().name"
+  (click)="open.set(!open())"
+>
+  <svg lucidePalette [size]="23"></svg>
+</button>
+
+@if (open()) {
+  <ul class="absolute right-0 top-11 z-50 w-52 rounded-xl border border-line bg-card p-1.5 text-ink shadow-lg">
+    @for (theme of themes.themeList(); track theme.id) {
+      <li>
+        <button
+          type="button"
+          class="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left text-sm hover:bg-section"
+          [attr.aria-pressed]="theme.id === themes.selectedTheme()"
+          (click)="choose(theme.id)"
+        >
+          <span class="size-4 shrink-0 rounded-full ring-1 ring-black/10" [style.background]="theme.swatch"></span>
+          <span class="grow">{{ theme.name }}</span>
+          @if (theme.id === themes.selectedTheme()) {
+            <svg lucideCheck [size]="16"></svg>
+          }
+        </button>
+      </li>
+    }
+  </ul>
+}

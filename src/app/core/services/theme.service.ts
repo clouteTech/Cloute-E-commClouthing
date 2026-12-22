@@ -1,13 +1,14 @@
 import { DOCUMENT, Injectable, computed, effect, inject, signal } from '@angular/core';
 import { Theme, ThemeId } from '../models/theme.model';
 
-const STORAGE_KEY = 'cloute.theme';
+const STORAGE_KEY = 'cloute.theme.v2';
 
 @Injectable({ providedIn: 'root' })
 export class ThemeService {
   private readonly document = inject(DOCUMENT);
 
   readonly themeList = signal<readonly Theme[]>([
+    { id: 'rose', name: 'Rose Gold', swatch: '#a65d68' },
     { id: 'ocean', name: 'Ocean Teal', swatch: '#004f59' },
     { id: 'forest', name: 'Forest Green', swatch: '#174d3b' },
     { id: 'earth', name: 'Warm Earth Brown', swatch: '#583722' },
@@ -38,10 +39,10 @@ export class ThemeService {
   private restore(): ThemeId {
     try {
       const saved = localStorage.getItem(STORAGE_KEY);
-      if (saved === 'ocean' || saved === 'forest' || saved === 'earth') return saved;
+      if (saved === 'rose' || saved === 'ocean' || saved === 'forest' || saved === 'earth') return saved;
     } catch {
       // Fall through to the default.
     }
-    return 'ocean';
+    return 'rose';
   }
 }

@@ -1,0 +1,86 @@
+<a class="btn-cancel mb-4" routerLink="/admin/roles"><svg lucideArrowLeft [size]="15"></svg>Back to Role List</a>
+
+@if (missing()) {
+  <p class="admin-card">This role no longer exists.</p>
+} @else {
+  <h1 class="text-[26px] font-bold">
+    {{ mode() === 'view' ? 'View Role' : mode() === 'edit' ? 'Edit Role' : step() === 1 ? 'Add New Role' : 'Assign Permissions' }}
+  </h1>
+  <p class="mb-4 text-sm text-muted">
+    {{ mode() === 'view' ? 'Details and access for this role.' : step() === 1 ? 'Set up a role and assign the right people.' : 'Choose exactly what this role can see and do.' }}
+  </p>
+
+  @if (mode() === 'new') {
+    <ol class="mb-4 flex flex-wrap items-center gap-3 rounded-lg bg-section px-3 py-2 text-[13px]">
+      <li class="font-semibold text-primary">{{ step() === 1 ? '1' : '✓' }} Role details</li>
+      <li aria-hidden="true">→</li>
+      <li [class]="step() === 2 ? 'font-semibold text-primary' : 'text-muted'">2 Permissions</li>
+    </ol>
+  }
+
+  <form [formGroup]="form" (ngSubmit)="submit()" class="space-y-4" novalidate>
+    @if (showDetails()) {
+      <section class="admin-card">
+        <h2 class="admin-card-title mb-4">Role information</h2>
+        <div class="grid gap-4 sm:grid-cols-2">
+          <label class="form-label">Role Name *
+            <input class="field mt-1" formControlName="name" autocomplete="off" />
+            @if (attempted() && form.controls.name.invalid) { <span class="field-error block">Enter a role name.</span> }
+            @else if (attempted() && duplicateName()) { <span class="field-error block">A role with this name already exists.</span> }
+          </label>
+          <label class="form-label">Role Description
+            <input class="field mt-1" formControlName="description" autocomplete="off" />
+          </label>
+        </div>
+
+        <fieldset class="mt-4" [disabled]="mode() === 'view'">
+          <legend class="form-label">Select Users *</legend>
+          <div class="mt-1 grid gap-2 sm:grid-cols-3">
+            @for (user of people(); track user.id) {
+              <label class="choice !justify-start">
+                <input type="checkbox" [checked]="userIds().includes(user.id)" (change)="toggleUser(user.id)" />{{ user.name }}
+              </label>
+            }
+          </div>
+          @if (attempted() && !userIds().length) { <p class="field-error">Select at least one user.</p> }
+          <p class="mt-1 text-xs text-muted">Users inherit the permissions assigned to this role.</p>
+        </fieldset>
+
+        <fieldset class="mt-4">
+          <legend class="form-label">Role Status</legend>
+          <div class="mt-1 flex gap-5 text-[13px]">
+            <label class="flex items-center gap-2"><input type="radio" class="accent-(--primary)" formControlName="status" value="Active" />Active</label>
+            <label class="flex items-center gap-2"><input type="radio" class="accent-(--primary)" formControlName="status" value="Inactive" />Inactive</label>
+          </div>
+        </fieldset>
+      </section>
+    } @else {
+      <section class="admin-card">
+        <h2 class="text-base font-semibold">{{ form.controls.name.value }}</h2>
+        <p class="text-xs text-muted">Assigned to {{ memberNames() }} · {{ form.controls.status.value }}</p>
+      </section>
+    }
+
+    @if (showPermissions()) {
+      <app-permission-matrix [(selected)]="permissions" [readonly]="mode() === 'view'" />
+      <div class="notice">
+        <p class="font-semibold">Keep access intentional</p>
+        <p>Only selected module permissions are granted. All other permissions remain restricted.</p>
+      </div>
+    }
+
+    <div class="flex flex-wrap justify-end gap-3">
+      @if (mode() === 'view') {
+        <a class="btn-primary !rounded-lg" [routerLink]="['/admin/roles', id(), 'edit']">Edit role</a>
+      } @else if (mode() === 'new' && step() === 2) {
+        <button type="button" class="btn-cancel" (click)="step.set(1)"><svg lucideArrowLeft [size]="15"></svg>Role details</button>
+        <button type="submit" class="btn-primary !rounded-lg">Save Role</button>
+      } @else {
+        <a class="btn-cancel" routerLink="/admin/roles">Cancel</a>
+        <button type="submit" class="btn-primary !rounded-lg">
+          @if (mode() === 'new') { Assign Permissions<svg lucideArrowRight [size]="15"></svg> } @else { Save Changes }
+        </button>
+      }
+    </div>
+  </form>
+}

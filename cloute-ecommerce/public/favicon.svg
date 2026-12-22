@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 44" role="img" aria-label="Cloute cloud logo">
+  <path d="M17 41a14 14 0 0 1-2.6-27.8A18 18 0 0 1 48 15.500A13 13 0 0 1 49 41Z" fill="#2f8fd8" stroke="#ffffff" stroke-width="2.5" stroke-linejoin="round"/>
+  <g fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round">
+    <path d="M22 41V31l-5-5"/><path d="M32 41V22"/><path d="M42 41V31l5-5"/>
+  </g>
+  <g fill="#ffffff"><circle cx="17" cy="26" r="3"/><circle cx="32" cy="22" r="3"/><circle cx="47" cy="26" r="3"/></g>
+</svg>

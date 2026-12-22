@@ -1,4 +1,4 @@
-export type ThemeId = 'ocean' | 'forest' | 'earth';
+export type ThemeId = 'rose' | 'ocean' | 'forest' | 'earth';
 
 export interface Theme {
   id: ThemeId;

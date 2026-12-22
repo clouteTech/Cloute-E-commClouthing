@@ -1,6 +1,25 @@
-# CLOUTE E-Commerce
+# CLOUTE: Women's Fashion & Jewellery Store
 
-Angular 21 storefront (CLOUTE Technology) with standalone components, Signals, Tailwind CSS 4 and three switchable colour themes.
+Angular 21 storefront with standalone components, Signals and Tailwind CSS 4, plus a dependency-free Node 22 API with SQLite. The store sells women's fashion and jewellery in six categories only: **Dresses & Gowns, Sarees, Kurtas & Kurta Sets, Winter Wear, Casual Outfits, Women's Jewellery**. The default look is the Rose Gold theme (white, cream, blush pink, rose gold, black, subtle gold).
+
+## What the store has
+
+| Area                     | Details                                                                                                                                                                                                                                                                                          |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Header                   | Dark green, one row: logo, Home, Shop, Collections (dropdown with the six collections, New Arrivals and View All Collections), About, Contact, search, Wishlist, Cart, Login/Account. Mobile menu included.                                                                                                              |
+| Home                     | Hero ("Elegance Begins With You"), six photo category cards, Treading Products, New Arrivals, offers, benefits.                                                                                                                                                                                  |
+| Listing pages            | `/shop`, `/collections`, `/collections/:id`, `/new-arrivals`: search, category chips, price, size, colour, jewellery type, discount and rating filters; sort by featured, popularity, new arrivals, price, discount, rating. 4 / 3 / 2 columns.                                                                   |
+| Product page             | Gallery with hover zoom, colour, XS-XXL sizes (one-size for sarees, none for jewellery), size guide, quantity, Add to Cart, Buy Now, Wishlist, PIN-code check, fabric/material details, 5-day return and exchange info, reviews, related products. Quick View on every card.                     |
+| Cart / checkout / orders | Size and colour for clothing, colour for jewellery, images, quantity, remove, totals, stock checks.                                                                                                                                                                                              |
+| Admin                    | `/admin/products`: add, edit and delete products, upload photos, price, discount (original price), stock, sizes, colours, flags. `/admin/inventory` shows stock; `/admin/collections` shows the six collections with counts. Orders, returns, customers and the rest of the console are unchanged. |
+
+### Photos and sample data
+
+- The 39 product photos supplied for this project are in `public/assets/images/fashion/`: 5 dresses and gowns, 7 sarees, 7 kurta sets, 8 winter wear, 7 casual outfits and 5 jewellery items. Extra gallery images ("Upper detail", "Lower detail", jewellery close-ups) are **crops of the same photos**. Four low-resolution photos (the blue gown, sky-blue saree, teal saree and flared-sleeve top) have a single image and look soft when enlarged: replace them with higher-resolution photos in Admin > Products. No placeholder or AI images are used. Some supplied photos carry a retailer's watermark or logo; confirm you hold the rights to every photo before publishing.
+- **Ratings, review counts, review quotes, specifications and size-guide measurements are SAMPLE values.** Replace them with real ones (reviews/ratings live in `src/app/core/data/products.data.ts` and `product-details.data.ts`; the size chart is `core/data/size-guide.data.ts`).
+- To add more products, use **Admin > Products > Add product** and upload photos there. Products added in the admin are stored in the database; the built-in 39 are seeded into it on first start.
+- The six categories are fixed in code (`src/app/core/data/categories.data.ts`, `server/src/categories.js`). The admin cannot add or rename categories.
+- No contact e-mail or phone number is configured, so none is shown. Set `COMPANY_EMAIL` and `COMPANY_PHONE` in `server/.env` for invoices.
 
 ## Requirements
 
@@ -41,18 +60,18 @@ Restart the server after a rebuild. Database commands, from `server/`: `npm run 
 
 ## Project layout
 
-| Path | Contents |
-|---|---|
-| `src/` | Angular 21 storefront and admin console |
-| `server/src/` | Node HTTP API: sign-in, delivery, addresses, orders, wishlist, admin |
-| `server/migrations/` | SQL schema, applied automatically (`003_returns.sql` adds returns) |
-| `src/app/features/returns/` | Customer return, refund and exchange pages |
-| `src/app/features/admin/pages/returns.component.ts` | Admin Return & Refund Management |
-| `server/config/delivery.json` | Distance slabs, charges, days, blocked pincodes |
-| `server/data/` | Pincode coordinates, product prices, and the database file |
-| `server/.env.example` | All settings |
+| Path                                                | Contents                                                                      |
+| --------------------------------------------------- | ----------------------------------------------------------------------------- |
+| `src/`                                              | Angular 21 storefront and admin console                                       |
+| `server/src/`                                       | Node HTTP API: sign-in, delivery, addresses, orders, wishlist, admin          |
+| `server/migrations/`                                | SQL schema, applied automatically (`003_returns.sql` adds returns)            |
+| `src/app/features/returns/`                         | Customer return, refund and exchange pages                                    |
+| `src/app/features/admin/pages/returns.component.ts` | Admin Return & Refund Management                                              |
+| `server/config/delivery.json`                       | Distance slabs, charges, days, blocked pincodes                               |
+| `server/data/`                                      | Pincode coordinates, seed catalogue (`catalogue.json`), and the database file |
+| `server/.env.example`                               | All settings                                                                  |
 
-After changing products or prices in `src/app/core/data/`, run `npm run sync:catalogue` and restart the server.
+After changing the built-in products in `src/app/core/data/`, run `npm run sync:catalogue`. Seeding only adds products that are missing from the database, so to change an existing product use the admin page. Stock is kept in the database (new products start at 50 units).
 
 ## Returns, refunds and exchanges
 
@@ -60,20 +79,20 @@ A 5-day return, refund and exchange system for customers, with a management sect
 
 ### Customer
 
-| Where | What |
-|---|---|
-| `/orders` | Each delivered order shows the days left in its return window and a **Return / Exchange** button. After a request it shows the request status and **View Return Status**, **Track Refund** or **Track Exchange**. After the window it shows **Return Period Expired**. Nothing is offered for cancelled or undelivered orders. |
-| `/my-returns/new/:orderId` | Request form: choose the item, **Return & refund** or **Exchange**, reason, description, up to 3 photos (resized in the browser), and for exchanges the replacement size/colour (unavailable ones are disabled). |
-| `/my-returns` | All the customer's requests and notifications. |
-| `/my-returns/:id` | Status, refund or exchange details and a progress timeline. Refreshes itself every 30 seconds. |
-| Track Order page | Same buttons as My Orders (replaces the old one-line return form). |
+| Where                      | What                                                                                                                                                                                                                                                                                                                           |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `/orders`                  | Each delivered order shows the days left in its return window and a **Return / Exchange** button. After a request it shows the request status and **View Return Status**, **Track Refund** or **Track Exchange**. After the window it shows **Return Period Expired**. Nothing is offered for cancelled or undelivered orders. |
+| `/my-returns/new/:orderId` | Request form: choose the item, **Return & refund** or **Exchange**, reason, description, up to 3 photos (resized in the browser), and for exchanges the replacement size/colour (unavailable ones are disabled).                                                                                                               |
+| `/my-returns`              | All the customer's requests and notifications.                                                                                                                                                                                                                                                                                 |
+| `/my-returns/:id`          | Status, refund or exchange details and a progress timeline. Refreshes itself every 30 seconds.                                                                                                                                                                                                                                 |
+| Track Order page           | Same buttons as My Orders (replaces the old one-line return form).                                                                                                                                                                                                                                                             |
 
 Rules, enforced by the server (`server/src/returns.js`):
 
 - The window is **5 days from the delivery date**, not the order date. The store has no courier feed, so the delivery date is the order date plus the quoted delivery days, in IST, exactly as the order status already works. The last day to request is delivery day + 5.
 - Only delivered, uncancelled orders. One request per order item (a rejected request is final and cannot be re-filed).
 - The refund amount is the item's line total, calculated on the server. Delivery charges are not refunded. A browser-supplied amount or customer ID is ignored.
-- Exchange sizes/colours must be listed for the product. A variant can be marked out of stock by adding `"unavailable": ["UK 10"]` to the product in `server/data/catalogue.json`. (The storefront has no stock levels, so this is the hook for them. `npm run sync:catalogue` regenerates the file and would drop that field.)
+- Exchange sizes/colours must be listed for the product. A variant can be marked out of stock by adding `"unavailable": ["UK 10"]` to the product in `server/data/catalogue.json`. (`npm run sync:catalogue` regenerates the file and would drop that field.)
 
 Statuses
 
@@ -88,7 +107,7 @@ Steps move forward one at a time. Rejection is possible until the product is rec
 - **Request type "Refund"** lists returns that have reached the money stage (Product Received, Refund Processing, Refund Completed). There is no separate refund request: a return carries its refund.
 - Request details: customer, order, product and photo, delivery date, deadline and whether the request was inside the window, reason, description, uploaded photos, refund amount and method, exchange variant, status and the full history (who changed what and when).
 - Actions: Approve / Reject (reason required, shown to the customer), Approve Refund, Process Refund, Approve Exchange, Mark as … and an Update status selector. Every change is saved with the administrator's name and a timestamp and creates a notification for the customer.
-- **Refund Completed needs a refund reference (UTR / transaction ID).** No payment gateway is connected, so *Process Refund* is the administrator's confirmation that the money was paid out; the system does not move money.
+- **Refund Completed needs a refund reference (UTR / transaction ID).** No payment gateway is connected, so _Process Refund_ is the administrator's confirmation that the money was paid out; the system does not move money.
 - Notifications: a new request adds a notification to the bell in the admin top bar (unread count, latest requests, click to open and mark as read), a pending badge on the sidebar link and the dashboard cards. The admin console polls every 30 seconds.
 
 ### Notifications and email
@@ -99,28 +118,28 @@ Customers see in-app notifications (a toast when one arrives, a count in My Acco
 
 Customer (any signed-in user; every query is limited to the signed-in user, and another customer's order or request answers 404):
 
-| Method and path | Purpose |
-|---|---|
-| `GET /api/orders/:id/return-eligibility` | Window, days left and per-item options |
-| `POST /api/returns` | Create a return or exchange request |
-| `GET /api/returns`, `GET /api/returns/:id` | Own requests (with history) |
+| Method and path                                                                                  | Purpose                                                      |
+| ------------------------------------------------------------------------------------------------ | ------------------------------------------------------------ |
+| `GET /api/orders/:id/return-eligibility`                                                         | Window, days left and per-item options                       |
+| `POST /api/returns`                                                                              | Create a return or exchange request                          |
+| `GET /api/returns`, `GET /api/returns/:id`                                                       | Own requests (with history)                                  |
 | `GET /api/notifications`, `POST /api/notifications/:id/read`, `POST /api/notifications/read-all` | Own notifications (administrators get the shared admin feed) |
 
 Administrator only (403 for customers, 401 when signed out):
 
-| Method and path | Purpose |
-|---|---|
-| `GET /api/admin/returns/summary` | Dashboard counts |
+| Method and path                                              | Purpose                                                              |
+| ------------------------------------------------------------ | -------------------------------------------------------------------- |
+| `GET /api/admin/returns/summary`                             | Dashboard counts                                                     |
 | `GET /api/admin/returns?q&type&status&from&to&page&pageSize` | List (status accepts `pending`, `approved`, `rejected`, `completed`) |
-| `GET /api/admin/returns/:id` | Details and history |
-| `POST /api/admin/returns/:id/approve`, `/reject`, `/status` | Actions |
+| `GET /api/admin/returns/:id`                                 | Details and history                                                  |
+| `POST /api/admin/returns/:id/approve`, `/reject`, `/status`  | Actions                                                              |
 
 The old `POST /api/orders/:id/return` endpoint was removed; it is replaced by `POST /api/returns`. Old requests saved in `orders.return_json` stay in the database but are not shown.
 
 ### Limits to know about
 
 - Admin notifications are shared: marking one read marks it read for every administrator.
-- There is no stock system and no payment gateway, as described above.
+- There is no payment gateway, as described above. Stock is tracked per product (not per size).
 - Photos are stored in the database as small JPEG data URLs, like profile photos. That is fine for this size of store; move them to file storage if volume grows.
 - Status changes reach the customer within about 45 seconds (or immediately on opening the page).
 
@@ -129,15 +148,15 @@ The old `POST /api/orders/:id/return` endpoint was removed; it is replaced by `P
 Distance = straight line from `WAREHOUSE_PINCODE` (default 560001) to the customer's pincode, x `ROAD_FACTOR` (1.3).
 It is an **estimate**, not a routed road distance.
 
-| Distance | Charge | Days |
-|---|---|---|
-| up to 25 km | ₹40 | 1 |
-| up to 150 km | ₹60 | 2 |
-| up to 500 km | ₹90 | 3 |
-| up to 1200 km | ₹130 | 4 |
-| up to 2000 km | ₹180 | 5 |
-| up to 2500 km | ₹230 | 7 |
-| beyond, Andaman & Nicobar, Lakshadweep | not available | |
+| Distance                               | Charge        | Days |
+| -------------------------------------- | ------------- | ---- |
+| up to 25 km                            | ₹40           | 1    |
+| up to 150 km                           | ₹60           | 2    |
+| up to 500 km                           | ₹90           | 3    |
+| up to 1200 km                          | ₹130          | 4    |
+| up to 2000 km                          | ₹180          | 5    |
+| up to 2500 km                          | ₹230          | 7    |
+| beyond, Andaman & Nicobar, Lakshadweep | not available |      |
 
 Orders of ₹500 or more are free within 150 km. These are starting values: change them to your real rates.
 
@@ -159,13 +178,13 @@ The admin lists follow the date range picker: widen it if an order moves to an e
 
 Every order gets an invoice (`INV-<year>-<4 digits>`, e.g. `INV-2026-0001`) when it is placed. The number is unique (database constraint) and the figures are frozen when it is issued. Orders placed before this feature are invoiced the first time they are opened. Cancelled orders keep an existing invoice, marked Cancelled.
 
-| Where | What |
-|---|---|
-| `/orders` | View Invoice and Download Invoice for each order that is not cancelled |
-| `/invoice/:orderId` | Invoice preview, Print, Download Invoice PDF (customers see only their own; administrators see any) |
-| Admin > Orders | Invoice number column; the order dialog shows number, generation date, View and Download |
-| `GET /api/orders/:id/invoice` | The signed-in customer's invoice (404 for anyone else's order) |
-| `GET /api/admin/orders/:id/invoice`, `GET /api/admin/invoices` | Administrator only |
+| Where                                                          | What                                                                                                |
+| -------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| `/orders`                                                      | View Invoice and Download Invoice for each order that is not cancelled                              |
+| `/invoice/:orderId`                                            | Invoice preview, Print, Download Invoice PDF (customers see only their own; administrators see any) |
+| Admin > Orders                                                 | Invoice number column; the order dialog shows number, generation date, View and Download            |
+| `GET /api/orders/:id/invoice`                                  | The signed-in customer's invoice (404 for anyone else's order)                                      |
+| `GET /api/admin/orders/:id/invoice`, `GET /api/admin/invoices` | Administrator only                                                                                  |
 
 **GST.** Prices in the store already include GST, so the invoice takes the tax out of the price (taxable value = price / (1 + rate)); the grand total always equals what the customer was charged. Delivery charges are treated the same way. If the delivery state is the company's state (`company.state` in `server/config/invoice.json`, Karnataka) the tax is split into CGST and SGST; otherwise it is IGST. Rates come from `server/config/invoice.json`: `defaultRate` (18), optional `categoryRates` and `productRates`, and `shippingRate`. **Confirm these rates with your accountant**; the store had no tax configuration before. Set `COMPANY_GSTIN`, `COMPANY_ADDRESS`, `COMPANY_PINCODE`, `COMPANY_EMAIL` and `COMPANY_PHONE` in `server/.env` to print them on every invoice.
 
@@ -177,17 +196,18 @@ The PDF is built in the browser with `jspdf` and `jspdf-autotable`, loaded only 
 
 ## Themes
 
-| Theme | id | Primary |
-|---|---|---|
-| Ocean Teal | `ocean` | `#004F59` |
-| Forest Green | `forest` | `#174D3B` |
-| Warm Earth Brown | `earth` | `#583722` |
+| Theme               | id       | Primary   |
+| ------------------- | -------- | --------- |
+| Rose Gold (default) | `rose`   | `#a65d68` |
+| Ocean Teal          | `ocean`  | `#004F59` |
+| Forest Green        | `forest` | `#174D3B` |
+| Warm Earth Brown    | `earth`  | `#583722` |
 
 How it works:
 
 1. `src/themes.css` defines one block of CSS variables per theme, selected by `<html data-theme="...">`.
 2. `src/styles.css` maps those variables to Tailwind tokens with `@theme inline`, giving classes such as `bg-primary` and `text-ink`.
-3. `ThemeService` holds a `selectedTheme` signal. An `effect()` writes the attribute and saves the choice in `localStorage` (`cloute.theme`).
+3. `ThemeService` holds a `selectedTheme` signal. An `effect()` writes the attribute and saves the choice in `localStorage` (`cloute.theme.v2`).
 4. A short script in `src/index.html` applies the saved theme before Angular starts, so there is no colour flash on refresh.
 
 Switch themes with the palette icon in the header.
@@ -198,15 +218,12 @@ Tailwind 4 is configured in CSS, so there is no `tailwind.config.js`. The PostCS
 
 ## Asset credits
 
-| Files | Source | Licence |
-|---|---|---|
-| `lipstick`, `makeup-palette`, `teddy-bear`, `ceramic-vase`, `football`, `tea-set`, `ceramic-bowl`, `hero-kitchen`, `hero-cosy-home` | [yavuzceliker/sample-images](https://github.com/yavuzceliker/sample-images), originally Pixabay, modified | [Pixabay Content License](https://pixabay.com/service/license-summary/) |
-| Six trending product photos, `promo-home`, `hero-living-room` | Supplied by the project owner, upscaled | Not established |
-| Other photos, Adidas/Puma/Lenovo marks | Extracted from the supplied design | Not established; see above |
-| Nike, Samsung, Sony SVGs | [Simple Icons](https://simpleicons.org) | CC0 1.0 (trademarks excluded) |
-| Social icons | Drawn for this project | |
-| Fonts: Inter, Playfair Display | Fontsource | SIL OFL 1.1 |
-| UI icons | [Lucide](https://lucide.dev) (`@lucide/angular`) | ISC |
+| Files                            | Source                                                        | Licence                                       |
+| -------------------------------- | ------------------------------------------------------------- | --------------------------------------------- |
+| `public/assets/images/fashion/*` | Photographs supplied by the project owner (and crops of them) | Confirm you hold the rights before publishing |
+| Social icons                     | Drawn for this project                                        |                                               |
+| Fonts: Inter, Playfair Display   | Fontsource                                                    | SIL OFL 1.1                                   |
+| UI icons                         | [Lucide](https://lucide.dev) (`@lucide/angular`)              | ISC                                           |
 
 Licence texts are in `public/assets/licenses/`.
 | Pincode coordinates and place names | npm packages `pincode-lat-long` 1.0.3 and `india-post-pincode` 1.0.0 (data only) | ISC / MIT, see `server/data/PINCODES-LICENSE.txt` |
@@ -217,16 +234,16 @@ Licence texts are in `public/assets/licenses/`.
 
 Sign in as the administrator, then open `/admin`. The code is in `src/app/features/admin/` and is lazy-loaded.
 
-| Route | Page | Data source |
-|---|---|---|
-| `/admin` | Dashboard, Chart View | `AnalyticsStore` |
-| `/admin/graph` | Dashboard, Graph View | `AnalyticsStore` |
-| `/admin/orders`, `/payments`, `/reports`, `/customers` | Orders and sales in the selected date range | `AnalyticsStore` |
-| `/admin/products` | Best sellers and catalogue | `AnalyticsStore`, `ProductService` |
-| `/admin/inventory`, `/admin/categories` | Catalogue | `ProductService` |
-| `/admin/users` (+ `/new`, `/:id`, `/:id/edit`) | List, add, profile, edit, delete | `UserStore`: sample seed, saved in `localStorage` |
-| `/admin/roles` (+ `/new`, `/:id`, `/:id/edit`) | List, two-step add, view, edit, delete | `RoleStore`: sample seed, saved in `localStorage` |
-| `/admin/settings` | Theme selector | `ThemeService` |
+| Route                                                  | Page                                        | Data source                                       |
+| ------------------------------------------------------ | ------------------------------------------- | ------------------------------------------------- |
+| `/admin`                                               | Dashboard, Chart View                       | `AnalyticsStore`                                  |
+| `/admin/graph`                                         | Dashboard, Graph View                       | `AnalyticsStore`                                  |
+| `/admin/orders`, `/payments`, `/reports`, `/customers` | Orders and sales in the selected date range | `AnalyticsStore`                                  |
+| `/admin/products`                                      | Add, edit, delete products                  | `ProductService` and `/api/admin/products`        |
+| `/admin/inventory`, `/admin/categories`                | Stock, category counts                      | `ProductService`                                  |
+| `/admin/users` (+ `/new`, `/:id`, `/:id/edit`)         | List, add, profile, edit, delete            | `UserStore`: sample seed, saved in `localStorage` |
+| `/admin/roles` (+ `/new`, `/:id`, `/:id/edit`)         | List, two-step add, view, edit, delete      | `RoleStore`: sample seed, saved in `localStorage` |
+| `/admin/settings`                                      | Theme selector                              | `ThemeService`                                    |
 
 ### Data
 
@@ -247,5 +264,5 @@ Charts are SVG/HTML components in `charts/`, with no chart library. They support
 - Admin **User management** and **Role management** still use sample data in the browser; they do not manage real accounts.
 - No password reset or email verification. Changing the login email is not supported.
 - Before putting it online: serve it over HTTPS behind a reverse proxy and back up the database file. The login rate limit is per server process.
-- Some text is sample content that disagrees (30-day vs 7-day returns). Confirm the policy.
-
+- The return window is 5 days everywhere in the storefront (`RETURN_WINDOW_DAYS` in `server/src/returns.js`). Confirm the policy.
+- The admin dashboard's **Sample data** mode uses made-up fashion product names and figures.

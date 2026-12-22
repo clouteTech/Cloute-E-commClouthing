@@ -1,0 +1,19 @@
+<div class="container-page pt-6">
+  <h1 class="section-title">Collections</h1>
+  <p class="mb-5 text-sm text-muted">Women's clothing and jewellery. Pick a collection to see its products.</p>
+  @if (!catalogue.loaded()) {
+    <p role="status" class="mb-4 text-sm text-muted">Loading the latest products…</p>
+  } @else if (catalogue.failed()) {
+    <p role="alert" class="field-error mb-4 !mt-0 text-sm">
+      Could not load the latest products, so saved ones are shown.
+      <button type="button" class="font-semibold underline" (click)="catalogue.refresh()">Try again</button>
+    </p>
+  }
+  <ul class="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3">
+    @for (collection of catalogue.categories(); track collection.id) {
+      <li><app-category-card [category]="collection" /></li>
+    } @empty {
+      <li class="col-span-full text-sm text-muted">No collections yet.</li>
+    }
+  </ul>
+</div>

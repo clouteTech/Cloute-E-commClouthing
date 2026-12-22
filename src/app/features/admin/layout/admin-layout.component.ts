@@ -34,7 +34,7 @@ export class AdminLayoutComponent {
     { path: '/admin/inventory', label: 'Inventory', icon: LucideHouse },
     { path: '/admin/customers', label: 'Customers', icon: LucideUsersRound },
     { path: '/admin/payments', label: 'Payments', icon: LucideCreditCard },
-    { path: '/admin/categories', label: 'Categories', icon: LucideLayoutGrid },
+    { path: '/admin/collections', label: 'Collections', icon: LucideLayoutGrid },
     { path: '/admin/reports', label: 'Reports', icon: LucideChartColumn },
     { path: '/admin/settings', label: 'Settings', icon: LucideSlidersHorizontal },
   ];

@@ -1,21 +1,24 @@
-<div class="grid gap-4 md:grid-cols-2 lg:gap-5">
-  <article class="group relative h-56 overflow-hidden rounded-2xl bg-deep text-white lg:h-[252px]">
-    <img src="/assets/images/banners/promo-headphones.webp" alt="Black wireless headphones" loading="lazy" class="absolute inset-0 size-full object-cover transition duration-500 group-hover:scale-105" />
-    <div class="absolute inset-0 bg-gradient-to-r from-black/35 to-transparent to-60%"></div>
-    <div class="relative flex h-full flex-col justify-center px-7">
-      <h2 class="font-display text-[28px] font-bold sm:text-[32px]">Up to 40% OFF</h2>
-      <p class="mt-1.5 text-[15px]">On Selected Items</p>
-      <a routerLink="/shop" [queryParams]="{ category: 'electronics' }" class="btn-light mt-4 self-start py-3">Shop the Offer <svg lucideArrowRight [size]="16"></svg></a>
-    </div>
-  </article>
-
-  <article class="group relative h-56 overflow-hidden rounded-2xl bg-white lg:h-[252px]">
-    <img src="/assets/images/banners/promo-home.webp" alt="Bright living room with a sofa and coffee table" loading="lazy" class="absolute inset-y-0 right-0 h-full w-[65%] object-cover object-bottom [mask-image:linear-gradient(to_right,transparent,black_40%)] transition duration-500 group-hover:scale-105" />
-    <div class="absolute inset-0 bg-gradient-to-r from-white/70 via-white/30 to-transparent to-65%"></div>
-    <div class="relative flex h-full flex-col justify-center px-7">
-      <h2 class="font-display text-[26px] font-bold text-primary sm:text-[32px]">Upgrade Your Home</h2>
-      <p class="mt-1.5 text-[15px]">Stylish. Modern. Affordable.</p>
-      <a routerLink="/shop" [queryParams]="{ category: 'home-living' }" class="btn-primary mt-4 self-start py-3">Shop Home <svg lucideArrowRight [size]="16"></svg></a>
-    </div>
-  </article>
-</div>
+<section aria-label="Special offers">
+  <h2 class="sr-only">Special offers</h2>
+  <div class="grid gap-4 md:grid-cols-2 lg:gap-5">
+    <article class="group relative h-64 overflow-hidden rounded-2xl bg-deep text-white lg:h-[300px]">
+      <img src="/assets/images/fashion/saree.webp" alt="Woman wearing a crimson silk saree" loading="lazy" class="absolute inset-0 size-full object-cover object-[50%_20%] transition duration-500 group-hover:scale-105" />
+      <div class="absolute inset-0 bg-gradient-to-r from-black/70 via-black/35 to-transparent"></div>
+      <div class="relative flex h-full flex-col justify-center px-7">
+        <p class="text-xs font-semibold tracking-[0.2em] text-accent">FESTIVE EDIT</p>
+        <h3 class="mt-1 font-display text-[28px] font-bold sm:text-[34px]">Up to {{ bestDiscount() }}% OFF</h3>
+        <p class="mt-1.5 text-[15px]">On sarees, gowns and ethnic wear</p>
+        <a routerLink="/collections/sarees" class="btn-light mt-4 self-start py-3">Shop Sarees <svg lucideArrowRight [size]="16"></svg></a>
+      </div>
+    </article>
+    <article class="group relative h-72 overflow-hidden rounded-2xl bg-gradient-to-r from-[#fbf3e6] via-[#f5e6cf] to-[#ead3a8] lg:h-[300px]">
+      <img src="/assets/images/fashion/jewellery-set.webp" alt="Traditional gold necklace set with matching earrings" loading="lazy" class="absolute inset-y-0 right-0 h-full w-[58%] object-cover object-center [mask-image:linear-gradient(to_right,transparent,black_28%)] transition duration-500 group-hover:scale-105 sm:w-[55%]" />
+      <div class="relative flex h-full max-w-[52%] flex-col justify-center pl-6 pr-2 sm:pl-7">
+        <p class="text-xs font-semibold tracking-[0.2em] text-[#8a6a1f]">JEWELLERY</p>
+        <h3 class="mt-1 font-display text-[24px] font-bold leading-tight text-ink sm:text-[30px]">Shine at Every Occasion</h3>
+        <p class="mt-1.5 text-[14px] text-ink/80 sm:text-[15px]">Necklace sets, earrings and more.</p>
+        <a routerLink="/collections/jewellery" class="btn-primary mt-4 self-start py-3">Shop Jewellery <svg lucideArrowRight [size]="16"></svg></a>
+      </div>
+    </article>
+  </div>
+</section>

@@ -9,6 +9,7 @@ import { openDatabase } from '../src/db.js';
 import { splitInclusive } from '../src/invoice.js';
 
 let db, server, base, alice, bob, admin, aliceOrder, aliceAddress;
+const fixture = JSON.parse(readFileSync(new URL('./fixtures/catalogue.json', import.meta.url), 'utf8'));
 
 async function call(method, path, { token, body } = {}) {
   const response = await fetch(base + path, {
@@ -28,7 +29,7 @@ const daysAgo = (n) => istDay(new Date(Date.now() - n * 86_400_000));
 before(async () => {
   db = openDatabase(':memory:');
   await ensureAdmin(db, { name: 'Admin', email: 'admin@test.local', password: 'admin-password-1' });
-  server = createApp(db);
+  server = createApp(db, fixture);
   await new Promise((done) => server.listen(0, '127.0.0.1', done));
   base = `http://127.0.0.1:${server.address().port}`;
   const register = async (name) =>
@@ -257,4 +258,5 @@ test('server catalogue matches the storefront', () => {
   const stored = JSON.parse(readFileSync(new URL('../data/catalogue.json', import.meta.url), 'utf8'));
   const front = [...source.matchAll(/id: '([\w-]+)',[\s\S]*?price: (\d+), originalPrice: (\d+)/g)].map((m) => [m[1], +m[2], +m[3]]);
   assert.deepEqual(stored.map((p) => [p.id, p.price, p.originalPrice]), front);
+  assert.ok(stored.every((p) => ['dresses-gowns', 'sarees', 'kurtas-sets', 'winter-wear', 'casual-wear', 'jewellery'].includes(p.category)));
 });

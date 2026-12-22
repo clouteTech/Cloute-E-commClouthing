@@ -1,21 +1,57 @@
 <nav
   id="main-navigation"
   aria-label="Main"
-  class="absolute inset-x-0 top-full z-40 bg-header text-on-header shadow-lg lg:static lg:block lg:shadow-none"
+  class="absolute inset-x-0 top-full z-40 bg-header text-on-header shadow-lg lg:static lg:block lg:bg-transparent lg:shadow-none"
   [class.hidden]="!navigation.mobileMenuOpen()"
 >
-  <ul class="flex flex-col gap-1 px-4 py-3 lg:flex-row lg:items-center lg:gap-0 lg:p-0 xl:gap-1">
-    @for (link of links; track link.path) {
-      @let active = navigation.activePath() === link.path;
+  <ul class="container-page flex flex-col gap-1 py-3 lg:flex-row lg:items-center lg:gap-x-0.5 lg:p-0 xl:gap-x-1">
+    @for (link of links; track link.path; let i = $index) {
       <li>
         <a
           [routerLink]="link.path"
-          class="block rounded-full px-4 py-2 text-[15px] font-medium transition-colors lg:px-2.5 xl:px-3.5 xl:py-3"
-          [class]="active ? 'bg-pill text-on-pill' : 'hover:bg-current/10'"
-          [attr.aria-current]="active ? 'page' : null"
+          class="block rounded-full px-4 py-2 text-[15px] font-medium transition-colors lg:px-3 lg:py-1.5 lg:text-sm xl:px-3.5 xl:text-[15px]"
+          [class]="isActive(link.path) ? 'bg-pill text-on-pill' : 'hover:bg-current/10'"
+          [attr.aria-current]="isActive(link.path) ? 'page' : null"
           (click)="navigation.mobileMenuOpen.set(false)"
         >{{ link.label }}</a>
       </li>
+      @if (i === 1) {
+        <li class="relative" (mouseenter)="hoverOpen(true)" (mouseleave)="hoverOpen(false)">
+          <button
+            type="button"
+            data-testid="collections-menu"
+            class="flex w-full items-center justify-between gap-1.5 rounded-full px-4 py-2 text-[15px] font-medium transition-colors lg:w-auto lg:px-3 lg:py-1.5 lg:text-sm xl:px-3.5 xl:text-[15px]"
+            [class]="collectionsActive() ? 'bg-pill text-on-pill' : 'hover:bg-current/10'"
+            aria-controls="collections-panel"
+            [attr.aria-expanded]="collectionsOpen()"
+            (click)="toggleCollections()"
+          >
+            Collections
+            <svg lucideChevronDown [size]="15" class="transition" [class.rotate-180]="collectionsOpen()"></svg>
+          </button>
+          @if (collectionsOpen()) {
+            <div id="collections-panel" class="mb-1 ml-3 border-l border-header-line pl-2 lg:absolute lg:left-0 lg:top-full lg:z-50 lg:m-0 lg:w-60 lg:rounded-xl lg:border lg:bg-white lg:p-2 lg:text-ink lg:shadow-xl">
+              <ul class="flex flex-col">
+                @for (collection of collections(); track collection.id) {
+                  <li>
+                    <a
+                      [routerLink]="['/collections', collection.id]"
+                      class="flex items-center gap-2.5 rounded-lg px-2 py-1.5 text-sm font-medium lg:hover:bg-section"
+                      [class.lg:bg-section]="navigation.activePath() === '/collections/' + collection.id"
+                      (click)="close()"
+                    >
+                      <img [src]="collection.image" alt="" class="size-8 rounded-full object-cover object-top" />
+                      {{ collection.navLabel }}
+                    </a>
+                  </li>
+                }
+                <li><a routerLink="/new-arrivals" class="block rounded-lg px-2 py-2 text-sm font-medium lg:hover:bg-section" (click)="close()">New Arrivals</a></li>
+                <li><a routerLink="/collections" class="block rounded-lg px-2 py-2 text-sm font-bold underline" (click)="close()">View All Collections</a></li>
+              </ul>
+            </div>
+          }
+        </li>
+      }
     }
   </ul>
 </nav>

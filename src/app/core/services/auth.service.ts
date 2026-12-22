@@ -5,12 +5,13 @@ import { readStorage, removeStorage, writeStorage } from '../utils/storage';
 import { AuthApiService } from './auth-api.service';
 import { ToastService } from './toast.service';
 
-const TOKEN_KEY = 'cloute.auth.token';
-const SESSION_KEY = 'cloute.auth.session';
+/** The whole login (token, user, expiry) is one entry, so no tab can ever read half of it. */
+/** New name, so a tab still running an older version of the site cannot delete this login. */
+const SESSION_KEY = 'cloute.auth.session.v2';
 /** Keys written by earlier versions. Their data was shared by everyone using the browser, so it is removed. */
 const LEGACY_KEYS = [
   'cloute.auth.user', 'cloute.customer', 'cloute.orders', 'cloute.addresses', 'cloute.wishlist',
-  'cloute.api.accounts', 'cloute.api.sessions',
+  'cloute.api.accounts', 'cloute.api.sessions', 'cloute.auth.token', 'cloute.auth.session',
 ];
 
 /** Pages that need a signed-in user. Keep in step with the routes that use authGuard. */
@@ -73,7 +74,11 @@ export class AuthService {
     const next = this.restore();
     this.session.set(next);
     this.scheduleExpiry();
-    if (before && !next) this.onSessionLost();
+    if (before && !next) {
+      // Said on screen, so a lost login never just silently shows "Login" again.
+      this.toast.info('You were signed out: the saved login was removed or expired.');
+      this.onSessionLost();
+    }
     // Another account signed in from another tab: leave any page or form belonging to the previous one.
     else if (before && next && before.user.id !== next.user.id) void this.router.navigateByUrl('/');
     return next !== null;
@@ -114,17 +119,17 @@ export class AuthService {
   }
 
   private persist(session: AuthSession): void {
-    writeStorage(TOKEN_KEY, session.token);
-    writeStorage(SESSION_KEY, session);
-    if (JSON.stringify(session) !== JSON.stringify(this.session())) this.session.set(session);
+    const changed = JSON.stringify(session) !== JSON.stringify(this.session());
+    // Written only when different, so other tabs are not woken on every page change.
+    if (JSON.stringify(readStorage(SESSION_KEY)) !== JSON.stringify(session)) writeStorage(SESSION_KEY, session);
+    if (changed) this.session.set(session);
   }
 
   private restore(): AuthSession | null {
-    const token = readStorage(TOKEN_KEY);
     const saved = readStorage(SESSION_KEY) as AuthSession | null;
-    if (typeof token !== 'string' || !saved?.user?.id || saved.token !== token || !(saved.expiresAt > Date.now())) {
-      // Missing, expired or tampered: remove whatever is left over.
-      if (readStorage(TOKEN_KEY) !== null || readStorage(SESSION_KEY) !== null) this.clearStorage();
+    if (!saved?.token || !saved.user?.id || !(saved.expiresAt > Date.now())) {
+      if (saved !== null) this.clearStorage(); // expired or damaged
+      if (this.session?.()) console.warn('[auth] signed out: the saved login is', saved === null ? 'missing' : 'expired or damaged');
       return null;
     }
     // Keep the same object when nothing changed, so dependants are not reloaded.
@@ -139,7 +144,7 @@ export class AuthService {
   }
 
   private clearStorage(): void {
-    [TOKEN_KEY, SESSION_KEY, 'cloute.pincode'].forEach(removeStorage);
+    [SESSION_KEY, 'cloute.pincode'].forEach(removeStorage);
   }
 
   private onSessionLost(): void {

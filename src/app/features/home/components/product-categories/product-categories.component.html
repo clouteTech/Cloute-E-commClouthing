@@ -1,14 +1,11 @@
-<nav aria-label="Product categories" class="rounded-2xl bg-section py-5 lg:flex lg:h-[170px] lg:flex-col lg:justify-center">
-  <ul class="flex gap-2 overflow-x-auto px-3 pb-1 md:grid md:grid-cols-4 md:gap-y-5 md:overflow-visible lg:grid-cols-7">
+<section aria-labelledby="categories-title">
+  <div class="mx-auto mb-5 max-w-2xl text-center">
+    <p class="text-xs font-semibold tracking-[0.2em] text-primary">SHOP BY COLLECTION</p>
+    <h2 id="categories-title" class="section-title mt-1 sm:!text-[32px]">Find Your Style</h2>
+  </div>
+  <ul class="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 xl:grid-cols-6">
     @for (category of products.categories(); track category.id) {
-      <li class="w-[88px] shrink-0 md:w-auto">
-        <a routerLink="/shop" [queryParams]="{ category: category.id }" class="group flex flex-col items-center gap-2.5 text-center">
-          <span class="category-icon transition group-hover:-translate-y-1">
-            <svg [lucideIcon]="category.icon" [size]="44" [strokeWidth]="1.4"></svg>
-          </span>
-          <span class="text-xs font-medium sm:text-sm">{{ category.name }}</span>
-        </a>
-      </li>
+      <li><app-category-card [category]="category" /></li>
     }
   </ul>
-</nav>
+</section>

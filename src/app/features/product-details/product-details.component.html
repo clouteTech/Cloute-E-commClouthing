@@ -2,119 +2,147 @@
   @if (product(); as item) {
     <nav aria-label="Breadcrumb" class="mb-4 text-sm text-muted">
       <a routerLink="/" class="hover:underline">Home</a> /
-      <a routerLink="/shop" [queryParams]="{ category: item.category }" class="hover:underline">{{ categoryName() }}</a> /
+      <a [routerLink]="['/collections', item.category]" class="hover:underline">{{ categoryName() }}</a> /
       <span class="text-ink">{{ item.name }}</span>
     </nav>
 
-    <article class="grid items-start gap-6 md:grid-cols-2 lg:gap-10">
-      <div>
-        <button type="button" class="relative block w-full overflow-hidden rounded-2xl bg-section p-4 sm:p-8" aria-label="Open larger image" (click)="openZoom()">
+    <article class="grid items-start gap-6 md:grid-cols-2 lg:gap-10" data-testid="product-details">
+      <div class="md:sticky md:top-40">
+        <button type="button" class="relative block w-full cursor-zoom-in overflow-hidden rounded-2xl bg-section" aria-label="Open larger image" data-testid="main-image"
+          (click)="openZoom()" (mouseenter)="zooming.set(true)" (mouseleave)="zooming.set(false)" (mousemove)="trackZoom($event)">
           @if (details()?.badge; as badge) {
-            <span class="absolute left-4 top-4 rounded-full bg-white px-3 py-1.5 text-xs font-semibold text-primary shadow-sm">{{ badge }}</span>
+            <span class="absolute left-4 top-4 z-10 rounded-full bg-white px-3 py-1.5 text-xs font-semibold text-primary shadow-sm">{{ badge }}</span>
           }
-          <img [src]="image()" [alt]="item.name" width="600" height="600" class="mx-auto aspect-square w-full max-w-[460px] rounded-xl object-contain" />
-          <svg lucideZoomIn [size]="20" class="absolute bottom-4 right-4 text-primary"></svg>
+          <img [src]="image()" [alt]="item.name" width="800" height="1000" class="mx-auto aspect-[4/5] w-full object-cover object-top transition-transform duration-200" [style.transform]="zooming() ? 'scale(1.9)' : 'none'" [style.transform-origin]="zoomOrigin()" />
+          <span class="absolute bottom-3 right-3 z-10 grid size-9 place-items-center rounded-full bg-white/90 text-primary shadow"><svg lucideZoomIn [size]="18"></svg></span>
         </button>
-        <ul class="mt-3 flex gap-3">
-          @for (thumb of gallery(); track thumb.src) {
-            <li>
-              <button type="button" class="w-24 rounded-xl border-2 bg-section p-1.5 text-xs text-muted" [class]="image() === thumb.src ? 'border-primary' : 'border-transparent'" [attr.aria-pressed]="image() === thumb.src" (click)="image.set(thumb.src)">
-                <img [src]="thumb.src" alt="" class="aspect-square w-full rounded-lg object-contain" />
-                {{ thumb.label }}
-              </button>
-            </li>
-          }
-        </ul>
-        <p class="mt-3 text-sm font-medium text-primary">Designed for everyday movement.</p>
+        @if (gallery().length > 1) {
+          <ul class="mt-3 grid grid-cols-4 gap-2 sm:gap-3" aria-label="Product images">
+            @for (thumb of gallery(); track thumb.src) {
+              <li>
+                <button type="button" class="w-full overflow-hidden rounded-xl border-2 bg-section text-[11px] text-muted sm:text-xs" [class]="image() === thumb.src ? 'border-primary' : 'border-transparent'" [attr.aria-pressed]="image() === thumb.src" [attr.aria-label]="thumb.label" (click)="image.set(thumb.src)">
+                  <img [src]="thumb.src" alt="" loading="lazy" class="aspect-square w-full object-cover object-top" />
+                  <span class="block truncate p-1">{{ thumb.label }}</span>
+                </button>
+              </li>
+            }
+          </ul>
+        }
       </div>
 
       <div>
-        <p class="text-xs font-semibold tracking-wide text-primary">CLOUTE · EVERYDAY ESSENTIALS</p>
-        <h1 class="mt-2 font-display text-3xl font-bold sm:text-4xl">
-          {{ item.name }}
-          @if (details()?.variant; as variant) { <span class="block">{{ variant }}</span> }
-        </h1>
-        <p class="mt-3 text-sm text-muted">
-          <span class="text-primary">★</span> {{ item.rating }}
-          @if (details()?.ratings; as ratings) { · {{ ratings }} ratings }
-          · {{ item.reviews }} reviews
-        </p>
+        <p class="text-xs font-semibold tracking-widest text-primary">CLOUTE · {{ categoryName().toUpperCase() }}</p>
+        <h1 class="mt-2 font-display text-3xl font-bold sm:text-4xl" data-testid="product-name">{{ item.name }}</h1>
+        @if (item.reviews > 0) {
+          <p class="mt-3 flex flex-wrap items-center gap-2 text-sm text-muted" data-testid="product-rating">
+            <span class="flex text-amber-500" aria-hidden="true">@for (star of stars; track star) { <svg lucideStar [size]="16" [attr.fill]="star <= item.rating + 0.25 ? 'currentColor' : 'none'"></svg> }</span>
+            <span class="font-semibold text-ink">{{ item.rating }}</span>
+            <a href="#reviews" class="underline">{{ item.reviews }} reviews</a>
+          </p>
+        }
         <p class="mt-4 flex flex-wrap items-center gap-3">
-          <span class="text-3xl font-bold">{{ item.price | currency: 'INR' : 'symbol' : '1.0-0' }}</span>
+          <span class="text-3xl font-bold" data-testid="product-price">{{ item.price | currency: 'INR' : 'symbol' : '1.0-0' }}</span>
           <s class="text-muted">{{ item.originalPrice | currency: 'INR' : 'symbol' : '1.0-0' }}</s>
-          <span class="rounded-full bg-section px-3 py-1.5 text-xs font-bold text-primary">{{ discount() }}% OFF</span>
+          <span class="rounded-full bg-section px-3 py-1.5 text-xs font-bold text-primary" data-testid="product-discount">{{ discount() }}% OFF</span>
         </p>
-        <p class="mt-2 text-xs text-muted">Inclusive of all taxes</p>
-        <p class="mt-4 text-sm leading-6">{{ item.description }}</p>
+        <p class="mt-1 text-xs text-muted">Inclusive of all taxes</p>
+        <p class="mt-4 text-[15px] leading-7">{{ item.description }}</p>
 
-        @if (details()?.colors; as colors) {
-          <fieldset class="mt-4">
-            <legend class="mb-2 text-sm font-semibold">Colour</legend>
+        <p class="mt-4 inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-sm font-semibold" data-testid="stock-status" [class]="!inStock() ? 'bg-red-100 text-red-800' : stock() <= 10 ? 'bg-amber-100 text-amber-900' : 'bg-section text-primary'">
+          <span class="size-2 rounded-full bg-current" aria-hidden="true"></span>{{ stockLabel() }}
+        </p>
+
+        @if (details()?.colors?.length) {
+          <fieldset class="mt-5">
+            <legend class="mb-2 text-sm font-semibold">Colour: <span class="text-primary" data-testid="selected-color">{{ color() }}</span></legend>
             <div class="flex flex-wrap gap-2">
-              @for (option of colors; track option) {
-                <button type="button" class="rounded-full border bg-section px-4 py-2 text-sm font-medium text-primary" [class]="color() === option ? 'border-primary' : 'border-transparent'" [attr.aria-pressed]="color() === option" (click)="color.set(option)">{{ color() === option ? '✓ ' : '' }}{{ option }}</button>
+              @for (option of details()?.colors; track option) {
+                <button type="button" class="inline-flex items-center gap-2 rounded-full border-2 bg-section px-3.5 py-2 text-sm font-medium" [class]="color() === option ? 'border-primary text-primary' : 'border-transparent'" [attr.aria-pressed]="color() === option" (click)="color.set(option)">
+                  <span class="size-4 rounded-full ring-1 ring-black/15" [style.background]="swatch(option)" aria-hidden="true"></span>{{ option }}
+                </button>
               }
             </div>
           </fieldset>
         }
-        @if (details()?.sizes; as sizes) {
-          <fieldset class="mt-4">
-            <legend class="mb-2 text-sm font-semibold">Size: <span class="text-primary">{{ size() }}</span></legend>
+        @if (!isJewellery() && details()?.sizes?.length) {
+          <fieldset class="mt-5" data-testid="size-selector">
+            <legend class="mb-2 text-sm font-semibold">Size: <span class="text-primary" data-testid="selected-size">{{ size() ?? 'Select a size' }}</span></legend>
             <div class="flex flex-wrap gap-2">
-              @for (option of sizes; track option) {
-                <button type="button" class="min-w-14 rounded-full border-2 bg-section px-3 py-2.5 text-sm font-medium" [class]="size() === option ? 'border-primary' : 'border-transparent'" [attr.aria-pressed]="size() === option" (click)="size.set(option)">{{ option }}</button>
+              @for (option of details()?.sizes; track option) {
+                <button type="button" class="min-w-14 rounded-full border-2 bg-section px-3 py-2.5 text-sm font-medium transition hover:border-accent" [class]="size() === option ? 'border-primary text-primary' : sizeError() ? 'border-red-300' : 'border-transparent'" [attr.aria-pressed]="size() === option" (click)="chooseSize(option)">{{ option }}</button>
               }
             </div>
+            @if (sizeError()) { <p class="field-error mt-2" role="alert" data-testid="size-error">Please select a size before continuing.</p> }
+            @if (hasSizeGuide()) {
+              <button type="button" class="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-primary underline" data-testid="size-guide-open" (click)="openGuide()"><svg lucideRuler [size]="16"></svg>Size guide</button>
+            }
           </fieldset>
         }
 
-        <div class="mt-4 flex items-center gap-4">
+        <div class="mt-5 flex items-center gap-4">
           <span class="text-sm font-semibold">Quantity</span>
-          <app-quantity-selector [value]="quantity()" [label]="item.name" (valueChange)="quantity.set($event)" />
+          <app-quantity-selector [value]="quantity()" [label]="item.name" [max]="maxQuantity()" (valueChange)="quantity.set($event)" />
         </div>
 
         <div class="mt-5 grid gap-3 sm:grid-cols-2">
-          <button type="button" class="btn-primary !py-3" (click)="addToCart()">Add to Cart</button>
-          <button type="button" class="btn-outline !py-3" (click)="buyNow()">Buy Now</button>
+          <button type="button" class="btn-primary !py-3 disabled:cursor-not-allowed disabled:opacity-50" data-testid="add-to-cart" [disabled]="!inStock()" (click)="addToCart()">Add to Cart</button>
+          <button type="button" class="btn-outline !py-3 disabled:cursor-not-allowed disabled:opacity-50" data-testid="buy-now" [disabled]="!inStock()" (click)="buyNow()">Buy Now</button>
+          <button type="button" class="btn-light border border-line !py-3 sm:col-span-2" data-testid="wishlist-toggle" [attr.aria-pressed]="saved()" (click)="toggleWishlist()">
+            <svg lucideHeart [size]="20" [attr.fill]="saved() ? 'currentColor' : 'none'"></svg>{{ saved() ? 'Saved to Wishlist' : 'Add to Wishlist' }}
+          </button>
         </div>
 
-        <div class="mt-4 rounded-2xl bg-section p-4">
+        <div class="mt-5 rounded-2xl bg-section p-4">
           <h2 class="text-sm font-semibold">Delivery to your door</h2>
           <app-pincode-check class="mt-2" [amount]="item.price * quantity()" />
-          <p class="mt-2 text-xs text-muted">7-day returns · Secure payment · Quality assured</p>
         </div>
+        <ul class="mt-4 grid grid-cols-3 gap-2 text-center text-xs font-medium sm:text-sm">
+          <li class="rounded-xl border border-line p-3"><svg lucideTruck [size]="22" class="mx-auto mb-1 text-primary"></svg>Fast delivery</li>
+          <li class="rounded-xl border border-line p-3"><svg lucideRotateCcw [size]="22" class="mx-auto mb-1 text-primary"></svg>5-day returns</li>
+          <li class="rounded-xl border border-line p-3"><svg lucideShieldCheck [size]="22" class="mx-auto mb-1 text-primary"></svg>Secure payment</li>
+        </ul>
       </div>
     </article>
 
-    <div class="mt-8 grid items-start gap-4 lg:grid-cols-[1.8fr_1fr]">
-      <section class="rounded-2xl bg-section p-5 sm:p-6">
-        <h2 class="section-title">Made to move with you</h2>
-        <p class="mt-3 text-sm leading-6">{{ details()?.summary ?? item.description }}</p>
-        <dl class="mt-3 text-sm">
+    <div class="mt-8 grid items-start gap-4 lg:grid-cols-[1.4fr_1fr]">
+      <section class="rounded-2xl bg-section p-5 sm:p-6" aria-labelledby="info-title">
+        <h2 id="info-title" class="section-title">{{ isJewellery() ? 'Material & details' : 'Fabric & details' }}</h2>
+        <dl class="mt-3 divide-y divide-line text-sm" data-testid="specs">
           @for (spec of details()?.specs; track spec.label) {
-            <div class="flex justify-between gap-4 py-2">
-              <dt class="text-muted">{{ spec.label }}</dt>
-              <dd class="text-right font-medium">{{ spec.value }}</dd>
-            </div>
+            <div class="flex justify-between gap-4 py-2.5"><dt class="text-muted">{{ spec.label }}</dt><dd class="text-right font-medium">{{ spec.value }}</dd></div>
+          } @empty {
+            <p class="py-3 text-muted">Details will be added soon.</p>
           }
         </dl>
       </section>
-
-      <section class="rounded-2xl bg-section p-5 sm:p-6">
-        <h2 class="section-title">Loved by everyday movers</h2>
-        <p class="mt-3 flex items-center gap-3 text-2xl font-bold text-primary">{{ item.rating }} / 5 <span aria-hidden="true" class="tracking-widest">★★★★★</span></p>
-        @for (review of details()?.sampleReviews; track review.author) {
-          <blockquote class="mt-3 text-sm">“{{ review.quote }}”<footer class="mt-1 text-xs text-muted">{{ review.author }} · Sample review</footer></blockquote>
-        } @empty {
-          <p class="mt-3 text-sm text-muted">Based on {{ item.reviews }} reviews.</p>
-        }
+      <section class="rounded-2xl border border-line p-5 sm:p-6" aria-labelledby="returns-title">
+        <h2 id="returns-title" class="section-title">{{ isJewellery() ? 'Return information' : 'Return & exchange' }}</h2>
+        <ul class="mt-3 list-disc space-y-2 pl-5 text-sm leading-6">
+          <li>Return {{ isJewellery() ? '' : 'or exchange ' }}within 5 days of delivery if the item is unused and in its original packaging with tags.</li>
+          <li>Request a return, refund {{ isJewellery() ? '' : 'or exchange ' }}from My Orders in a few clicks.</li>
+          @if (!isJewellery()) { <li>Exchange for another size or colour, subject to stock.</li> }
+          <li>Refunds go back to your original payment method after a quick quality check.</li>
+        </ul>
       </section>
     </div>
 
-    <h2 class="section-title mb-3 mt-8">A few more things you'll love</h2>
+    <section id="reviews" class="mt-8 scroll-mt-40 rounded-2xl bg-section p-5 sm:p-6" aria-labelledby="reviews-title">
+      <h2 id="reviews-title" class="section-title">Customer reviews</h2>
+      @if (item.reviews > 0) {
+        <p class="mt-3 flex items-center gap-3 text-2xl font-bold text-primary">{{ item.rating }} / 5 <span aria-hidden="true" class="tracking-widest text-amber-500">★★★★★</span></p>
+        <p class="text-sm text-muted">Based on {{ item.reviews }} reviews</p>
+      } @else {
+        <p class="mt-3 text-sm text-muted">No reviews yet.</p>
+      }
+      @for (review of details()?.sampleReviews; track review.author) {
+        <blockquote class="mt-3 text-sm">“{{ review.quote }}”<footer class="mt-1 text-xs text-muted">{{ review.author }} · Sample review</footer></blockquote>
+      }
+    </section>
+
+    <h2 class="section-title mb-3 mt-8">You may also like</h2>
     <ul class="product-grid">
       @for (other of related(); track other.id) {
-        <li><app-recommendation-card [product]="other" /></li>
+        <li><app-product-card [product]="other" /></li>
       }
     </ul>
 
@@ -122,9 +150,16 @@
       <form method="dialog" class="flex justify-end"><button type="submit" class="btn-light">Close ✕</button></form>
       <img [src]="image()" [alt]="item.name" class="max-h-[75vh] w-full object-contain" />
     </dialog>
+    <dialog #guide class="m-auto w-[min(94vw,520px)] rounded-2xl bg-white p-5 backdrop:bg-black/60" aria-labelledby="guide-title">
+      <form method="dialog" class="mb-3 flex items-center justify-between"><h2 id="guide-title" class="font-display text-xl font-bold">Size guide</h2><button type="submit" class="btn-light" data-testid="size-guide-close">Close ✕</button></form>
+      <app-size-guide-table [highlight]="size()" />
+    </dialog>
+  } @else if (!catalogue.loaded()) {
+    <div class="h-96 animate-pulse rounded-3xl bg-section" aria-busy="true" aria-label="Loading product"></div>
   } @else {
     <div class="panel p-10 text-center">
       <h1 class="section-title">Product not found</h1>
+      <p class="mt-2 text-sm text-muted">This product is not available any more.</p>
       <a routerLink="/shop" class="btn-primary mt-4">Back to shop</a>
     </div>
   }

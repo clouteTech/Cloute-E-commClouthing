@@ -1,6 +1,29 @@
 /* One block per theme. The active one is chosen by <html data-theme="...">. */
 
+/* Default: Rose Gold boutique. White and cream surfaces, blush sections, rose-gold accents, subtle gold, black text. */
 :root,
+[data-theme='rose'] {
+  --primary: #a65d68;
+  --secondary: #8c4b56;
+  --accent: #c9a24b;
+  --page: #fffdfb;
+  --section: #f8efe9;
+  --card: #ffffff;
+  --text: #1f1a1c;
+  --muted: #6b5f62;
+  --border: #eaddd6;
+  --deep: #1f1a1c;
+  --circle: #f3e1dc;
+  --header-bg: #ffffff;
+  --header-text: #1f1a1c;
+  --header-line: #eaddd6;
+  --pill-bg: #1f1a1c;
+  --pill-text: #ffffff;
+  --footer-bg: #1f1a1c;
+  --footer-text: #f8efe9;
+  --footer-line: transparent;
+}
+
 [data-theme='ocean'] {
   --primary: #004f59;
   --secondary: #006d77;
@@ -108,10 +131,38 @@
   --admin-soft: #f1e7d7;
 }
 
+[data-theme='rose'] .admin {
+  --header-bg: #1f1a1c;
+  --header-text: #ffffff;
+  --pill-bg: #3a2f32;
+  --pill-text: #ffffff;
+  --page: #faf5f2;
+  --chart-revenue: #a65d68;
+  --chart-orders: #c9a24b;
+  --chart-sales: #a65d68;
+  --chart-bar: #b98189;
+  --chart-strong: #1f1a1c;
+  --admin-hero: #1f1a1c;
+  --admin-hero-chip: #3a2f32;
+  --admin-eyebrow: #e3b9be;
+  --admin-soft: #f3e1dc;
+}
+
 /* Header logo: white wordmark on the dark Ocean Teal header, original colours on the light headers. */
 .brand-logo-light { display: none; }
-[data-theme='ocean'] .brand-logo-light { display: block; }
-[data-theme='ocean'] .brand-logo-dark { display: none; }
+[data-theme='ocean'] .brand-logo-light,
+[data-theme='rose'] app-header .brand-logo-light { display: block; }
+[data-theme='ocean'] .brand-logo-dark,
+[data-theme='rose'] app-header .brand-logo-dark { display: none; }
+
+/* Default theme: dark green store header (the admin keeps its own header colours). */
+[data-theme='rose'] app-header {
+  --header-bg: #0e3b2d;
+  --header-text: #ffffff;
+  --header-line: #1d5642;
+  --pill-bg: #2c6a53;
+  --pill-text: #ffffff;
+}
 
 /* Footer logo: white wordmark on the dark footers; Forest has a light footer. */
 .footer-logo-dark { display: none; }

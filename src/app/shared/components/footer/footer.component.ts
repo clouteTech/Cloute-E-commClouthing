@@ -1,7 +1,7 @@
 import { Component, inject, signal } from '@angular/core';
 import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
-import { CARE_LINKS, QUICK_LINKS } from '../../../core/data/navigation.data';
+import { POLICY_LINKS, QUICK_LINKS, SHOP_LINKS } from '../../../core/data/navigation.data';
 import { ToastService } from '../../../core/services/toast.service';
 import { EMAIL_PATTERN } from '../../../core/utils/validators';
 
@@ -16,7 +16,8 @@ export class FooterComponent {
   private readonly toast = inject(ToastService);
 
   protected readonly quickLinks = QUICK_LINKS;
-  protected readonly careLinks = CARE_LINKS;
+  protected readonly shopLinks = SHOP_LINKS;
+  protected readonly policyLinks = POLICY_LINKS;
   protected readonly socials = [
     { name: 'Facebook', icon: 'facebook', url: 'https://www.facebook.com' },
     { name: 'Instagram', icon: 'instagram', url: 'https://www.instagram.com' },

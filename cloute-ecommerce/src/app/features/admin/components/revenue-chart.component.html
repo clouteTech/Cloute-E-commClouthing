@@ -1,0 +1,38 @@
+<div class="flex gap-2" aria-hidden="true">
+  <div class="flex h-44 w-9 flex-col justify-between text-right text-[11px] leading-none text-muted">
+    @for (tick of ticks(); track $index) { <span>{{ tick }}</span> }
+  </div>
+  <div class="min-w-0 grow">
+    <div class="relative h-44">
+      <div class="absolute inset-0 flex flex-col justify-between">
+        @for (tick of ticks(); track $index) { <span class="border-t border-line"></span> }
+      </div>
+      <svg class="absolute inset-0 size-full overflow-visible" viewBox="0 0 100 100" preserveAspectRatio="none">
+        <polygon [attr.points]="area()" class="fill-primary/10" />
+        <polyline [attr.points]="line()" fill="none" class="stroke-primary" stroke-width="2" vector-effect="non-scaling-stroke" />
+      </svg>
+      @for (point of plotted(); track $index) {
+        <span class="absolute size-2.5 -translate-1/2 rounded-full border-2 border-primary bg-card" [style.left.%]="point.x" [style.top.%]="point.y"></span>
+      }
+      <div class="absolute inset-0 flex">
+        @for (point of plotted(); track $index) {
+          <span class="flex-1" (pointerenter)="active.set($index)" (pointerleave)="active.set(null)"></span>
+        }
+      </div>
+      @if (active() !== null) {
+        @let point = plotted()[active()!];
+        <span class="chart-tip" [style.left.%]="point.x" [style.top.%]="point.y">{{ point.label }} · {{ format(point.value) }}</span>
+      }
+    </div>
+    <div class="mt-2 flex text-[11px] text-muted">
+      @for (point of points(); track $index) { <span class="flex-1 text-center">{{ point.label }}</span> }
+    </div>
+  </div>
+</div>
+
+<table class="sr-only">
+  <caption>Monthly revenue</caption>
+  <tbody>
+    @for (point of points(); track $index) { <tr><th scope="row">{{ point.label }}</th><td>{{ format(point.value) }}</td></tr> }
+  </tbody>
+</table>

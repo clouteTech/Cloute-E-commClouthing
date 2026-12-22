@@ -1,0 +1,24 @@
+<section class="relative overflow-hidden rounded-3xl bg-section" aria-labelledby="hero-title">
+  <div class="pointer-events-none absolute -right-24 -top-24 size-[420px] rounded-full bg-accent/20 blur-3xl" aria-hidden="true"></div>
+  <div class="relative grid items-center gap-8 px-5 py-10 sm:px-10 lg:grid-cols-[1fr_1.15fr] lg:py-0">
+    <div class="lg:py-14">
+      <p class="inline-flex items-center gap-3 text-xs font-semibold tracking-[0.2em] text-primary">NEW COLLECTION <span class="h-px w-10 bg-accent"></span></p>
+      <h1 id="hero-title" class="mt-4 font-display text-4xl font-bold leading-[1.1] sm:text-5xl lg:text-6xl">Elegance Begins With You</h1>
+      <p class="mt-4 max-w-md text-base leading-7 text-muted sm:text-lg">Discover Beautiful Women's Fashion &amp; Jewellery Collections.</p>
+      <div class="mt-7 flex flex-wrap gap-3">
+        <a routerLink="/shop" class="btn-primary px-7 !py-3.5 text-[15px]" data-testid="hero-shop">Shop Women's Fashion <svg lucideArrowRight [size]="18"></svg></a>
+        <a routerLink="/shop/jewellery" class="btn-outline bg-white/60 px-7 !py-3.5 text-[15px]" data-testid="hero-jewellery">Explore Jewellery</a>
+      </div>
+      <ul class="mt-7 flex flex-wrap gap-x-6 gap-y-1 text-sm text-muted">
+        <li>Dresses &amp; Gowns</li><li>Sarees</li><li>Kurta Sets</li><li>Winter Wear</li><li>Jewellery</li>
+      </ul>
+    </div>
+    <div class="grid h-[340px] grid-cols-2 gap-3 sm:h-[460px] sm:grid-cols-3 lg:h-[560px] lg:gap-4 lg:py-6">
+      @for (photo of photos; track photo.src) {
+        <div class="overflow-hidden rounded-2xl bg-white shadow-lg ring-1 ring-line" [class]="photo.class">
+          <img [src]="photo.src" [alt]="photo.alt" width="600" height="800" fetchpriority="high" class="size-full object-cover object-top" />
+        </div>
+      }
+    </div>
+  </div>
+</section>
