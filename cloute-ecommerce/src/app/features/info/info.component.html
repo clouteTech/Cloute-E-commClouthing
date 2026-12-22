@@ -1,0 +1,12 @@
+<div class="container-page max-w-3xl pt-6">
+  <h1 class="section-title mb-4">{{ content().title }}</h1>
+  <div class="panel divide-y divide-line">
+    @for (item of content().items; track item.heading) {
+      <section class="p-5">
+        <h2 class="font-semibold">{{ item.heading }}</h2>
+        <p class="mt-1 text-sm text-muted">{{ item.text }}</p>
+      </section>
+    }
+  </div>
+  <p class="mt-4 text-sm">Still need help? <a routerLink="/contact" class="font-semibold text-primary underline">Contact us</a></p>
+</div>

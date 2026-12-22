@@ -1,0 +1,73 @@
+<div class="container-page pb-6 pt-6">
+  <nav aria-label="Breadcrumb" class="mb-3 flex flex-wrap items-center gap-2 text-xs text-muted">
+    <a routerLink="/" class="hover:underline">Home</a> <span aria-hidden="true">›</span>
+    <a routerLink="/account" class="hover:underline">My Account</a> <span aria-hidden="true">›</span>
+    <span class="font-semibold text-primary">Order Tracking</span>
+  </nav>
+  <h1 class="font-display text-3xl font-bold text-primary sm:text-4xl">Order Tracking</h1>
+  <p class="mt-1 text-sm text-muted">Follow your order from confirmation to your doorstep.</p>
+
+  @if (order(); as o) {
+    <div class="mt-6 grid gap-5">
+      <section class="panel p-4 sm:p-6" aria-labelledby="order-heading">
+        <div class="flex flex-wrap items-start justify-between gap-4">
+          <div>
+            <div class="flex flex-wrap items-center gap-3">
+              <h2 id="order-heading" class="text-lg font-semibold">Order #{{ o.id }}</h2>
+              <span class="rounded-full px-3 py-0.5 text-xs font-semibold" [class]="badge()">{{ status() }}</span>
+            </div>
+            <p class="mt-1 text-sm text-muted">Placed on {{ o.placedAt | date: 'd MMM y' }}</p>
+          </div>
+          @if (!cancelled()) {
+            <div class="flex items-center gap-3 rounded-xl bg-section px-4 py-3">
+              <svg lucideClock [size]="18" class="shrink-0 text-primary"></svg>
+              <div>
+                <p class="text-[10px] font-bold uppercase tracking-wide text-primary">Estimated delivery</p>
+                <p class="font-semibold">{{ steps().at(-1)?.date | date: 'EEEE, d MMM y' }}</p>
+              </div>
+            </div>
+          }
+        </div>
+
+        <div class="mt-5 border-t border-line pt-5">
+          @if (cancelled()) {
+            <p class="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">This order was cancelled{{ o.cancelledAt ? ' on ' + (o.cancelledAt | date: 'd MMM y') : '' }}. Tracking is no longer active.</p>
+          } @else {
+            <app-order-progress [steps]="steps()" />
+            <p class="mt-5 flex items-center gap-2 text-sm text-primary"><svg lucideCheck [size]="14"></svg>{{ message() }}</p>
+          }
+        </div>
+      </section>
+
+      <div class="grid items-start gap-5 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
+        <app-shipment-details [order]="o" [cancellable]="cancellable()" [cancelled]="cancelled()" (cancelRequested)="confirmingCancel.set(true)" />
+        <app-delivery-address [address]="o.address" />
+      </div>
+
+      <app-order-support [order]="o" />
+    </div>
+
+    @if (confirmingCancel()) {
+      <app-confirm-dialog
+        heading="Cancel this order?"
+        [message]="'Order #' + o.id + ' will be cancelled. This cannot be undone.'"
+        confirmLabel="Cancel order"
+        cancelLabel="Keep order"
+        (confirmed)="cancelOrder()"
+        (cancelled)="confirmingCancel.set(false)"
+      />
+    }
+  } @else {
+    <div class="mt-6 panel p-8 text-center">
+      <p class="font-semibold">{{ !orders.loaded() ? 'Loading your orders…' : id() ? 'Order not found: ' + id() : 'You have no orders yet.' }}</p>
+      <form class="mx-auto mt-4 flex max-w-md gap-2" (submit)="search($event, orderId.value)">
+        <input #orderId class="field min-w-0 flex-1" aria-label="Order ID" placeholder="Order ID, e.g. CLT-12345678" />
+        <button type="submit" class="btn-primary">Track</button>
+      </form>
+      <div class="mt-4 flex flex-wrap justify-center gap-3">
+        <a routerLink="/shop" class="btn-primary">Continue Shopping</a>
+        <a routerLink="/contact" class="btn-light border border-line">Contact Support</a>
+      </div>
+    </div>
+  }
+</div>

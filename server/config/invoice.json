@@ -1,0 +1,26 @@
+{
+  "company": {
+    "name": "Cloute E-Commerce",
+    "legalName": "Cloute Technologies Private Limited",
+    "addressLine": "",
+    "city": "Bengaluru",
+    "state": "Karnataka",
+    "pincode": "",
+    "gstin": "",
+    "email": "",
+    "phone": ""
+  },
+  "numberPrefix": "INV",
+  "gst": {
+    "defaultRate": 18,
+    "shippingRate": 18,
+    "categoryRates": {},
+    "productRates": {}
+  },
+  "terms": [
+    "Prices are inclusive of GST. The tax shown is the GST contained in the amount paid.",
+    "Goods can be returned or exchanged within the period stated in the Returns & Refunds policy.",
+    "This is a computer-generated invoice and does not require a signature.",
+    "Disputes, if any, are subject to the jurisdiction of the courts at Bengaluru."
+  ]
+}

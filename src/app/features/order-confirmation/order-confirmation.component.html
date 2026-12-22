@@ -1,0 +1,47 @@
+<div class="container-page pt-6">
+  @if (order(); as order) {
+    <header class="rounded-2xl bg-section p-6 text-center">
+      <span class="mx-auto grid size-14 place-items-center rounded-full bg-white text-primary"><svg lucideCheck [size]="26"></svg></span>
+      <h1 class="mt-3 font-display text-3xl font-bold sm:text-4xl">Thank you, {{ order.address.name.split(' ')[0] }}.</h1>
+      <p class="mt-3">Your next everyday favourite is on its way.</p>
+      <p class="mt-1 text-sm text-muted">Order #{{ order.id }} · Placed on {{ order.placedAt | date: 'd MMMM y' }}</p>
+    </header>
+
+    <ol class="mt-4 grid gap-4 rounded-2xl bg-section p-5 text-sm sm:grid-cols-3">
+      <li><strong class="block text-primary">✓ Order confirmed</strong>We've received your order</li>
+      <li><strong class="block">02 Preparing</strong>Getting your order ready</li>
+      <li><strong class="block">03 On its way</strong>Delivery by {{ deliveryDate() | date: 'EEE, d MMM' }}</li>
+    </ol>
+
+    <ul class="mt-4 space-y-4">
+      @for (line of order.lines; track line.key) {
+        <li class="flex flex-wrap items-center gap-4 rounded-2xl bg-section p-4">
+          <img [src]="line.product.image" [alt]="line.product.name" class="size-28 rounded-xl bg-white object-contain" />
+          <div class="min-w-0 flex-1">
+            <h2 class="font-display text-xl font-bold">{{ line.product.name }}</h2>
+            @if (line.color || line.size) { <p class="text-sm text-muted">{{ line.color }} {{ line.size }}</p> }
+            <p class="text-sm text-muted">Quantity: {{ line.quantity }}</p>
+          </div>
+          <p class="text-xl font-bold">{{ line.total | currency: 'INR' : 'symbol' : '1.0-0' }}</p>
+        </li>
+      }
+    </ul>
+    <p class="mt-3 text-right font-bold">Order total: {{ order.summary.total | currency: 'INR' : 'symbol' : '1.0-0' }} · {{ order.payment }}</p>
+
+    <div class="mt-4 grid gap-4 sm:grid-cols-2">
+      <section class="rounded-2xl bg-section p-5"><h2 class="font-semibold">Delivering to {{ order.address.city }}</h2><p class="mt-1 text-sm text-muted">{{ order.address.name }}, {{ order.address.line }}, {{ order.address.city }} {{ order.address.state }} {{ order.address.pincode }}</p></section>
+      <section class="rounded-2xl bg-section p-5"><h2 class="font-semibold">We're here for you</h2><p class="mt-1 text-sm text-muted">Questions? Visit our <a routerLink="/help" class="underline">Help Center</a>.</p></section>
+    </div>
+
+    <div class="mt-5 flex flex-wrap justify-center gap-3">
+      <a [routerLink]="['/track-order', order.id]" class="btn-outline">Track Order</a>
+      <a routerLink="/orders" class="btn-light border border-line">My Orders</a>
+      <a routerLink="/shop" class="btn-primary">Continue Shopping</a>
+    </div>
+  } @else {
+    <div class="panel p-10 text-center">
+      <h1 class="section-title">{{ orders.loaded() ? 'Order not found' : 'Loading your order…' }}</h1>
+      <a routerLink="/shop" class="btn-primary mt-4">Continue Shopping</a>
+    </div>
+  }
+</div>

@@ -1,0 +1,18 @@
+<app-hero-banner />
+<div class="container-page space-y-8 pt-8 lg:space-y-12 lg:pt-12">
+  <app-product-categories />
+  <app-product-showcase
+    title="Treading Products"
+    subtitle="Our most loved pieces"
+    link="/shop"
+    [products]="featured()"
+  />
+  <app-product-showcase
+    title="New Arrivals"
+    subtitle="Just landed"
+    link="/new-arrivals"
+    [products]="newest()"
+  />
+  <app-promotional-banners />
+  <app-shopping-benefits />
+</div>

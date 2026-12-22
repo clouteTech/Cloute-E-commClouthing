@@ -1,0 +1,7 @@
+<app-modal [heading]="heading()" (closed)="cancelled.emit()">
+  <p class="text-sm text-muted">{{ message() }}</p>
+  <div class="mt-5 flex flex-wrap justify-end gap-3">
+    <button type="button" class="btn-light border border-line" (click)="cancelled.emit()">{{ cancelLabel() }}</button>
+    <button type="button" class="btn bg-red-700 text-white hover:bg-red-800" (click)="confirmed.emit()">{{ confirmLabel() }}</button>
+  </div>
+</app-modal>

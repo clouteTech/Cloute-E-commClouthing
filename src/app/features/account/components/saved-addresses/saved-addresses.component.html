@@ -1,0 +1,43 @@
+<section id="addresses" class="panel scroll-mt-24 p-4 sm:p-6" aria-labelledby="addresses-heading">
+  <div class="flex flex-wrap items-center justify-between gap-3">
+    <h2 id="addresses-heading" class="text-lg font-semibold">Saved addresses</h2>
+    <button type="button" class="btn-light min-h-11 border border-line" (click)="editing.set('new')">
+      <svg lucidePlus [size]="14"></svg>Add New Address
+    </button>
+  </div>
+
+  @if (addresses().length) {
+    <ul class="mt-4 grid gap-3 md:grid-cols-2">
+      @for (a of addresses(); track a.id) {
+        <li class="rounded-xl border border-line bg-section/60 p-4 text-sm">
+          <div class="flex items-center justify-between gap-2">
+            <span class="rounded-full px-3 py-0.5 text-xs font-semibold" [class]="a.label === 'Home' ? 'bg-primary/10 text-primary' : 'bg-accent/20 text-deep'">{{ a.label }}</span>
+            <span class="flex gap-1">
+              <button type="button" class="min-h-9 rounded-lg px-2 text-xs font-semibold text-primary hover:bg-card" [attr.aria-label]="'Edit ' + a.label + ' address'" (click)="editing.set(a)">Edit</button>
+              <button type="button" class="min-h-9 rounded-lg px-2 text-xs font-semibold text-red-700 hover:bg-card" [attr.aria-label]="'Delete ' + a.label + ' address'" (click)="deleting.set(a)">Delete</button>
+            </span>
+          </div>
+          <p class="mt-2 font-semibold">{{ a.name }}</p>
+          <p class="mt-1 text-muted">{{ a.line }}<br />{{ a.city }}, {{ a.state }} {{ a.pincode }}</p>
+        </li>
+      }
+    </ul>
+  } @else {
+    <p class="mt-4 rounded-xl bg-section p-6 text-center text-sm text-muted">You have no saved addresses. Add one to speed up checkout.</p>
+  }
+</section>
+
+@if (editing() !== null) {
+  <app-address-form [address]="editTarget()" (saved)="save($event)" (closed)="editing.set(null)" />
+}
+
+@if (deleting(); as target) {
+  <app-confirm-dialog
+    heading="Delete this address?"
+    [message]="'The ' + target.label + ' address for ' + target.name + ' will be removed from your saved addresses.'"
+    confirmLabel="Delete"
+    cancelLabel="Keep it"
+    (confirmed)="confirmDelete()"
+    (cancelled)="deleting.set(null)"
+  />
+}

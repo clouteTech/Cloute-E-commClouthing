@@ -1,0 +1,11 @@
+<div class="container-page pt-6">
+  <h1 class="section-title">Shop by Category</h1>
+  <p class="mb-5 text-sm text-muted">
+    Women's clothing and jewellery. Pick a category to see its products.
+  </p>
+  <ul class="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3">
+    @for (category of categories(); track category.id) {
+      <li><app-category-card [category]="category" /></li>
+    }
+  </ul>
+</div>

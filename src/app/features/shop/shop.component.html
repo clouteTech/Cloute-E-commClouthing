@@ -1,0 +1,223 @@
+<div class="container-page pt-6">
+  <nav aria-label="Breadcrumb" class="mb-3 text-sm text-muted">
+    <a routerLink="/" class="hover:underline">Home</a> /
+    <span class="text-ink">{{ heading() }}</span>
+  </nav>
+  <div class="flex flex-wrap items-end justify-between gap-3">
+    <div>
+      <h1 class="section-title" data-testid="shop-heading">{{ heading() }}</h1>
+      <p class="text-sm text-muted">{{ blurb() }}</p>
+      <p class="mt-1 text-sm text-muted" aria-live="polite" data-testid="result-count">
+        {{ results().length }} {{ results().length === 1 ? 'product' : 'products' }}
+        @if (catalogue.searchTerm().trim()) {
+          for “{{ catalogue.searchTerm().trim() }}”
+        }
+      </p>
+    </div>
+    <div class="flex items-center gap-3">
+      <button
+        type="button"
+        class="btn-outline !py-2 lg:hidden"
+        data-testid="filters-toggle"
+        [attr.aria-expanded]="filtersOpen()"
+        aria-controls="filters"
+        (click)="filtersOpen.set(!filtersOpen())"
+      >
+        Filters{{ filterCount() ? ' (' + filterCount() + ')' : '' }}
+      </button>
+      <label class="flex items-center gap-2 text-sm">
+        Sort by
+        <select class="field !w-auto !py-2" data-testid="sort" (change)="onSort($event)">
+          <option value="featured" [selected]="sort() === 'featured'">Treading</option>
+          <option value="popular" [selected]="sort() === 'popular'">Popularity</option>
+          <option value="new" [selected]="sort() === 'new'">New arrivals</option>
+          <option value="price-asc" [selected]="sort() === 'price-asc'">Price: low to high</option>
+          <option value="price-desc" [selected]="sort() === 'price-desc'">
+            Price: high to low
+          </option>
+          <option value="discount" [selected]="sort() === 'discount'">Discount</option>
+          <option value="rating" [selected]="sort() === 'rating'">Rating</option>
+        </select>
+      </label>
+    </div>
+  </div>
+
+  <app-category-strip class="my-5" [active]="active()?.id" />
+  <p class="mb-4 flex gap-4 text-sm font-semibold">
+    <a
+      routerLink="/shop"
+      class="underline-offset-4 hover:underline"
+      [class.text-primary]="!active() && !onlyNew()"
+      >All products</a
+    >
+    <a
+      routerLink="/new-arrivals"
+      class="underline-offset-4 hover:underline"
+      [class.text-primary]="onlyNew()"
+      >New Arrivals</a
+    >
+  </p>
+
+  <div class="grid items-start gap-6 lg:grid-cols-[240px_1fr]">
+    <aside
+      id="filters"
+      class="space-y-5 rounded-2xl border border-line bg-card p-4 lg:block"
+      [class.hidden]="!filtersOpen()"
+      aria-label="Filters"
+    >
+      <div class="flex items-center justify-between">
+        <h2 class="font-semibold">Filters</h2>
+        <button
+          type="button"
+          class="text-sm font-semibold text-primary underline"
+          data-testid="clear-filters"
+          (click)="clear()"
+        >
+          Clear all
+        </button>
+      </div>
+
+      <fieldset>
+        <legend class="mb-2 text-sm font-semibold">Price</legend>
+        @for (range of priceRanges; track range.id) {
+          <label class="flex cursor-pointer items-center gap-2 py-1 text-sm"
+            ><input
+              type="radio"
+              name="price"
+              class="accent-[var(--primary)]"
+              [checked]="price() === range.id"
+              (change)="price.set(range.id)"
+            />{{ range.label }}</label
+          >
+        }
+      </fieldset>
+
+      @if (sizeOptions().length) {
+        <fieldset>
+          <legend class="mb-2 text-sm font-semibold">Size (clothing)</legend>
+          <div class="flex flex-wrap gap-2">
+            @for (option of sizeOptions(); track option) {
+              <button
+                type="button"
+                class="min-w-10 rounded-full border px-3 py-1.5 text-xs font-medium"
+                [class]="
+                  sizes().includes(option)
+                    ? 'border-primary bg-primary text-white'
+                    : 'border-line bg-section'
+                "
+                [attr.aria-pressed]="sizes().includes(option)"
+                (click)="toggle(sizes, option)"
+              >
+                {{ option }}
+              </button>
+            }
+          </div>
+        </fieldset>
+      }
+
+      @if (colorOptions().length) {
+        <fieldset>
+          <legend class="mb-2 text-sm font-semibold">Colour</legend>
+          <div class="max-h-52 overflow-y-auto pr-1">
+            @for (option of colorOptions(); track option) {
+              <label class="flex cursor-pointer items-center gap-2 py-1 text-sm"
+                ><input
+                  type="checkbox"
+                  class="accent-[var(--primary)]"
+                  [checked]="colors().includes(option)"
+                  (change)="toggle(colors, option)"
+                />{{ option }}</label
+              >
+            }
+          </div>
+        </fieldset>
+      }
+
+      @if (typeOptions().length) {
+        <fieldset>
+          <legend class="mb-2 text-sm font-semibold">Jewellery type</legend>
+          @for (option of typeOptions(); track option) {
+            <label class="flex cursor-pointer items-center gap-2 py-1 text-sm"
+              ><input
+                type="checkbox"
+                class="accent-[var(--primary)]"
+                [checked]="types().includes(option)"
+                (change)="toggle(types, option)"
+              />{{ option }}</label
+            >
+          }
+        </fieldset>
+      }
+
+      <fieldset>
+        <legend class="mb-2 text-sm font-semibold">Discount</legend>
+        <label class="flex cursor-pointer items-center gap-2 py-1 text-sm"
+          ><input
+            type="radio"
+            name="discount"
+            class="accent-[var(--primary)]"
+            [checked]="minDiscount() === 0"
+            (change)="minDiscount.set(0)"
+          />Any</label
+        >
+        @for (d of discounts; track d) {
+          <label class="flex cursor-pointer items-center gap-2 py-1 text-sm"
+            ><input
+              type="radio"
+              name="discount"
+              class="accent-[var(--primary)]"
+              [checked]="minDiscount() === d"
+              (change)="minDiscount.set(d)"
+            />{{ d }}% or more</label
+          >
+        }
+      </fieldset>
+
+      <fieldset>
+        <legend class="mb-2 text-sm font-semibold">Rating</legend>
+        <label class="flex cursor-pointer items-center gap-2 py-1 text-sm"
+          ><input
+            type="radio"
+            name="rating"
+            class="accent-[var(--primary)]"
+            [checked]="minRating() === 0"
+            (change)="minRating.set(0)"
+          />Any</label
+        >
+        <label class="flex cursor-pointer items-center gap-2 py-1 text-sm"
+          ><input
+            type="radio"
+            name="rating"
+            class="accent-[var(--primary)]"
+            [checked]="minRating() === 4"
+            (change)="minRating.set(4)"
+          />4★ and above</label
+        >
+        <label class="flex cursor-pointer items-center gap-2 py-1 text-sm"
+          ><input
+            type="radio"
+            name="rating"
+            class="accent-[var(--primary)]"
+            [checked]="minRating() === 4.5"
+            (change)="minRating.set(4.5)"
+          />4.5★ and above</label
+        >
+      </fieldset>
+    </aside>
+
+    <section aria-label="Products">
+      @if (results().length) {
+        <ul class="product-grid xl:!grid-cols-4">
+          @for (product of results(); track product.id) {
+            <li><app-product-card [product]="product" /></li>
+          }
+        </ul>
+      } @else {
+        <div class="panel p-10 text-center">
+          <p class="font-semibold">No products match your search or filters.</p>
+          <button type="button" class="btn-primary mt-4" (click)="clear()">Clear filters</button>
+        </div>
+      }
+    </section>
+  </div>
+</div>

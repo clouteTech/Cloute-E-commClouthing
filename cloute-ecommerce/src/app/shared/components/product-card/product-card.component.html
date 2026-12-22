@@ -1,0 +1,46 @@
+<article class="group relative flex h-full flex-col overflow-hidden rounded-xl border border-line bg-card transition hover:-translate-y-1 hover:shadow-md" data-testid="product-card">
+  <a [routerLink]="['/product', product().id]" class="relative block aspect-[4/5] overflow-hidden bg-section">
+    <img [src]="product().image" [alt]="product().name" loading="lazy" class="size-full object-cover object-top transition duration-500 group-hover:scale-105" />
+    @if (discount() > 0) {
+      <span class="absolute left-2 top-2 rounded-full bg-primary px-2.5 py-1 text-[11px] font-bold text-white shadow-sm">{{ discount() }}% OFF</span>
+    }
+    @if (soldOut()) {
+      <span class="absolute inset-x-0 bottom-0 bg-black/70 py-1.5 text-center text-xs font-semibold text-white">Out of Stock</span>
+    }
+  </a>
+
+  <button
+    type="button"
+    class="absolute right-2 top-2 grid size-8 place-items-center rounded-full bg-white text-primary shadow-sm hover:scale-110"
+    data-testid="card-wishlist"
+    [attr.aria-pressed]="saved()"
+    [attr.aria-label]="(saved() ? 'Remove from wishlist: ' : 'Add to wishlist: ') + product().name"
+    (click)="wishlist.toggle(product())"
+  >
+    <svg lucideHeart [size]="16" [class]="saved() ? 'fill-current' : ''"></svg>
+  </button>
+  <button type="button" class="absolute right-2 top-12 grid size-8 place-items-center rounded-full bg-white text-ink opacity-100 shadow-sm hover:scale-110 lg:opacity-0 lg:transition lg:group-hover:opacity-100 lg:focus-visible:opacity-100" data-testid="card-quick-view" [attr.aria-label]="'Quick view: ' + product().name" (click)="openQuickView()">
+    <svg lucideEye [size]="16"></svg>
+  </button>
+
+  <div class="flex grow flex-col p-3">
+    <h3 class="line-clamp-2 min-h-[2.5rem] text-sm font-medium leading-5">
+      <a [routerLink]="['/product', product().id]" class="hover:text-primary">{{ product().name }}</a>
+    </h3>
+    @if (product().reviews > 0) {
+      <p class="mt-1 flex items-center gap-1 text-xs text-muted">
+        <svg lucideStar [size]="12" class="fill-amber-400 text-amber-400"></svg>
+        <span>{{ product().rating }} ({{ reviewLabel() }})</span>
+        <span class="sr-only">reviews</span>
+      </p>
+    }
+    <p class="mt-2 flex flex-wrap items-baseline gap-x-2 leading-tight">
+      <span class="text-base font-bold">{{ product().price | currency: 'INR' : 'symbol' : '1.0-0' }}</span>
+      <s class="text-xs text-muted">{{ product().originalPrice | currency: 'INR' : 'symbol' : '1.0-0' }}</s>
+    </p>
+    <button type="button" class="btn-primary mt-3 w-full !py-2 text-[13px] disabled:cursor-not-allowed disabled:opacity-50" data-testid="card-add" [disabled]="soldOut()" [attr.aria-label]="'Add to cart: ' + product().name" (click)="addToCart()">
+      <svg lucideShoppingBag [size]="16"></svg>Add to Cart
+    </button>
+  </div>
+  <app-quick-view [product]="product()" />
+</article>

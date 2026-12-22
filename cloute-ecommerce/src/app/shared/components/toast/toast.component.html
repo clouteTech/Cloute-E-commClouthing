@@ -1,0 +1,17 @@
+<div class="pointer-events-none fixed inset-x-4 bottom-4 z-50 flex flex-col items-end gap-2" role="status" aria-live="polite">
+  @for (item of toast.toasts(); track item.id) {
+    <div class="pointer-events-auto flex w-full max-w-sm items-center gap-3 rounded-xl border border-line bg-card px-4 py-3 text-sm text-ink shadow-lg">
+      @if (item.kind === 'success') {
+        <svg lucideCircleCheck [size]="18" class="shrink-0 text-primary"></svg>
+      } @else if (item.kind === 'error') {
+        <svg lucideCircleAlert [size]="18" class="shrink-0 text-red-700"></svg>
+      } @else {
+        <svg lucideInfo [size]="18" class="shrink-0 text-primary"></svg>
+      }
+      <span class="grow">{{ item.message }}</span>
+      <button type="button" aria-label="Dismiss notification" class="text-muted hover:text-ink" (click)="toast.dismiss(item.id)">
+        <svg lucideX [size]="16"></svg>
+      </button>
+    </div>
+  }
+</div>

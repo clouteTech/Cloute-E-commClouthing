@@ -1,0 +1,67 @@
+<app-view-header
+  eyebrow="Workspace overview"
+  heading="Dashboard"
+  [subtitle]="'Welcome back, ' + data.profile().firstName + '. Here’s what’s happening today.' + (data.useSampleOrders() ? ' Sample data.' : ' Store data.')"
+/>
+
+<div class="grid grid-cols-1 gap-4 md:grid-cols-3 lg:gap-5">
+  <app-summary-card label="Total Users" [value]="snapshots().now.users" [previous]="snapshots().before?.users" [comparison]="store.comparisonLabel()" [points]="sparks().users" [fromMinimum]="true">
+    <svg lucideUsers [size]="18"></svg>
+  </app-summary-card>
+  <app-summary-card
+    label="Total Products"
+    [value]="snapshots().now.products"
+    [previous]="data.useSampleOrders() ? snapshots().before?.products : null"
+    [comparison]="store.comparisonLabel()"
+    [note]="data.useSampleOrders() ? 'No earlier data to compare' : 'Current catalogue'"
+    [points]="sparks().products"
+    [fromMinimum]="true"
+  >
+    <svg lucidePackage [size]="18"></svg>
+  </app-summary-card>
+  <app-summary-card label="Total Orders" [value]="store.totals().orders" [previous]="store.previousTotals()?.orders" [comparison]="store.comparisonLabel()" [points]="sparks().orders" color="#fbe2ab" activeColor="#e5a11c">
+    <svg lucideClipboardList [size]="18"></svg>
+  </app-summary-card>
+</div>
+
+<app-summary-card class="mt-4 lg:mt-5" [hero]="true" label="Total Revenue" [value]="store.totals().revenue" [previous]="store.previousTotals()?.revenue" [comparison]="store.comparisonLabel()" [format]="money" [points]="sparks().revenue" color="#12607a" activeColor="#ffffff">
+  <svg lucideCreditCard [size]="18"></svg>
+</app-summary-card>
+
+<div class="mt-4 grid grid-cols-1 gap-4 lg:mt-5 xl:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)] xl:gap-5">
+  <section class="admin-card">
+    <div class="mb-3 flex flex-wrap items-start justify-between gap-2">
+      <div>
+        <h2 class="admin-card-title">Sales Overview</h2>
+        <p class="text-[13px] text-muted">{{ salesSubtitle() }}</p>
+      </div>
+      <p class="ml-auto text-right">
+        <span class="block text-2xl font-bold">{{ money(store.totals().revenue) }}</span>
+        @if (growth(); as text) { <span class="text-xs font-semibold" [class]="text.startsWith('↓') ? 'text-red-700' : 'text-green-700'">{{ text }}</span> }
+      </p>
+    </div>
+    <app-line-chart caption="Sales overview" [series]="sales().series" [labels]="sales().labels" [titles]="sales().titles" [height]="220" [steps]="sales().steps" />
+  </section>
+
+  <section class="admin-card">
+    <div class="mb-2 flex items-start justify-between gap-3">
+      <div>
+        <h2 class="admin-card-title">Top selling products</h2>
+        <p class="text-[13px] text-muted">Best sellers · {{ store.periodName() }}, by units</p>
+      </div>
+      <a routerLink="/admin/products" class="text-[13px] font-semibold text-primary hover:underline">View all →</a>
+    </div>
+    <app-product-chart variant="ranked" [products]="store.topProducts()" />
+  </section>
+</div>
+
+<div class="mt-4 grid grid-cols-1 gap-4 lg:mt-5 xl:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] xl:gap-5">
+  <section class="admin-card">
+    <app-recent-orders />
+  </section>
+  <section class="admin-card">
+    <h2 class="admin-card-title">Order Statistics</h2>
+    <p class="mb-3 text-[13px] text-muted">{{ statisticsLabel() }} fulfillment breakdown</p>
+    <app-donut-chart [counts]="store.statistics()" />
+  </section>
+</div>

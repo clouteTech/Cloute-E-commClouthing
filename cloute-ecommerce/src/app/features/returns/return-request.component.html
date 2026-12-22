@@ -1,0 +1,145 @@
+<div class="container-page max-w-3xl pb-10 pt-6">
+  <a routerLink="/orders" class="back-link">← Back to My Orders</a>
+  <h1 class="section-title mb-4">Return or exchange</h1>
+
+  @if (failure(); as message) {
+    <div class="rounded-2xl bg-section p-8 text-center" role="alert">
+      <p class="font-semibold">{{ message }}</p>
+      <a routerLink="/orders" class="btn-primary mt-4">Go to My Orders</a>
+    </div>
+  } @else if (!data()) {
+    <p class="rounded-2xl bg-section p-8 text-center text-muted">Checking your order…</p>
+  } @else if (data(); as d) {
+    <section class="mb-4 rounded-2xl border border-line bg-section p-4 text-sm sm:p-5" aria-label="Return eligibility">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <p><strong>Order #{{ d.orderId }}</strong></p>
+        <p class="rounded-full px-3 py-1 text-xs font-semibold" [class]="d.eligible ? 'bg-green-50 text-green-700' : 'bg-red-50 text-red-700'">
+          {{ d.eligible ? 'Eligible for return' : d.code === 'EXPIRED' ? 'Return period expired' : 'Not eligible' }}
+        </p>
+      </div>
+      <dl class="mt-3 grid gap-x-6 gap-y-1 sm:grid-cols-3">
+        <div><dt class="text-xs text-muted">Delivery date</dt><dd class="font-semibold">{{ d.deliveredOn | date: 'd MMM y' }}</dd></div>
+        <div><dt class="text-xs text-muted">Return deadline</dt><dd class="font-semibold">{{ d.deadlineOn | date: 'd MMM y' }}</dd></div>
+        <div><dt class="text-xs text-muted">Remaining</dt><dd class="font-semibold">{{ d.eligible && d.daysLeft !== undefined ? daysLeftText(d.daysLeft) : '—' }}</dd></div>
+      </dl>
+      <p class="mt-2 text-muted">{{ d.message }} Returns and exchanges are accepted for {{ d.windowDays }} days from the delivery date.</p>
+    </section>
+
+    @if (d.eligible) {
+      <form [formGroup]="form" (ngSubmit)="submit()" novalidate class="grid gap-5 text-sm">
+        <fieldset class="rounded-2xl border border-line bg-card p-4 sm:p-5">
+          <legend class="px-1 font-semibold">1. Choose the item</legend>
+          <ul class="mt-2 space-y-3">
+            @for (line of d.lines; track line.key) {
+              <li>
+                <label class="flex items-center gap-3 rounded-xl border p-3" [class]="selectedKey() === line.key ? 'border-primary bg-section' : 'border-line'" [class.opacity-60]="!line.canRequest">
+                  <input type="radio" name="line" class="accent-(--primary)" [checked]="selectedKey() === line.key" [disabled]="!line.canRequest" (change)="choose(line.key)" />
+                  <img [src]="line.image" [alt]="line.name" class="size-16 shrink-0 rounded-lg bg-white object-contain" />
+                  <span class="min-w-0 grow">
+                    <span class="block font-semibold">{{ line.name }}</span>
+                    <span class="block text-muted">
+                      {{ line.price | currency: 'INR' : 'symbol' : '1.0-0' }} × {{ line.quantity }}
+                      @if (line.size) { · Size {{ line.size }} } @if (line.color) { · {{ line.color }} }
+                    </span>
+                    @if (line.existing; as e) {
+                      <a [routerLink]="['/my-returns', e.id]" class="text-xs font-semibold text-primary underline">A request already exists: {{ e.status }}</a>
+                    }
+                  </span>
+                </label>
+              </li>
+            }
+          </ul>
+        </fieldset>
+
+        <fieldset class="rounded-2xl border border-line bg-card p-4 sm:p-5">
+          <legend class="px-1 font-semibold">2. What would you like?</legend>
+          <div class="mt-2 flex flex-wrap gap-3">
+            <label class="choice"><input type="radio" value="return" formControlName="type" />Return &amp; refund</label>
+            <label class="choice"><input type="radio" value="exchange" formControlName="type" />Exchange</label>
+          </div>
+          @if (selected(); as line) {
+            @if (type() === 'return') {
+              <p class="mt-3 rounded-lg bg-section p-3">
+                Refund amount: <strong>{{ line.total | currency: 'INR' : 'symbol' : '1.0-0' }}</strong>
+                <span class="text-muted"> (item price; delivery charges are not refunded). It is paid to your original payment method after we receive the product.</span>
+              </p>
+            } @else if (line.variants.sizes.length || line.variants.colors.length) {
+              <div class="mt-3 grid gap-3 sm:grid-cols-2">
+                @if (line.variants.sizes.length) {
+                  <label class="block font-semibold">Replacement size
+                    <select class="field mt-1 font-normal" formControlName="size" [attr.aria-invalid]="invalid('size')">
+                      <option value="">Select a size</option>
+                      @for (s of line.variants.sizes; track s) {
+                        <option [value]="s" [disabled]="!line.variants.availableSizes.includes(s)">{{ s }}{{ line.variants.availableSizes.includes(s) ? '' : ' (unavailable)' }}</option>
+                      }
+                    </select>
+                    @if (invalid('size')) { <span class="field-error block font-normal">Choose an available size.</span> }
+                  </label>
+                }
+                @if (line.variants.colors.length) {
+                  <label class="block font-semibold">Replacement colour
+                    <select class="field mt-1 font-normal" formControlName="color" [attr.aria-invalid]="invalid('color')">
+                      <option value="">Select a colour</option>
+                      @for (c of line.variants.colors; track c) {
+                        <option [value]="c" [disabled]="!line.variants.availableColors.includes(c)">{{ c }}{{ line.variants.availableColors.includes(c) ? '' : ' (unavailable)' }}</option>
+                      }
+                    </select>
+                    @if (invalid('color')) { <span class="field-error block font-normal">Choose an available colour.</span> }
+                  </label>
+                }
+              </div>
+            } @else {
+              <p class="mt-3 rounded-lg bg-section p-3 text-muted">This product has no other sizes or colours, so we will send the same product as a replacement.</p>
+            }
+          }
+        </fieldset>
+
+        <fieldset class="rounded-2xl border border-line bg-card p-4 sm:p-5">
+          <legend class="px-1 font-semibold">3. Tell us what happened</legend>
+          <label class="mt-2 block font-semibold">Reason
+            <select class="field mt-1 font-normal" formControlName="reason" [attr.aria-invalid]="invalid('reason')">
+              <option value="">Select a reason</option>
+              @for (r of d.reasons; track r) { <option [value]="r">{{ r }}</option> }
+            </select>
+            @if (invalid('reason')) { <span class="field-error block font-normal">Choose a reason.</span> }
+          </label>
+          <label class="mt-3 block font-semibold">Additional description
+            <textarea class="field mt-1 font-normal" rows="3" maxlength="500" formControlName="note" [attr.aria-invalid]="invalid('note')" placeholder="Anything that helps us understand the problem"></textarea>
+            @if (invalid('note')) { <span class="field-error block font-normal">Please describe the problem.</span> }
+          </label>
+
+          <div class="mt-3">
+            <p class="font-semibold">Photos (optional, up to {{ maxPhotos }})</p>
+            <ul class="mt-2 flex flex-wrap gap-3">
+              @for (photo of photos(); track $index) {
+                <li class="relative">
+                  <img [src]="photo" alt="Photo you attached" class="size-20 rounded-lg border border-line object-cover" />
+                  <button type="button" class="absolute -right-2 -top-2 grid size-6 place-items-center rounded-full bg-red-700 text-white" aria-label="Remove photo" (click)="removePhoto($index)"><svg lucideX [size]="12"></svg></button>
+                </li>
+              }
+              @if (photos().length < maxPhotos) {
+                <li>
+                  <label class="grid size-20 cursor-pointer place-items-center rounded-lg border border-dashed border-primary text-primary hover:bg-section">
+                    <span class="flex flex-col items-center gap-1 text-[11px] font-semibold"><svg lucideCamera [size]="18"></svg>Add photo</span>
+                    <input type="file" accept="image/*" multiple class="sr-only" (change)="addPhotos($event)" />
+                  </label>
+                </li>
+              }
+            </ul>
+            @if (photoError()) { <p class="field-error">{{ photoError() }}</p> }
+          </div>
+        </fieldset>
+
+        <div class="flex flex-wrap justify-end gap-3">
+          <a routerLink="/orders" class="btn-light border border-line">Cancel</a>
+          <button type="submit" class="btn-primary disabled:opacity-60" [disabled]="sending() || !selected()">{{ sending() ? 'Submitting…' : 'Submit Return Request' }}</button>
+        </div>
+      </form>
+    } @else {
+      <div class="rounded-2xl bg-section p-8 text-center">
+        <p class="font-semibold">{{ d.message }}</p>
+        <a routerLink="/orders" class="btn-primary mt-4">Back to My Orders</a>
+      </div>
+    }
+  }
+</div>

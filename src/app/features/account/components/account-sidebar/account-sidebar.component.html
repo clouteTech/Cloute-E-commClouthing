@@ -1,0 +1,32 @@
+<aside class="panel p-3 sm:p-4">
+  <div class="rounded-xl bg-section p-4">
+    <div class="flex items-center gap-3">
+      @if (customer().avatar) {
+        <img [src]="customer().avatar" alt="" class="size-12 shrink-0 rounded-full object-cover" />
+      } @else {
+        <span class="grid size-12 shrink-0 place-items-center rounded-full bg-primary text-lg font-bold text-white" aria-hidden="true">{{ initial() }}</span>
+      }
+      <div class="min-w-0">
+        <p class="truncate font-semibold">{{ customer().name }}</p>
+        <p class="text-xs text-muted">{{ customer().accountType }}</p>
+      </div>
+    </div>
+    <p class="mt-3 break-all text-sm">{{ customer().email }}</p>
+    <p class="text-sm">{{ customer().mobile }}</p>
+  </div>
+
+  <nav aria-label="Account" class="mt-3 grid grid-cols-2 gap-1 lg:block lg:space-y-1">
+    <a routerLink="/account" routerLinkActive="bg-section font-semibold" [routerLinkActiveOptions]="{ exact: true }" class="nav-item"><svg lucideUser [size]="18"></svg>My Profile</a>
+    <a routerLink="/orders" routerLinkActive="bg-section font-semibold" class="nav-item"><svg lucideShoppingBag [size]="18"></svg>My Orders</a>
+    <a routerLink="/track-order" routerLinkActive="bg-section font-semibold" class="nav-item"><svg lucideTruck [size]="18"></svg>Track Orders</a>
+    <a routerLink="/my-returns" routerLinkActive="bg-section font-semibold" class="nav-item"><svg lucideUndo2 [size]="18"></svg>Returns &amp; Refunds@if (returns.notifications().unread) { <span class="ml-auto rounded-full bg-primary px-2 py-0.5 text-[11px] font-bold text-white">{{ returns.notifications().unread }}</span> }</a>
+    <a routerLink="/wishlist" routerLinkActive="bg-section font-semibold" class="nav-item"><svg lucideHeart [size]="18"></svg>Wishlist</a>
+    <a routerLink="/account/addresses" routerLinkActive="bg-section font-semibold" class="nav-item"><svg lucideMapPin [size]="18"></svg>Saved Addresses</a>
+    <a routerLink="/account/payment-methods" routerLinkActive="bg-section font-semibold" class="nav-item"><svg lucideCreditCard [size]="18"></svg>Payment Methods</a>
+    <a routerLink="/account/settings" routerLinkActive="bg-section font-semibold" class="nav-item"><svg lucideSettings [size]="18"></svg>Settings</a>
+    @if (isAdmin()) {
+      <a routerLink="/admin" class="nav-item"><svg lucideLayoutDashboard [size]="18"></svg>Admin Console</a>
+    }
+    <button type="button" class="nav-item text-red-700" (click)="logout()"><svg lucideLogOut [size]="18"></svg>Logout</button>
+  </nav>
+</aside>

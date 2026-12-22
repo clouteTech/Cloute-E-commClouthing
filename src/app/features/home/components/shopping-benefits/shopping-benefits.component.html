@@ -1,0 +1,13 @@
+<ul aria-label="Shopping benefits" class="grid grid-cols-1 items-center gap-y-4 rounded-2xl bg-section px-3 py-4 min-[420px]:grid-cols-2 lg:h-[115px] lg:grid-cols-4 lg:divide-x lg:divide-primary/15">
+  @for (benefit of benefits; track benefit.title) {
+    <li class="flex items-center gap-3 px-1 lg:gap-4 lg:px-6">
+      <span class="benefit-icon">
+        <svg [lucideIcon]="benefit.icon" [size]="30" [strokeWidth]="1.6"></svg>
+      </span>
+      <div>
+        <h3 class="text-sm font-semibold lg:text-base">{{ benefit.title }}</h3>
+        <p class="mt-0.5 text-xs text-muted lg:text-[13px]">{{ benefit.text }}</p>
+      </div>
+    </li>
+  }
+</ul>

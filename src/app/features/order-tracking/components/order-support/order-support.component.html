@@ -1,0 +1,28 @@
+<section class="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-line bg-section p-4 sm:p-6" aria-labelledby="support-heading">
+  <div class="flex items-center gap-3">
+    <span class="grid size-10 shrink-0 place-items-center rounded-full bg-card text-primary"><svg lucideHeadset [size]="18"></svg></span>
+    <div>
+      <h2 id="support-heading" class="font-semibold">Need help with this order?</h2>
+      <p class="text-sm text-muted">Get help with delivery and order questions.</p>
+    </div>
+  </div>
+  <div class="flex flex-wrap items-start gap-4">
+    <div class="flex flex-col items-start gap-1">
+      @if (window().state === 'open' && requestable()) {
+        <a [routerLink]="['/my-returns/new', order().id]" class="btn-light min-h-11 border border-line">Return or Exchange</a>
+        <p class="max-w-52 text-xs text-muted">{{ daysLeftText(window().daysLeft!) }} · until {{ window().deadline | date: 'd MMM y' }}</p>
+      } @else if (window().state === 'expired' && requestable()) {
+        <button type="button" class="btn-light min-h-11 border border-line opacity-50" disabled>Return Period Expired</button>
+        <p class="max-w-52 text-xs text-muted">Returns close {{ 5 }} days after delivery.</p>
+      } @else if (!requests().length) {
+        <button type="button" class="btn-light min-h-11 border border-line opacity-50" disabled>Return or Exchange</button>
+        <p class="max-w-52 text-xs text-muted">Available after delivery for eligible items.</p>
+      }
+      @for (r of requests(); track r.id) {
+        <a [routerLink]="['/my-returns', r.id]" class="btn-light min-h-11 border border-line">{{ trackLabel(r) }}</a>
+        <p class="max-w-52 text-xs text-muted">{{ r.status }} · {{ r.createdAt | date: 'd MMM y' }}</p>
+      }
+    </div>
+    <a routerLink="/contact" class="btn-primary min-h-11"><svg lucideHeadset [size]="14"></svg>Contact Support</a>
+  </div>
+</section>

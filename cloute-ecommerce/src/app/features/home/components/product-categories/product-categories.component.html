@@ -1,0 +1,11 @@
+<section aria-labelledby="categories-title">
+  <div class="mx-auto mb-5 max-w-2xl text-center">
+    <p class="text-xs font-semibold tracking-[0.2em] text-primary">SHOP BY CATEGORY</p>
+    <h2 id="categories-title" class="section-title mt-1 sm:!text-[32px]">Find Your Style</h2>
+  </div>
+  <ul class="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 xl:grid-cols-6">
+    @for (category of products.categories(); track category.id) {
+      <li><app-category-card [category]="category" /></li>
+    }
+  </ul>
+</section>

@@ -1,0 +1,20 @@
+<div class="container-page max-w-md pt-6">
+  <img src="/assets/images/logo/cloute-technologies.svg" alt="Cloute Technologies Pvt Ltd" width="233" height="44" class="mb-5 h-12 w-auto" />
+  <h1 class="section-title">Login</h1>
+  <p class="mb-4 text-sm text-muted">Log in to view your account, orders and checkout.</p>
+  <form class="panel space-y-4 p-6" novalidate [formGroup]="form" (ngSubmit)="submit()">
+    @if (error()) { <p role="alert" class="field-error !mt-0 text-sm">{{ error() }}</p> }
+    <label class="block text-sm font-medium">
+      Email
+      <input class="field mt-1" type="email" formControlName="email" autocomplete="email" />
+      @if (attempted() && form.controls.email.invalid) { <span role="alert" class="field-error block">Enter a valid email address.</span> }
+    </label>
+    <label class="block text-sm font-medium">
+      Password
+      <input class="field mt-1" type="password" formControlName="password" autocomplete="current-password" />
+      @if (attempted() && form.controls.password.invalid) { <span role="alert" class="field-error block">Enter your password.</span> }
+    </label>
+    <button type="submit" class="btn-primary w-full" [disabled]="busy()">{{ busy() ? 'Logging in…' : 'Login' }}</button>
+    <p class="text-center text-sm">New to CLOUTE? <a routerLink="/register" class="font-semibold underline">Create an account</a></p>
+  </form>
+</div>
