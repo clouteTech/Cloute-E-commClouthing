@@ -5,3 +5,6 @@ export const MOBILE_PATTERN = /^(\+91[ -]?)?[6-9]\d{4}[ -]?\d{5}$/;
 export const PINCODE_PATTERN = /^[1-9]\d{5}$/;
 /** Rejects values that are empty or only spaces. */
 export const NOT_BLANK = /\S/;
+
+/** The 10 digits of an Indian mobile number, however it was typed. Empty stays empty. */
+export const normalizeMobile = (value: string): string => value.replace(/\D/g, '').slice(-10);

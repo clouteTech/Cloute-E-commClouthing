@@ -5,6 +5,7 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { Address } from '../../core/models/order.model';
 import { AuthService } from '../../core/services/auth.service';
+import { MobileVerificationService } from '../../core/services/mobile-verification.service';
 import { CartService } from '../../core/services/cart.service';
 import { DeliveryService } from '../../core/services/delivery.service';
 import { OrderService } from '../../core/services/order.service';
@@ -24,7 +25,8 @@ export class CheckoutComponent {
   protected readonly orders = inject(OrderService);
   private readonly toast = inject(ToastService);
   private readonly router = inject(Router);
-  private readonly auth = inject(AuthService);
+  protected readonly auth = inject(AuthService);
+  protected readonly verification = inject(MobileVerificationService);
   protected readonly delivery = inject(DeliveryService);
   protected readonly placing = signal(false);
 
@@ -36,7 +38,7 @@ export class CheckoutComponent {
 
   protected readonly form = inject(FormBuilder).nonNullable.group({
     name: ['', required],
-    email: ['', [Validators.required, Validators.pattern(EMAIL_PATTERN)]],
+    email: ['', Validators.pattern(EMAIL_PATTERN)],
     phone: ['', [Validators.required, Validators.pattern(/^(\+91[ -]?)?[6-9]\d{4}[ -]?\d{5}$/)]],
     label: ['Home', required],
     line: ['', required],
@@ -46,7 +48,7 @@ export class CheckoutComponent {
   });
   protected readonly fields = [
     { key: 'name', label: 'Full name', type: 'text', complete: 'name' },
-    { key: 'email', label: 'Email address', type: 'email', complete: 'email' },
+    { key: 'email', label: 'Email address (optional)', type: 'email', complete: 'email' },
     { key: 'phone', label: 'Mobile number', type: 'tel', complete: 'tel' },
     { key: 'label', label: 'Address type', type: 'text', complete: 'off' },
     { key: 'line', label: 'Delivery address', type: 'text', complete: 'street-address' },
@@ -71,9 +73,13 @@ export class CheckoutComponent {
         const first = this.orders.addresses()[0];
         if (first && this.form.pristine) return this.select(first);
         const user = this.auth.user();
-        if (user && this.form.pristine) {
-          this.form.patchValue({ name: user.name, email: user.email, phone: user.mobile, pincode: this.delivery.quote()?.pincode ?? '' });
-        }
+        if (!this.form.pristine) return;
+        this.form.patchValue({
+          name: user?.name ?? '',
+          email: user?.email ?? '',
+          phone: user?.mobile || this.verification.verifiedMobile() || '',
+          pincode: this.delivery.quote()?.pincode ?? '',
+        });
       });
     });
   }
@@ -83,10 +89,20 @@ export class CheckoutComponent {
     this.form.reset({ ...address, email: address.email || this.auth.user()?.email || '', state: address.state ?? '' });
   }
 
+  /** The name shown above the order: the account's, or the one being typed by a guest. */
+  protected customerName(): string {
+    return this.auth.user()?.name || this.form.controls.name.value.trim();
+  }
+
+  protected async changeMobile(): Promise<void> {
+    this.verification.clear();
+    await this.router.navigateByUrl('/checkout/verify');
+  }
+
   protected newAddress(): void {
-    const { email } = this.form.getRawValue();
+    const { email, phone } = this.form.getRawValue();
     this.addressId.set(null);
-    this.form.reset({ email });
+    this.form.reset({ email, phone, label: 'Home' });
     this.attempted.set(false);
   }
 

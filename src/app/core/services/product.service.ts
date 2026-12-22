@@ -1,6 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
+import { DEMO_MODE } from '../demo/demo-mode';
 import { CATEGORIES } from '../data/categories.data';
 import { PRODUCT_DETAILS } from '../data/product-details.data';
 import { PRODUCTS } from '../data/products.data';
@@ -66,6 +67,8 @@ export class ProductService {
   }
 
   async refresh(): Promise<void> {
+    // Demo mode: the built-in catalogue is the catalogue. Nothing is requested.
+    if (DEMO_MODE) return this.loaded.set(true);
     try {
       const records = await firstValueFrom(this.http.get<ProductRecord[]>('/api/products'));
       this.products.set(records.map(fromRecord));

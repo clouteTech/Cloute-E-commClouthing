@@ -1,0 +1,23 @@
+<div class="container-page max-w-md pt-6">
+  <img src="/assets/images/logo/cloute-technologies.svg" alt="Cloute Technologies Pvt Ltd" width="233" height="44" class="mx-auto mb-5 h-12 w-auto" />
+  @if (!cart.lines().length) {
+    <div class="panel p-10 text-center">
+      <p class="font-semibold">Your shopping bag is empty.</p>
+      <a routerLink="/shop" class="btn-primary mt-4">Continue Shopping</a>
+    </div>
+  } @else if (sentTo()) {
+    <app-otp-verify [mobile]="sentTo()" (verified)="verified()" (changeNumber)="sentTo.set('')" />
+  } @else {
+    <form class="panel space-y-4 p-6" novalidate (submit)="send($event)">
+      <h1 class="section-title text-center">Verify Your Mobile Number</h1>
+      <p class="text-center text-sm text-muted">Check out as a guest. No password needed.</p>
+      <label class="block text-sm font-medium">
+        Mobile number
+        <input class="field mt-1" type="tel" inputmode="tel" autocomplete="tel" placeholder="10-digit mobile number" [formControl]="mobile" />
+        @if (attempted() && mobile.invalid) { <span role="alert" class="field-error block">Enter a valid 10-digit mobile number.</span> }
+      </label>
+      <button type="submit" class="btn-primary w-full">Send OTP</button>
+      <p class="text-center text-sm">Have an account? <a routerLink="/login" class="font-semibold underline">Login</a></p>
+    </form>
+  }
+</div>

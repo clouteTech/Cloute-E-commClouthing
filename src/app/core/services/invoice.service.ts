@@ -1,4 +1,4 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Injectable, computed, effect, inject, signal, untracked } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { Invoice, InvoiceSummary } from '../models/invoice.model';
@@ -51,9 +51,10 @@ export class InvoiceService {
       const invoice = await this.load(orderId);
       const { downloadInvoicePdf } = await import('../utils/invoice-pdf'); // the PDF library loads only when needed
       await downloadInvoicePdf(invoice);
+      this.toast.success(`Invoice ${invoice.invoiceNumber} downloaded`);
       return true;
     } catch (error) {
-      this.toast.error(errorMessage(error));
+      this.toast.error(error instanceof HttpErrorResponse ? errorMessage(error) : 'Could not create the PDF. Please try again.');
       return false;
     }
   }

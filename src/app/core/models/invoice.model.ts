@@ -7,6 +7,9 @@ export interface Invoice {
   status: 'Issued' | 'Cancelled';
   orderId: string;
   orderDate: string;
+  /** Sent by the demo store only. */
+  orderStatus?: string;
+  deliveryStatus?: string;
   payment: { method: string; status: string };
   company: InvoiceCompany;
   customer: { id: string; code: string; name: string; email: string; mobile: string };
@@ -44,6 +47,7 @@ export interface InvoiceLine {
   sno: number;
   productId: string;
   name: string;
+  category?: string;
   /** Colour and size, if the product has them. */
   variant: string;
   image: string;

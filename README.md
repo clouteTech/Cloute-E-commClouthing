@@ -21,6 +21,26 @@ Angular 21 storefront with standalone components, Signals and Tailwind CSS 4, pl
 - The six categories are fixed in code (`src/app/core/data/categories.data.ts`, `server/src/categories.js`). The admin cannot add or rename categories.
 - No contact e-mail or phone number is configured, so none is shown. Set `COMPANY_EMAIL` and `COMPANY_PHONE` in `server/.env` for invoices.
 
+## Frontend-only demo mode (current default)
+
+The storefront runs without the backend. Nothing is sent to a server: products come from `src/app/core/data`, and accounts, wishlist, addresses and orders are kept in this browser's `localStorage` (`cloute.demo.db`).
+
+```bash
+npm ci
+npm run start:web     # http://localhost:4200
+```
+
+- **Demo OTP: `123456`.** No SMS is sent and the mobile number is not really verified.
+- Guest checkout: Cart > Proceed to Checkout > mobile number > OTP > payment > Place Order. No email or password.
+- Register or log in with **mobile + OTP**, or with **email + password**.
+- No payment is taken and no order is shipped. Delivery is demo pricing: Rs 60, free from Rs 500, 3 days.
+- Returns and the admin console need the backend and are not available in this mode.
+- Invoices: saved with each order in `cloute.demo.db` when it is placed; older orders get one the first time it is opened. No GST is split out in the demo.
+- Accounts created earlier in the backend database do not exist in demo mode: register again.
+- To go back to the backend, set `DEMO_MODE = false` in `src/app/core/demo/demo-mode.ts`. Mobile OTP login and guest checkout then turn off (checkout asks for a login), and the backend still requires an email and password to register, so the mobile sign-up needs a server endpoint first.
+
+The sections below describe the full setup with the backend.
+
 ## Requirements
 
 - Node.js **22.13 or newer** (the backend uses Node's built-in SQLite)

@@ -1,5 +1,7 @@
 import { inject } from '@angular/core';
 import { CanActivateFn, Router } from '@angular/router';
+import { DEMO_MODE } from '../demo/demo-mode';
+import { MobileVerificationService } from '../services/mobile-verification.service';
 import { AuthService } from '../services/auth.service';
 import { ToastService } from '../services/toast.service';
 
@@ -8,6 +10,19 @@ export const authGuard: CanActivateFn = async (_route, state) => {
   const auth = inject(AuthService);
   const router = inject(Router);
   return (await auth.verify()) ? true : router.createUrlTree(['/login'], { queryParams: { returnUrl: state.url } });
+};
+
+/**
+ * Checkout and order pages: signed-in customers, plus (demo mode) guests who have verified a mobile
+ * number. The backend has no guest orders, so without demo mode a login is still required.
+ */
+export const checkoutGuard: CanActivateFn = (route, state) => {
+  const router = inject(Router);
+  const verification = inject(MobileVerificationService);
+  if (!DEMO_MODE) return authGuard(route, state);
+  const auth = inject(AuthService);
+  if (auth.check() || verification.verifiedMobile()) return true;
+  return router.createUrlTree(['/checkout/verify']);
 };
 
 /** Administrators only. The API enforces the same rule; this keeps others out of the screens. */

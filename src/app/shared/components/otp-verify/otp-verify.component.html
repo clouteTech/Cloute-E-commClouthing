@@ -1,0 +1,23 @@
+<form class="panel space-y-4 p-6 text-center" novalidate (submit)="verify($event)">
+  <h2 class="section-title">Verify Your Mobile Number</h2>
+  <p class="text-sm text-muted">Enter the 6-digit OTP for <strong class="text-ink" data-testid="otp-mobile">+91 {{ mobile() }}</strong></p>
+  <p class="rounded-lg bg-section p-3 text-xs">Demo mode: no SMS is sent. Use OTP <strong>{{ demoOtp }}</strong>.</p>
+  <input
+    #box
+    class="field !py-3 text-center text-2xl font-bold tracking-[0.5em]"
+    inputmode="numeric"
+    autocomplete="one-time-code"
+    aria-label="6-digit OTP"
+    placeholder="••••••"
+    [attr.aria-invalid]="!!error()"
+    (input)="type(box)"
+  />
+  @if (error()) { <p role="alert" class="field-error !mt-1 text-sm">{{ error() }}</p> }
+  <button type="submit" class="btn-primary w-full" [disabled]="busy()">{{ busy() ? 'Please wait…' : 'Verify OTP' }}</button>
+  <div class="flex flex-wrap items-center justify-between gap-2 text-sm">
+    <button type="button" class="font-semibold underline disabled:text-muted disabled:no-underline" [disabled]="seconds() > 0" (click)="resend()">
+      {{ seconds() > 0 ? 'Resend OTP in ' + seconds() + 's' : 'Resend OTP' }}
+    </button>
+    <button type="button" class="font-semibold underline" (click)="changeNumber.emit()">Change Mobile Number</button>
+  </div>
+</form>

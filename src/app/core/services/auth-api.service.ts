@@ -17,6 +17,11 @@ export class AuthApiService {
     return this.send(firstValueFrom(this.http.post<AuthSession>('/api/auth/login', credentials)));
   }
 
+  /** Demo mode only: the mobile number has already passed the simulated OTP. */
+  loginWithMobile(mobile: string): Promise<AuthSession> {
+    return this.send(firstValueFrom(this.http.post<AuthSession>('/api/auth/otp-login', { mobile })));
+  }
+
   me(): Promise<{ user: AuthUser; expiresAt: number }> {
     return firstValueFrom(this.http.get<{ user: AuthUser; expiresAt: number }>('/api/auth/me'));
   }

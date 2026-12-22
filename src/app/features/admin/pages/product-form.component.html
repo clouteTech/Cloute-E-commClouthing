@@ -1,0 +1,257 @@
+<a class="btn-cancel mb-4" routerLink="/admin/products"><svg lucideArrowLeft [size]="15"></svg>Back to Product Master</a>
+
+@if (missing()) {
+  <p class="admin-card">This product no longer exists.</p>
+} @else if (mode() === 'view') {
+  <!-- ───────────── View ───────────── -->
+  <div class="mb-5 flex flex-wrap items-end justify-between gap-3">
+    <div>
+      <p class="text-[11px] font-bold uppercase tracking-wider text-(--admin-eyebrow)">Product Master</p>
+      <h1 class="text-[28px] font-bold leading-tight" data-testid="view-name">{{ form.controls.name.value }}</h1>
+      <p class="mt-1 text-sm text-muted">{{ categoryName() }}</p>
+    </div>
+    <div class="flex flex-wrap items-center gap-3">
+      <a class="btn-outline !py-2" [routerLink]="['/admin/products', id(), 'edit']" data-testid="view-edit">Edit product</a>
+    </div>
+  </div>
+
+  <div class="grid items-start gap-5 xl:grid-cols-[1.2fr_1fr]">
+    <section class="admin-card" aria-labelledby="view-details">
+      <h2 id="view-details" class="admin-card-title mb-3">Product details</h2>
+      <dl class="grid gap-x-6 gap-y-4 text-sm sm:grid-cols-2">
+        <div><dt class="text-muted">Product Name</dt><dd class="font-semibold">{{ form.controls.name.value }}</dd></div>
+        <div><dt class="text-muted">Product Status</dt><dd><span class="badge" [class.badge-off]="form.controls.status.value !== 'active'" data-testid="view-status">{{ form.controls.status.value === 'active' ? 'Active' : 'Inactive' }}</span></dd></div>
+        <div><dt class="text-muted">Category</dt><dd class="font-semibold">{{ categoryName() }}</dd></div>
+        <div><dt class="text-muted">Actual Price (MRP)</dt><dd class="font-semibold">{{ form.controls.originalPrice.value | currency: 'INR' : 'symbol' : '1.0-0' }}</dd></div>
+        <div><dt class="text-muted">Offer Price</dt><dd class="font-semibold">{{ form.controls.price.value | currency: 'INR' : 'symbol' : '1.0-0' }}</dd></div>
+        <div><dt class="text-muted">Discount Percentage</dt><dd class="font-semibold" data-testid="view-discount">{{ discount() }}%</dd></div>
+        <div>
+          <dt class="text-muted">Product Rating</dt>
+          <dd class="flex items-center gap-1" [attr.aria-label]="rating() + ' out of 5 stars'">
+            @for (n of stars; track n) { <svg lucideStar [size]="16" [class]="n <= rating() ? 'fill-amber-400 text-amber-400' : 'text-line'"></svg> }
+            <span class="ml-1 font-semibold">{{ rating() }}</span>
+          </dd>
+        </div>
+        <div><dt class="text-muted">Stock Quantity</dt><dd class="font-semibold">{{ form.controls.stock.value }}</dd></div>
+        <div><dt class="text-muted">Sold Quantity</dt><dd class="font-semibold">{{ form.controls.sold.value }}</dd></div>
+        <div class="sm:col-span-2">
+          <dt class="text-muted">Shown to customers as</dt>
+          <dd class="font-semibold" [class.text-red-700]="!available()" data-testid="view-availability">{{ available() ? 'Available to buy' : 'Out of Stock' }}</dd>
+        </div>
+        <div class="sm:col-span-2"><dt class="text-muted">Product Description</dt><dd class="whitespace-pre-line">{{ form.controls.description.value }}</dd></div>
+        @if (form.controls.badge.value) { <div><dt class="text-muted">Badge</dt><dd class="font-semibold">{{ form.controls.badge.value }}</dd></div> }
+        @if (isJewellery() && form.controls.type.value) { <div><dt class="text-muted">Jewellery type</dt><dd class="font-semibold">{{ form.controls.type.value }}</dd></div> }
+        @if (sizesText()) { <div><dt class="text-muted">Sizes</dt><dd>{{ sizesText() }}</dd></div> }
+        @if (colorsText()) { <div><dt class="text-muted">Colours</dt><dd>{{ colorsText() }}</dd></div> }
+        <div class="sm:col-span-2 flex flex-wrap gap-4">
+          <span class="badge" [class.badge-off]="!form.controls.trending.value">{{ form.controls.trending.value ? 'Shown in Featured' : 'Not in Featured' }}</span>
+          <span class="badge" [class.badge-off]="!form.controls.isNew.value">{{ form.controls.isNew.value ? 'New arrival' : 'Not a new arrival' }}</span>
+        </div>
+      </dl>
+      @if (specRows().length) {
+        <h3 class="mt-5 text-sm font-semibold">{{ isJewellery() ? 'Material & details' : 'Fabric & details' }}</h3>
+        <dl class="mt-2 divide-y divide-line text-sm">
+          @for (s of specRows(); track $index) { <div class="flex justify-between gap-4 py-1.5"><dt class="text-muted">{{ s.label }}</dt><dd class="text-right">{{ s.value }}</dd></div> }
+        </dl>
+      }
+    </section>
+
+    <section class="admin-card" aria-labelledby="view-images">
+      <h2 id="view-images" class="admin-card-title mb-3">Product Image</h2>
+      <ul class="grid grid-cols-2 gap-3">
+        @for (image of gallery(); track image.src; let first = $first) {
+          <li class="overflow-hidden rounded-xl border border-line" [class.col-span-2]="first">
+            <img [src]="image.src" [alt]="image.label" class="w-full bg-section object-cover object-top" [class]="first ? 'aspect-[4/3]' : 'aspect-square'" />
+            <p class="px-2 py-1 text-xs text-muted">{{ image.label }}{{ first ? ' · main image' : '' }}</p>
+          </li>
+        }
+      </ul>
+    </section>
+  </div>
+} @else {
+  <!-- ───────────── Add / Edit ───────────── -->
+  <div class="mb-5 flex flex-wrap items-end justify-between gap-3">
+    <div>
+      <p class="text-[11px] font-bold uppercase tracking-wider text-(--admin-eyebrow)">Product Master</p>
+      <h1 class="text-[28px] font-bold leading-tight">{{ mode() === 'edit' ? 'Edit product' : 'Add product' }}</h1>
+      <p class="mt-1 text-sm text-muted">Everything customers see about the product, plus its price, stock and availability.</p>
+    </div>
+    <div class="flex flex-wrap items-center gap-3">
+      <a class="btn-outline !py-2" routerLink="/admin/products">Cancel</a>
+      <button type="button" class="btn-primary !py-2" data-testid="save-product" [disabled]="saving()" (click)="save()">{{ saving() ? 'Saving…' : 'Save product' }}</button>
+    </div>
+  </div>
+  @if (message()) {
+    <p role="alert" class="mb-4 rounded-lg bg-red-50 px-4 py-3 text-sm text-red-800" data-testid="form-error">{{ message() }}</p>
+  }
+
+  <form [formGroup]="form" (ngSubmit)="save()" novalidate class="grid items-start gap-5 xl:grid-cols-[1.2fr_1fr]">
+    <div class="space-y-5">
+      <section class="admin-card space-y-4" aria-labelledby="details-h">
+        <h2 id="details-h" class="admin-card-title">Details</h2>
+        <label class="block text-sm font-medium">Product Name *
+          <input class="field mt-1" data-testid="f-name" formControlName="name" maxlength="120" autocomplete="off" />
+          @if (show('name')) { <span class="field-error block" data-testid="e-name">Enter the product name (up to 120 characters).</span> }
+        </label>
+        <div class="grid gap-4 sm:grid-cols-2">
+          <label class="block text-sm font-medium">Category *
+            <select class="field mt-1" data-testid="f-category" formControlName="category" (change)="categoryChanged()">
+              @for (c of catalogue.categories(); track c.id) { <option [value]="c.id">{{ c.name }}</option> }
+            </select>
+          </label>
+        </div>
+        <label class="block text-sm font-medium">Product Description *
+          <textarea class="field mt-1" rows="4" data-testid="f-description" formControlName="description" maxlength="1200"></textarea>
+          @if (show('description')) { <span class="field-error block" data-testid="e-description">Enter a description (up to 1200 characters).</span> }
+        </label>
+        <div class="grid gap-4 sm:grid-cols-2">
+          <label class="block text-sm font-medium">Badge
+            <input class="field mt-1" formControlName="badge" maxlength="40" placeholder="e.g. Bestseller" />
+          </label>
+          @if (isJewellery()) {
+            <label class="block text-sm font-medium">Jewellery type
+              <input class="field mt-1" data-testid="f-type" formControlName="type" maxlength="40" placeholder="e.g. Necklace set, Earrings, Bangles" />
+            </label>
+          }
+        </div>
+        <div class="flex flex-wrap gap-6 text-sm font-medium">
+          <label class="flex items-center gap-2"><input type="checkbox" formControlName="trending" />Show in Featured</label>
+          <label class="flex items-center gap-2"><input type="checkbox" formControlName="isNew" />New arrival</label>
+        </div>
+      </section>
+
+      <section class="admin-card space-y-4" aria-labelledby="price-h">
+        <h2 id="price-h" class="admin-card-title">Price</h2>
+        <div class="grid gap-4 sm:grid-cols-3">
+          <label class="block text-sm font-medium">Actual Price (MRP) (₹) *
+            <input class="field mt-1" type="number" min="1" step="1" data-testid="f-original" formControlName="originalPrice" />
+            @if (show('originalPrice')) { <span class="field-error block" data-testid="e-original">Enter the MRP as whole rupees, at least ₹1.</span> }
+          </label>
+          <label class="block text-sm font-medium">Offer Price (₹) *
+            <input class="field mt-1" type="number" min="1" step="1" data-testid="f-price" formControlName="price" />
+            @if (show('price')) { <span class="field-error block" data-testid="e-price">Enter the offer price as whole rupees, at least ₹1.</span> }
+            @else if (attempted() && form.hasError('offerAboveMrp')) { <span class="field-error block" data-testid="e-offer-mrp">The offer price cannot be higher than the MRP.</span> }
+          </label>
+          <div class="text-sm font-medium">Discount Percentage
+            <p class="field mt-1 bg-section font-semibold" data-testid="f-discount" aria-live="polite">{{ discount() }}%</p>
+            <span class="mt-1 block text-xs font-normal text-muted">Calculated automatically.</span>
+          </div>
+        </div>
+        @if (form.hasError('offerAboveMrp') && !attempted()) { <p class="field-error">The offer price cannot be higher than the MRP.</p> }
+      </section>
+
+      <section class="admin-card space-y-4" aria-labelledby="stock-h">
+        <h2 id="stock-h" class="admin-card-title">Stock, rating and availability</h2>
+        <div class="grid gap-4 sm:grid-cols-3">
+          <label class="block text-sm font-medium">Stock Quantity *
+            <input class="field mt-1" type="number" min="0" step="1" data-testid="f-stock" formControlName="stock" />
+            @if (show('stock')) { <span class="field-error block" data-testid="e-stock">Enter the stock as a whole number, 0 or more.</span> }
+          </label>
+          <label class="block text-sm font-medium">Sold Quantity *
+            <input class="field mt-1" type="number" min="0" step="1" data-testid="f-sold" formControlName="sold" />
+            @if (show('sold')) { <span class="field-error block" data-testid="e-sold">Enter the units sold as a whole number, 0 or more.</span> }
+          </label>
+          <fieldset class="block text-sm font-medium">
+            <legend>Product Status *</legend>
+            <div class="mt-1 grid grid-cols-2 gap-2" role="radiogroup" aria-label="Product status" data-testid="f-status">
+              <label class="flex cursor-pointer items-center justify-center gap-2 rounded-lg border border-line px-3 py-2.5 has-[:checked]:border-primary has-[:checked]:bg-primary/10 has-[:checked]:font-semibold has-[:checked]:text-primary has-[:disabled]:cursor-default">
+                <input type="radio" class="accent-primary" value="active" formControlName="status" data-testid="status-active" />Active
+              </label>
+              <label class="flex cursor-pointer items-center justify-center gap-2 rounded-lg border border-line px-3 py-2.5 has-[:checked]:border-red-600 has-[:checked]:bg-red-50 has-[:checked]:font-semibold has-[:checked]:text-red-700 has-[:disabled]:cursor-default">
+                <input type="radio" class="accent-red-600" value="inactive" formControlName="status" data-testid="status-inactive" />Inactive
+              </label>
+            </div>
+          </fieldset>
+        </div>
+        <div>
+          <p class="text-sm font-medium" id="rating-label">Product Rating (1–5 stars) *</p>
+          <div class="mt-1 flex flex-wrap items-center gap-3">
+            <div class="flex" role="group" aria-labelledby="rating-label">
+              @for (n of stars; track n) {
+                <button type="button" class="grid size-9 place-items-center rounded-lg hover:bg-section" [attr.aria-label]="n + (n === 1 ? ' star' : ' stars')" [attr.aria-pressed]="rating() >= n" [attr.data-testid]="'star-' + n" (click)="setRating(n)">
+                  <svg lucideStar [size]="22" [class]="n <= rating() ? 'fill-amber-400 text-amber-400' : 'text-line'"></svg>
+                </button>
+              }
+            </div>
+            <input class="field !w-24" type="number" min="1" max="5" step="0.1" aria-label="Rating value" data-testid="f-rating" formControlName="rating" />
+          </div>
+          @if (show('rating')) { <span class="field-error block" data-testid="e-rating">Choose a rating from 1 to 5 (one decimal at most).</span> }
+        </div>
+        <p class="text-sm" [class.text-red-700]="!available()" data-testid="availability-note">
+          @if (form.controls.status.value === 'inactive') {
+            <strong>Inactive:</strong> customers see this product as <strong>Out of Stock</strong> and cannot add it to the cart or buy it.
+          } @else if (!available()) {
+            <strong>Active, but stock is 0:</strong> customers see Out of Stock until stock is added.
+          } @else {
+            <strong>Active:</strong> customers can buy this product. Stock reduces with every order and returns when an order is cancelled.
+          }
+        </p>
+      </section>
+
+      <section class="admin-card space-y-4" aria-labelledby="opt-h">
+        <h2 id="opt-h" class="admin-card-title">Options</h2>
+        @if (!isJewellery()) {
+          <label class="block text-sm font-medium">Sizes <span class="font-normal text-muted">(comma separated, e.g. XS, S, M, L, XL, XXL or Free Size)</span>
+            <input class="field mt-1" data-testid="f-sizes" [value]="sizesText()" (input)="sizesText.set(value($event))" />
+          </label>
+        } @else {
+          <p class="text-sm text-muted">Jewellery has no size options.</p>
+        }
+        <label class="block text-sm font-medium">Colours <span class="font-normal text-muted">(comma separated)</span>
+          <input class="field mt-1" data-testid="f-colors" [value]="colorsText()" (input)="colorsText.set(value($event))" />
+        </label>
+      </section>
+
+      <section class="admin-card" aria-labelledby="spec-h">
+        <div class="mb-3 flex items-center justify-between">
+          <h2 id="spec-h" class="admin-card-title">{{ isJewellery() ? 'Material & details' : 'Fabric & details' }}</h2>
+          <button type="button" class="btn-light !py-1.5 border border-line" (click)="addSpec()"><svg lucidePlus [size]="14"></svg>Add row</button>
+        </div>
+        <ul class="space-y-2">
+          @for (spec of specs(); track $index; let i = $index) {
+            <li class="grid grid-cols-[1fr_1.6fr_auto] gap-2">
+              <input class="field" aria-label="Detail name" [value]="spec.label" (input)="editSpec(i, 'label', $event)" maxlength="40" />
+              <input class="field" aria-label="Detail value" [value]="spec.value" (input)="editSpec(i, 'value', $event)" maxlength="120" />
+              <button type="button" class="grid size-10 place-items-center rounded-full hover:bg-section" aria-label="Remove row" (click)="removeSpec(i)"><svg lucideTrash2 [size]="16"></svg></button>
+            </li>
+          } @empty {
+            <li class="text-sm text-muted">No details yet.</li>
+          }
+        </ul>
+      </section>
+    </div>
+
+    <section class="admin-card" aria-labelledby="img-h">
+      <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+        <h2 id="img-h" class="admin-card-title">Product Image *</h2>
+        <label class="btn-light cursor-pointer !py-1.5 border border-line">
+          <svg lucideUpload [size]="14"></svg>Upload
+          <input type="file" accept="image/jpeg,image/png,image/webp" class="sr-only" data-testid="f-upload" (change)="upload($event)" />
+        </label>
+      </div>
+      <p class="mb-3 text-xs text-muted">The first image is the main photo shown on Home and listings; a newly added image becomes the main photo (use the arrows to reorder). Use real photographs. Uploads are resized automatically.</p>
+      <ul class="space-y-3">
+        @for (image of gallery(); track image.src; let i = $index; let first = $first; let last = $last) {
+          <li class="flex items-center gap-3 rounded-xl border border-line p-2">
+            <img [src]="image.src" alt="" class="size-16 shrink-0 rounded-lg bg-section object-cover object-top" />
+            <div class="min-w-0 flex-1">
+              <input class="field !py-1.5" aria-label="Image caption" [value]="image.label" (input)="caption(i, $event)" maxlength="40" />
+              @if (first) { <p class="mt-1 flex items-center gap-1 text-xs font-semibold text-primary"><svg lucideStar [size]="12" fill="currentColor"></svg>Main image</p> }
+            </div>
+            <div class="flex flex-col">
+              <button type="button" class="grid size-7 place-items-center rounded hover:bg-section disabled:opacity-30" aria-label="Move up" [disabled]="first" (click)="move(i, -1)"><svg lucideArrowUp [size]="14"></svg></button>
+              <button type="button" class="grid size-7 place-items-center rounded hover:bg-section disabled:opacity-30" aria-label="Move down" [disabled]="last" (click)="move(i, 1)"><svg lucideArrowDown [size]="14"></svg></button>
+            </div>
+            <button type="button" class="grid size-9 place-items-center rounded-full hover:bg-section" aria-label="Remove image" (click)="removeImage(i)"><svg lucideTrash2 [size]="16"></svg></button>
+          </li>
+        } @empty {
+          <li class="text-sm" [class]="attempted() ? 'field-error' : 'text-muted'" data-testid="e-image">No images yet. Upload at least one.</li>
+        }
+      </ul>
+      <div class="mt-3 flex gap-2">
+        <input #url class="field" placeholder="Or paste an image address (https://…)" aria-label="Image address" />
+        <button type="button" class="btn-outline !py-2" (click)="addUrl(url)">Add</button>
+      </div>
+    </section>
+  </form>
+}

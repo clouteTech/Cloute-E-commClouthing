@@ -2,8 +2,10 @@ import { DatePipe } from '@angular/common';
 import { Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Invoice } from '../../core/models/invoice.model';
+import { cityLine, paidPrice, productMeta } from '../../core/utils/invoice-format';
 import { AuthService } from '../../core/services/auth.service';
 import { InvoiceService } from '../../core/services/invoice.service';
+import { ToastService } from '../../core/services/toast.service';
 import { errorMessage } from '../../core/utils/http-error';
 import { formatInr } from '../../core/utils/money';
 
@@ -17,6 +19,7 @@ type View = { state: 'loading' } | { state: 'ready'; invoice: Invoice } | { stat
 })
 export class InvoiceComponent {
   private readonly invoices = inject(InvoiceService);
+  private readonly toast = inject(ToastService);
   protected readonly isAdmin = inject(AuthService).user()?.role === 'admin';
 
   /** From the route: /invoice/:orderId */
@@ -35,6 +38,9 @@ export class InvoiceComponent {
   });
   protected readonly downloading = signal(false);
   protected readonly money = formatInr;
+  protected readonly cityLine = cityLine;
+  protected readonly productMeta = productMeta;
+  protected readonly paidPrice = paidPrice;
 
   constructor() {
     effect(() => {
@@ -49,7 +55,9 @@ export class InvoiceComponent {
       const invoice = await this.invoices.load(id);
       if (id === this.orderId()) this.view.set({ state: 'ready', invoice });
     } catch (error) {
-      if (id === this.orderId()) this.view.set({ state: 'error', message: errorMessage(error) });
+      if (id !== this.orderId()) return;
+      this.view.set({ state: 'error', message: errorMessage(error) });
+      this.toast.error(errorMessage(error));
     }
   }
 

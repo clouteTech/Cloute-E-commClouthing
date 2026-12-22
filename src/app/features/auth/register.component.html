@@ -2,34 +2,57 @@
   <img src="/assets/images/logo/cloute-technologies.svg" alt="Cloute Technologies Pvt Ltd" width="233" height="44" class="mb-5 h-12 w-auto" />
   <h1 class="section-title">Create account</h1>
   <p class="mb-4 text-sm text-muted">Register to track orders and check out faster.</p>
-  <form class="panel space-y-4 p-6" novalidate [formGroup]="form" (ngSubmit)="submit()">
-    @if (error()) { <p role="alert" class="field-error !mt-0 text-sm">{{ error() }}</p> }
-    <label class="block text-sm font-medium">
-      Full name
-      <input class="field mt-1" formControlName="name" autocomplete="name" />
-      @if (attempted() && form.controls.name.invalid) { <span role="alert" class="field-error block">Enter your name.</span> }
-    </label>
-    <label class="block text-sm font-medium">
-      Email
-      <input class="field mt-1" type="email" formControlName="email" autocomplete="email" />
-      @if (attempted() && form.controls.email.invalid) { <span role="alert" class="field-error block">Enter a valid email address.</span> }
-    </label>
-    <label class="block text-sm font-medium">
-      Mobile number (optional)
-      <input class="field mt-1" type="tel" formControlName="mobile" autocomplete="tel" />
-      @if (attempted() && form.controls.mobile.invalid) { <span role="alert" class="field-error block">Enter a valid 10-digit mobile number.</span> }
-    </label>
-    <label class="block text-sm font-medium">
-      Password
-      <input class="field mt-1" type="password" formControlName="password" autocomplete="new-password" />
-      @if (attempted() && form.controls.password.invalid) { <span role="alert" class="field-error block">Use at least 8 characters.</span> }
-    </label>
-    <label class="block text-sm font-medium">
-      Confirm password
-      <input class="field mt-1" type="password" formControlName="confirm" autocomplete="new-password" />
-      @if (attempted() && (form.controls.confirm.invalid || form.hasError('mismatch'))) { <span role="alert" class="field-error block">Passwords do not match.</span> }
-    </label>
-    <button type="submit" class="btn-primary w-full" [disabled]="busy()">{{ busy() ? 'Creating account…' : 'Create account' }}</button>
-    <p class="text-center text-sm">Already registered? <a routerLink="/login" class="font-semibold underline">Login</a></p>
-  </form>
+  @if (error()) { <p role="alert" class="field-error mb-3 text-sm">{{ error() }}</p> }
+
+  @if (method() === 'email') {
+    <form class="panel space-y-4 p-6" novalidate [formGroup]="emailForm" (ngSubmit)="createWithEmail()">
+      <label class="block text-sm font-medium">
+        Full name
+        <input class="field mt-1" formControlName="name" autocomplete="name" />
+        @if (attempted() && emailForm.controls.name.invalid) { <span role="alert" class="field-error block">Enter your name.</span> }
+      </label>
+      <label class="block text-sm font-medium">
+        Email
+        <input class="field mt-1" type="email" formControlName="email" autocomplete="email" />
+        @if (attempted() && emailForm.controls.email.invalid) { <span role="alert" class="field-error block">Enter a valid email address.</span> }
+      </label>
+      <label class="block text-sm font-medium">
+        Password
+        <input class="field mt-1" type="password" formControlName="password" autocomplete="new-password" />
+        @if (attempted() && emailForm.controls.password.invalid) { <span role="alert" class="field-error block">Use at least 8 characters.</span> }
+      </label>
+      <label class="block text-sm font-medium">
+        Confirm password
+        <input class="field mt-1" type="password" formControlName="confirm" autocomplete="new-password" />
+        @if (attempted() && (emailForm.controls.confirm.invalid || emailForm.hasError('mismatch'))) { <span role="alert" class="field-error block">Passwords do not match.</span> }
+      </label>
+      <button type="submit" class="btn-primary w-full" [disabled]="busy()">{{ busy() ? 'Creating account…' : 'Create Account' }}</button>
+      <button type="button" class="btn-light w-full border border-primary" (click)="choose('mobile')">Register using Mobile OTP</button>
+    </form>
+  } @else if (step() === 'otp') {
+    <app-otp-verify [mobile]="normalized()" (verified)="otpVerified()" (changeNumber)="changeNumber()" />
+  } @else if (step() === 'verified') {
+    <div class="panel space-y-4 p-6 text-center">
+      <p class="font-semibold text-primary">✓ Mobile number verified</p>
+      <p class="text-sm">{{ mobileForm.controls.name.value }} · +91 {{ verifiedMobile() }}</p>
+      <button type="button" class="btn-primary w-full" [disabled]="busy()" (click)="createWithMobile()">{{ busy() ? 'Creating account…' : 'Create Account' }}</button>
+      <button type="button" class="text-sm font-semibold underline" (click)="changeNumber()">Change Mobile Number</button>
+    </div>
+  } @else {
+    <form class="panel space-y-4 p-6" novalidate [formGroup]="mobileForm" (ngSubmit)="sendOtp()">
+      <label class="block text-sm font-medium">
+        Full name
+        <input class="field mt-1" formControlName="name" autocomplete="name" />
+        @if (attempted() && mobileForm.controls.name.invalid) { <span role="alert" class="field-error block">Enter your name.</span> }
+      </label>
+      <label class="block text-sm font-medium">
+        Mobile number
+        <input class="field mt-1" type="tel" formControlName="mobile" autocomplete="tel" placeholder="10-digit mobile number" />
+        @if (attempted() && mobileForm.controls.mobile.invalid) { <span role="alert" class="field-error block">Enter a valid 10-digit mobile number.</span> }
+      </label>
+      <button type="submit" class="btn-primary w-full">Send OTP</button>
+      <button type="button" class="btn-light w-full border border-primary" (click)="choose('email')">Register using Email &amp; Password</button>
+    </form>
+  }
+  <p class="mt-4 text-center text-sm">Already registered? <a routerLink="/login" class="font-semibold underline">Login</a></p>
 </div>

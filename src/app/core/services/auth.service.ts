@@ -3,6 +3,7 @@ import { Router } from '@angular/router';
 import { AuthSession, AuthUser, Credentials, Registration } from '../models/auth.model';
 import { readStorage, removeStorage, writeStorage } from '../utils/storage';
 import { AuthApiService } from './auth-api.service';
+import { MobileVerificationService } from './mobile-verification.service';
 import { ToastService } from './toast.service';
 
 /** The whole login (token, user, expiry) is one entry, so no tab can ever read half of it. */
@@ -25,6 +26,7 @@ const PROTECTED_PREFIXES = ['/account', '/orders', '/my-returns', '/invoice', '/
 @Injectable({ providedIn: 'root' })
 export class AuthService {
   private readonly api = inject(AuthApiService);
+  private readonly verification = inject(MobileVerificationService);
   private readonly router = inject(Router);
   private readonly toast = inject(ToastService);
   private readonly window = inject(DOCUMENT).defaultView;
@@ -53,6 +55,10 @@ export class AuthService {
 
   async login(credentials: Credentials): Promise<void> {
     this.start(await this.api.login(credentials));
+  }
+
+  async loginWithMobile(mobile: string): Promise<void> {
+    this.start(await this.api.loginWithMobile(mobile));
   }
 
   async register(registration: Registration): Promise<void> {
@@ -114,6 +120,7 @@ export class AuthService {
   }
 
   private start(session: AuthSession): void {
+    this.verification.clear(); // the account now identifies the customer
     this.persist(session);
     this.scheduleExpiry();
   }
@@ -140,6 +147,7 @@ export class AuthService {
   private clear(): void {
     clearTimeout(this.expiryTimer);
     this.clearStorage();
+    this.verification.clear();
     this.session.set(null);
   }
 

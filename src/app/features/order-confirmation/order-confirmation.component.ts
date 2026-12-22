@@ -2,6 +2,7 @@ import { CurrencyPipe, DatePipe } from '@angular/common';
 import { Component, computed, inject, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { LucideCheck } from '@lucide/angular';
+import { AuthService } from '../../core/services/auth.service';
 import { OrderService } from '../../core/services/order.service';
 import { estimatedDelivery } from '../../core/utils/pricing';
 
@@ -12,6 +13,7 @@ import { estimatedDelivery } from '../../core/utils/pricing';
 })
 export class OrderConfirmationComponent {
   protected readonly orders = inject(OrderService);
+  protected readonly auth = inject(AuthService);
 
   /** Bound from the :id route parameter. */
   readonly id = input.required<string>();

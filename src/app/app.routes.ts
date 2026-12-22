@@ -1,6 +1,6 @@
 import { Routes } from '@angular/router';
 import { HomeComponent } from './features/home/pages/home/home.component';
-import { adminGuard, authGuard, guestGuard } from './core/guards/auth.guard';
+import { adminGuard, authGuard, checkoutGuard, guestGuard } from './core/guards/auth.guard';
 
 const account = () => import('./features/account/account.component').then((m) => m.AccountComponent);
 const guarded = { canActivate: [authGuard] };
@@ -23,8 +23,9 @@ export const routes: Routes = [
   { path: 'my-returns/:id', ...guarded, title: 'Return Status | CLOUTE', loadComponent: () => import('./features/returns/return-detail.component').then((m) => m.ReturnDetailComponent) },
   { path: 'invoice/:orderId', ...guarded, title: 'Invoice | CLOUTE', loadComponent: () => import('./features/invoice/invoice.component').then((m) => m.InvoiceComponent) },
   { path: 'added-to-cart', title: 'Added to Cart | CLOUTE', loadComponent: () => import('./features/added-to-cart/added-to-cart.component').then((m) => m.AddedToCartComponent) },
-  { path: 'checkout', ...guarded, title: 'Checkout | CLOUTE', loadComponent: () => import('./features/checkout/checkout.component').then((m) => m.CheckoutComponent) },
-  { path: 'order-confirmation/:id', ...guarded, title: 'Order Confirmed | CLOUTE', loadComponent: () => import('./features/order-confirmation/order-confirmation.component').then((m) => m.OrderConfirmationComponent) },
+  { path: 'checkout/verify', title: 'Verify Mobile | CLOUTE', loadComponent: () => import('./features/checkout/verify-mobile.component').then((m) => m.VerifyMobileComponent) },
+  { path: 'checkout', canActivate: [checkoutGuard], title: 'Checkout | CLOUTE', loadComponent: () => import('./features/checkout/checkout.component').then((m) => m.CheckoutComponent) },
+  { path: 'order-confirmation/:id', canActivate: [checkoutGuard], title: 'Order Confirmed | CLOUTE', loadComponent: () => import('./features/order-confirmation/order-confirmation.component').then((m) => m.OrderConfirmationComponent) },
   { path: 'wishlist', ...guarded, title: 'Wishlist | CLOUTE', loadComponent: () => import('./features/wishlist/wishlist.component').then((m) => m.WishlistComponent) },
   { path: 'account', ...guarded, title: 'My Account | CLOUTE', loadComponent: account },
   { path: 'account/addresses', ...guarded, title: 'Saved Addresses | CLOUTE', loadComponent: account, data: { section: 'addresses' } },
@@ -38,7 +39,7 @@ export const routes: Routes = [
   { path: 'contact', title: 'Contact | CLOUTE', loadComponent: () => import('./features/contact/contact.component').then((m) => m.ContactComponent) },
   { path: 'help', title: 'Help Center | CLOUTE', loadComponent: info, data: { topic: 'help' } },
   { path: 'track-order', ...guarded, title: 'Track Order | CLOUTE', loadComponent: () => import('./features/order-tracking/order-tracking.component').then((m) => m.OrderTrackingComponent) },
-  { path: 'track-order/:id', ...guarded, title: 'Track Order | CLOUTE', loadComponent: () => import('./features/order-tracking/order-tracking.component').then((m) => m.OrderTrackingComponent) },
+  { path: 'track-order/:id', canActivate: [checkoutGuard], title: 'Track Order | CLOUTE', loadComponent: () => import('./features/order-tracking/order-tracking.component').then((m) => m.OrderTrackingComponent) },
   { path: 'returns', title: 'Returns & Refunds | CLOUTE', loadComponent: info, data: { topic: 'returns' } },
   { path: 'shipping', title: 'Shipping Policy | CLOUTE', loadComponent: info, data: { topic: 'shipping' } },
   { path: 'terms', title: 'Terms & Conditions | CLOUTE', loadComponent: info, data: { topic: 'terms' } },

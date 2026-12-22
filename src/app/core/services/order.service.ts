@@ -3,6 +3,8 @@ import { Injectable, computed, effect, inject, signal, untracked } from '@angula
 import { firstValueFrom } from 'rxjs';
 import { Address, Order, ReturnRequest } from '../models/order.model';
 import { errorMessage } from '../utils/http-error';
+import { DEMO_MODE } from '../demo/demo-mode';
+import { MobileVerificationService } from './mobile-verification.service';
 import { AuthService } from './auth.service';
 import { CartService } from './cart.service';
 import { ToastService } from './toast.service';
@@ -14,7 +16,12 @@ export class OrderService {
   private readonly auth = inject(AuthService);
   private readonly cart = inject(CartService);
   private readonly toast = inject(ToastService);
-  private readonly userId = computed(() => this.auth.user()?.id ?? null);
+  private readonly verification = inject(MobileVerificationService);
+  /** The account, or in demo mode a guest with a verified mobile number. */
+  private readonly userId = computed(() => {
+    const guest = DEMO_MODE ? this.verification.verifiedMobile() : null;
+    return this.auth.user()?.id ?? (guest ? `guest:${guest}` : null);
+  });
 
   readonly orders = signal<readonly Order[]>([]);
   readonly addresses = signal<readonly Address[]>([]);
