@@ -43,7 +43,11 @@ export class InventoryComponent {
       .map((p) => ({
         ...p,
         categoryName: this.data.catalogue.categoryName(p.category),
+<<<<<<< HEAD
         sold: lines.filter((l) => l.product.id === p.id).reduce((sum, l) => sum + l.quantity, 0),
+=======
+        sold: p.sold ?? lines.filter((l) => l.product.id === p.id).reduce((sum, l) => sum + l.quantity, 0),
+>>>>>>> ace55ef7a90eb12cdc3c487b43bd454586f34502
       }))
       .filter((p) => `${p.name} ${p.categoryName}`.toLowerCase().includes(term));
   });

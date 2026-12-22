@@ -23,7 +23,11 @@ export interface Registration extends Credentials {
   mobile: string;
 }
 
+<<<<<<< HEAD
 export type AuthErrorCode = 'INVALID_CREDENTIALS' | 'EMAIL_TAKEN' | 'MOBILE_TAKEN' | 'NOT_FOUND' | 'UNAVAILABLE' | 'REJECTED';
+=======
+export type AuthErrorCode = 'INVALID_CREDENTIALS' | 'EMAIL_TAKEN' | 'UNAVAILABLE' | 'REJECTED';
+>>>>>>> ace55ef7a90eb12cdc3c487b43bd454586f34502
 
 export class AuthError extends Error {
   constructor(readonly code: AuthErrorCode, message: string) {

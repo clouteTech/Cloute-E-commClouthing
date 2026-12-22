@@ -18,6 +18,7 @@
   @if (invoice(); as inv) {
       @let t = inv.totals;
       <article
+<<<<<<< HEAD
         class="mx-auto max-w-[900px] rounded-2xl border border-gray-200 bg-white p-5 text-[13px] leading-relaxed text-gray-800 shadow-sm sm:p-8 print:max-w-none print:rounded-none print:border-0 print:p-0 print:shadow-none"
         aria-label="Invoice {{ inv.invoiceNumber }}"
       >
@@ -63,10 +64,62 @@
               <dt class="text-gray-500">Pay status</dt><dd class="font-semibold">{{ inv.payment.status }}</dd>
               @if (inv.orderStatus) { <dt class="text-gray-500">Order status</dt><dd class="font-semibold">{{ inv.orderStatus }}</dd> }
               @if (inv.deliveryStatus) { <dt class="text-gray-500">Delivery</dt><dd class="font-semibold">{{ inv.deliveryStatus }}</dd> }
+=======
+        class="mx-auto max-w-[900px] rounded-2xl border border-line bg-white p-5 text-[13px] leading-relaxed text-gray-800 shadow-sm sm:p-8 print:max-w-none print:rounded-none print:border-0 print:p-0 print:shadow-none"
+        aria-label="Invoice {{ inv.invoiceNumber }}"
+      >
+        <!-- Header -->
+        <header class="flex flex-wrap items-start justify-between gap-4 border-b-2 border-primary pb-4">
+          <div>
+            <img src="/assets/images/logo/cloute-technologies.png" alt="Cloute Technologies Pvt Ltd" width="233" height="45" class="h-11 w-auto" />
+            <p class="mt-2 text-gray-500">{{ inv.company.legalName }}</p>
+            <p class="text-gray-500">{{ companyAddress() }}</p>
+            @if (inv.company.gstin) { <p class="text-gray-500">GSTIN: {{ inv.company.gstin }}</p> }
+            @if (companyContact()) { <p class="text-gray-500">{{ companyContact() }}</p> }
+          </div>
+
+          <div class="text-right">
+            <p class="text-2xl font-bold tracking-wide">TAX INVOICE</p>
+            <p class="mt-1 text-base font-semibold">{{ inv.invoiceNumber }}</p>
+            <p class="text-gray-500">Date: {{ inv.invoiceDate | date: 'dd MMM y' : '+0530' }}</p>
+            <p
+              class="mt-1 inline-block rounded-full px-3 py-0.5 text-xs font-bold"
+              [class]="inv.status === 'Cancelled' ? 'bg-red-50 text-red-700' : 'bg-emerald-50 text-emerald-700'"
+            >
+              {{ inv.status }}
+            </p>
+          </div>
+        </header>
+
+        <!-- Details and customer -->
+        <section class="mt-5 grid gap-6 sm:grid-cols-2">
+          <div>
+            <h2 class="mb-2 text-xs font-bold tracking-wider text-primary">INVOICE DETAILS</h2>
+            <dl class="grid grid-cols-[120px_minmax(0,1fr)] gap-y-1">
+              <dt class="text-gray-500">Invoice Number</dt><dd class="font-semibold">{{ inv.invoiceNumber }}</dd>
+              <dt class="text-gray-500">Invoice Date</dt><dd class="font-semibold">{{ inv.invoiceDate | date: 'dd MMM y' : '+0530' }}</dd>
+              <dt class="text-gray-500">Order ID</dt><dd class="font-semibold">{{ inv.orderId }}</dd>
+              <dt class="text-gray-500">Order Date</dt><dd class="font-semibold">{{ inv.orderDate | date: 'dd MMM y' : '+0530' }}</dd>
+              <dt class="text-gray-500">Payment Method</dt><dd class="font-semibold">{{ inv.payment.method }}</dd>
+              <dt class="text-gray-500">Payment Status</dt><dd class="font-semibold">{{ inv.payment.status }}</dd>
+              <dt class="text-gray-500">Invoice Status</dt><dd class="font-semibold">{{ inv.status }}</dd>
+              <dt class="text-gray-500">Place of Supply</dt><dd class="font-semibold">{{ inv.placeOfSupply }}</dd>
+            </dl>
+          </div>
+
+          <div>
+            <h2 class="mb-2 text-xs font-bold tracking-wider text-primary">CUSTOMER</h2>
+            <dl class="grid grid-cols-[96px_minmax(0,1fr)] gap-y-1">
+              <dt class="text-gray-500">Name</dt><dd class="font-semibold">{{ inv.customer.name }}</dd>
+              <dt class="text-gray-500">Customer ID</dt><dd class="font-semibold">{{ inv.customer.code }}</dd>
+              <dt class="text-gray-500">Email</dt><dd class="break-all font-semibold">{{ inv.customer.email }}</dd>
+              <dt class="text-gray-500">Mobile</dt><dd class="font-semibold">{{ inv.customer.mobile }}</dd>
+>>>>>>> ace55ef7a90eb12cdc3c487b43bd454586f34502
             </dl>
           </div>
         </section>
 
+<<<<<<< HEAD
         <section class="mt-6">
           <table class="w-full border-collapse text-left text-xs sm:text-[13px]">
             <thead>
@@ -75,10 +128,42 @@
                 <th class="px-1 py-2 sm:px-2 text-right">Unit Price</th>
                 <th class="px-1 py-2 sm:px-2 text-center"><span class="sm:hidden">Qty</span><span class="hidden sm:inline">Quantity</span></th>
                 <th class="px-1 py-2 sm:px-2 text-right">Total</th>
+=======
+        <section class="mt-5 grid gap-6 sm:grid-cols-2">
+          @for (box of [
+            { title: 'BILLING ADDRESS', a: inv.billingAddress },
+            { title: 'SHIPPING ADDRESS', a: inv.shippingAddress }
+          ]; track box.title) {
+            <div>
+              <h2 class="mb-2 text-xs font-bold tracking-wider text-primary">{{ box.title }}</h2>
+              <p class="font-semibold">{{ box.a.name }}</p>
+              <p>{{ box.a.line }}</p>
+              <p>{{ box.a.city }}, {{ box.a.state }} - {{ box.a.pincode }}</p>
+              <p>Phone: {{ box.a.phone }}</p>
+              <p>PIN Code: {{ box.a.pincode }}</p>
+            </div>
+          }
+        </section>
+
+        <!-- Products -->
+        <section class="mt-6 overflow-x-auto">
+          <table class="w-full min-w-[720px] border-collapse text-left">
+            <thead>
+              <tr class="bg-primary text-white print:bg-gray-100 print:text-gray-900">
+                <th class="border border-line px-2 py-2 text-center">S.No</th>
+                <th class="border border-line px-2 py-2">Product Name</th>
+                <th class="border border-line px-2 py-2 text-center">Product Image</th>
+                <th class="border border-line px-2 py-2 text-center">Qty</th>
+                <th class="border border-line px-2 py-2 text-right">Unit Price</th>
+                <th class="border border-line px-2 py-2 text-right">Discount</th>
+                <th class="border border-line px-2 py-2 text-right">Tax (GST)</th>
+                <th class="border border-line px-2 py-2 text-right">Total</th>
+>>>>>>> ace55ef7a90eb12cdc3c487b43bd454586f34502
               </tr>
             </thead>
             <tbody>
               @for (line of inv.lines; track line.sno) {
+<<<<<<< HEAD
                 <tr class="break-inside-avoid border-b border-gray-200" data-testid="invoice-line">
                   <td class="px-1 py-2 sm:px-2">
                     <div class="flex items-center gap-3">
@@ -98,12 +183,31 @@
                   </td>
                   <td class="px-1 py-2 sm:px-2 text-center">{{ line.quantity }}</td>
                   <td class="px-1 py-2 sm:px-2 text-right font-semibold tabular-nums">{{ money(line.total) }}</td>
+=======
+                <tr class="break-inside-avoid">
+                  <td class="border border-line px-2 py-2 text-center">{{ line.sno }}</td>
+                  <td class="border border-line px-2 py-2">
+                    <p class="font-semibold">{{ line.name }}</p>
+                    @if (line.variant) { <p class="text-gray-500">{{ line.variant }}</p> }
+                  </td>
+                  <td class="border border-line px-2 py-2 text-center">
+                    <img [src]="line.image" [alt]="line.name" class="mx-auto size-12 object-contain" />
+                  </td>
+                  <td class="border border-line px-2 py-2 text-center">{{ line.quantity }}</td>
+                  <td class="border border-line px-2 py-2 text-right tabular-nums">{{ money(line.unitPrice) }}</td>
+                  <td class="border border-line px-2 py-2 text-right tabular-nums">{{ line.discount ? '-' + money(line.discount) : money(0) }}</td>
+                  <td class="border border-line px-2 py-2 text-right tabular-nums">
+                    {{ money(line.tax) }}<br /><span class="text-gray-500">({{ line.gstRate }}%)</span>
+                  </td>
+                  <td class="border border-line px-2 py-2 text-right font-semibold tabular-nums">{{ money(line.total) }}</td>
+>>>>>>> ace55ef7a90eb12cdc3c487b43bd454586f34502
                 </tr>
               }
             </tbody>
           </table>
         </section>
 
+<<<<<<< HEAD
         <section class="mt-5 flex justify-end break-inside-avoid">
           <dl class="w-full max-w-[340px]">
             <div class="flex justify-between py-1"><dt>Subtotal (MRP)</dt><dd class="tabular-nums">{{ money(t.subtotal) }}</dd></div>
@@ -134,6 +238,81 @@
           </ol>
           <p class="mt-2 print:hidden"><a routerLink="/returns" class="underline">Return &amp; Exchange Policy</a></p>
           <p class="mt-5 text-center text-base font-bold text-[#00565f]">Thank you for shopping with Cloute!</p>
+=======
+        <!-- Totals -->
+        <section class="mt-5 flex justify-end break-inside-avoid">
+          <dl class="w-full max-w-[360px]">
+            <div class="flex justify-between py-1"><dt>Subtotal (at original price)</dt><dd class="tabular-nums">{{ money(t.subtotal) }}</dd></div>
+            <div class="flex justify-between py-1"><dt>Product Discount</dt><dd class="tabular-nums">{{ t.discount ? '-' + money(t.discount) : money(0) }}</dd></div>
+            <div class="flex justify-between py-1"><dt>Shipping Charges (incl. GST)</dt><dd class="tabular-nums">{{ t.shipping ? money(t.shipping) : 'FREE' }}</dd></div>
+            <div class="mt-1 flex justify-between rounded-md bg-section px-2 py-2 text-base font-bold text-primary print:bg-transparent print:px-0">
+              <dt>Grand Total</dt><dd class="tabular-nums">{{ money(t.grandTotal) }}</dd>
+            </div>
+
+            <p class="mt-3 text-xs font-bold tracking-wider text-gray-500">GST INCLUDED IN THE TOTAL</p>
+            <div class="flex justify-between py-1"><dt>Taxable Amount</dt><dd class="tabular-nums">{{ money(t.taxableAmount) }}</dd></div>
+            @if (t.igst) {
+              <div class="flex justify-between py-1">
+                <dt>IGST{{ t.gstSummary.length === 1 ? ' (' + t.gstSummary[0].rate + '%)' : '' }}</dt>
+                <dd class="tabular-nums">{{ money(t.igst) }}</dd>
+              </div>
+            } @else {
+              <div class="flex justify-between py-1">
+                <dt>CGST{{ t.gstSummary.length === 1 ? ' (' + t.gstSummary[0].rate / 2 + '%)' : '' }}</dt>
+                <dd class="tabular-nums">{{ money(t.cgst) }}</dd>
+              </div>
+              <div class="flex justify-between py-1">
+                <dt>SGST{{ t.gstSummary.length === 1 ? ' (' + t.gstSummary[0].rate / 2 + '%)' : '' }}</dt>
+                <dd class="tabular-nums">{{ money(t.sgst) }}</dd>
+              </div>
+            }
+            <div class="flex justify-between border-t border-line py-1 font-semibold"><dt>Total GST</dt><dd class="tabular-nums">{{ money(t.totalTax) }}</dd></div>
+          </dl>
+        </section>
+
+        <!-- GST by rate -->
+        <section class="mt-5 overflow-x-auto break-inside-avoid">
+          <table class="w-full min-w-[480px] border-collapse text-right">
+            <thead>
+              <tr class="bg-section font-semibold print:bg-gray-100">
+                <th class="border border-line px-2 py-1.5 text-center">GST Rate</th>
+                <th class="border border-line px-2 py-1.5">Taxable Value</th>
+                <th class="border border-line px-2 py-1.5">CGST</th>
+                <th class="border border-line px-2 py-1.5">SGST</th>
+                <th class="border border-line px-2 py-1.5">IGST</th>
+                <th class="border border-line px-2 py-1.5">Total GST</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (row of t.gstSummary; track row.rate) {
+                <tr class="tabular-nums">
+                  <td class="border border-line px-2 py-1.5 text-center">{{ row.rate }}%</td>
+                  <td class="border border-line px-2 py-1.5">{{ money(row.taxableValue) }}</td>
+                  <td class="border border-line px-2 py-1.5">{{ money(row.cgst) }}</td>
+                  <td class="border border-line px-2 py-1.5">{{ money(row.sgst) }}</td>
+                  <td class="border border-line px-2 py-1.5">{{ money(row.igst) }}</td>
+                  <td class="border border-line px-2 py-1.5">{{ money(row.tax) }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </section>
+
+        <!-- Payment, terms -->
+        <section class="mt-6 break-inside-avoid">
+          <h2 class="mb-1 text-xs font-bold tracking-wider text-primary">PAYMENT INFORMATION</h2>
+          <p>
+            Method: <strong>{{ inv.payment.method }}</strong> &nbsp;·&nbsp; Status: <strong>{{ inv.payment.status }}</strong>
+            &nbsp;·&nbsp; Amount: <strong>{{ money(t.grandTotal) }}</strong>
+          </p>
+
+          <h2 class="mb-1 mt-4 text-xs font-bold tracking-wider text-primary">TERMS AND CONDITIONS</h2>
+          <ol class="list-decimal space-y-0.5 pl-5 text-gray-500">
+            @for (term of inv.terms; track term) { <li>{{ term }}</li> }
+          </ol>
+
+          <p class="mt-6 text-center text-base font-bold text-primary">Thank you for shopping with {{ inv.company.name }}!</p>
+>>>>>>> ace55ef7a90eb12cdc3c487b43bd454586f34502
           <p class="mt-1 text-center text-xs text-gray-500">This is a computer-generated invoice.</p>
         </section>
       </article>

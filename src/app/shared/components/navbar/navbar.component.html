@@ -19,6 +19,7 @@
         <li class="relative" (mouseenter)="hoverOpen(true)" (mouseleave)="hoverOpen(false)">
           <button
             type="button"
+<<<<<<< HEAD
             data-testid="collections-menu"
             class="flex w-full items-center justify-between gap-1.5 rounded-full px-4 py-2 text-[15px] font-medium transition-colors lg:w-auto lg:px-3 lg:py-1.5 lg:text-sm xl:px-3.5 xl:text-[15px]"
             [class]="collectionsActive() ? 'bg-pill text-on-pill' : 'hover:bg-current/10'"
@@ -49,6 +50,31 @@
                 <li><a routerLink="/collections" class="block rounded-lg px-2 py-2 text-sm font-bold underline" (click)="close()">View All Collections</a></li>
               </ul>
             </div>
+=======
+            data-testid="categories-menu"
+            class="flex w-full items-center justify-between gap-1.5 rounded-full px-4 py-2 text-[15px] font-medium transition-colors lg:w-auto lg:px-3 lg:py-1.5 lg:text-sm xl:px-3.5 xl:text-[15px]"
+            [class]="categoriesActive() ? 'bg-pill text-on-pill' : 'hover:bg-current/10'"
+            aria-haspopup="true"
+            [attr.aria-expanded]="categoriesOpen()"
+            (click)="toggleCategories()"
+          >
+            Categories
+            <svg lucideChevronDown [size]="15" class="transition" [class.rotate-180]="categoriesOpen()"></svg>
+          </button>
+          @if (categoriesOpen()) {
+            <ul class="mb-1 ml-3 flex flex-col border-l border-header-line pl-2 lg:absolute lg:left-0 lg:top-full lg:z-50 lg:m-0 lg:min-w-56 lg:rounded-xl lg:border lg:bg-white lg:p-2 lg:text-ink lg:shadow-xl">
+              @for (item of categoryLinks; track item.path) {
+                <li>
+                  <a
+                    [routerLink]="item.path"
+                    class="block rounded-lg px-3 py-2 text-sm font-medium lg:hover:bg-section"
+                    [class.font-bold]="navigation.activePath() === item.path"
+                    (click)="navigation.mobileMenuOpen.set(false)"
+                  >{{ item.label }}</a>
+                </li>
+              }
+            </ul>
+>>>>>>> ace55ef7a90eb12cdc3c487b43bd454586f34502
           }
         </li>
       }

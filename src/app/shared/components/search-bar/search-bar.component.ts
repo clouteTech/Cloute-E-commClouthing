@@ -27,7 +27,11 @@ export class SearchBarComponent {
   }
 
   private showResults(): void {
+<<<<<<< HEAD
     if (!/^\/(shop|new-arrivals|collections\/)/.test(this.navigation.activePath())) {
+=======
+    if (!/^\/(shop|new-arrivals)/.test(this.navigation.activePath())) {
+>>>>>>> ace55ef7a90eb12cdc3c487b43bd454586f34502
       void this.router.navigate(['/shop']);
     }
   }

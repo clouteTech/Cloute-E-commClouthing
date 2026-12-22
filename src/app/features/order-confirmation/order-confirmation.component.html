@@ -35,7 +35,11 @@
 
     <div class="mt-5 flex flex-wrap justify-center gap-3">
       <a [routerLink]="['/track-order', order.id]" class="btn-outline">Track Order</a>
+<<<<<<< HEAD
       @if (auth.isAuthenticated()) { <a routerLink="/orders" class="btn-light border border-line">My Orders</a> }
+=======
+      <a routerLink="/orders" class="btn-light border border-line">My Orders</a>
+>>>>>>> ace55ef7a90eb12cdc3c487b43bd454586f34502
       <a routerLink="/shop" class="btn-primary">Continue Shopping</a>
     </div>
   } @else {

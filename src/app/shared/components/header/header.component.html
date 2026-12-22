@@ -27,6 +27,7 @@
     <div class="ml-auto flex items-center gap-0.5 sm:gap-1.5">
       <app-theme-switcher />
       @if (auth.user(); as user) {
+<<<<<<< HEAD
         <div class="relative" data-account-menu>
           <button type="button" class="flex h-8 items-center gap-1 rounded-full px-1.5 hover:bg-current/10 sm:h-9 sm:gap-1.5 sm:px-2" aria-controls="account-menu" [attr.aria-expanded]="menuOpen()" [attr.aria-label]="'Account menu, ' + user.name" [title]="user.name" (click)="menuOpen.set(!menuOpen())">
             <svg lucideUser [size]="25"></svg>
@@ -41,6 +42,12 @@
             </div>
           }
         </div>
+=======
+        <a routerLink="/account" class="flex h-8 items-center gap-1 rounded-full px-1.5 hover:bg-current/10 sm:h-9 sm:gap-1.5 sm:px-2" [attr.aria-label]="'My account, ' + user.name" [title]="user.name">
+          <svg lucideUser [size]="25"></svg>
+          <span data-testid="header-username" class="max-w-[64px] truncate text-xs font-semibold sm:max-w-[110px] sm:text-sm xl:max-w-[150px]">{{ auth.firstName() }}</span>
+        </a>
+>>>>>>> ace55ef7a90eb12cdc3c487b43bd454586f34502
       } @else {
         <a routerLink="/login" class="flex h-8 items-center gap-1 rounded-full px-1.5 hover:bg-current/10 sm:h-9 sm:gap-1.5 sm:px-2" aria-label="Login or create an account">
           <svg lucideUser [size]="25"></svg>

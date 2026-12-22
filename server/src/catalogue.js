@@ -18,13 +18,33 @@ export function createCatalogue(db, seed) {
   const reload = () => {
     map.clear();
     for (const row of db.prepare('SELECT * FROM products ORDER BY rowid').all()) {
+<<<<<<< HEAD
       map.set(row.id, { ...JSON.parse(row.data_json), stock: row.stock, updatedAt: row.updated_at });
+=======
+      const data = JSON.parse(row.data_json);
+      map.set(row.id, {
+        ...data,
+        stock: row.stock,
+        status: row.status,
+        sold: row.sold,
+        // What customers can buy: an Inactive product is Out of Stock whatever its stock.
+        available: row.status === 'active' && row.stock > 0,
+        discount: discountPercent(data.price, data.originalPrice),
+        updatedAt: row.updated_at,
+      });
+>>>>>>> ace55ef7a90eb12cdc3c487b43bd454586f34502
     }
   };
   reload();
   return { map, reload };
 }
 
+<<<<<<< HEAD
+=======
+/** Whole-number percentage between the actual price (MRP) and the offer price. */
+export const discountPercent = (offer, actual) => (actual > 0 && offer <= actual ? Math.round((1 - offer / actual) * 100) : 0);
+
+>>>>>>> ace55ef7a90eb12cdc3c487b43bd454586f34502
 const list = (body, key, { max = 12, length = 24 } = {}) => {
   const value = body[key];
   if (value === undefined || value === null) return undefined;
@@ -34,9 +54,15 @@ const list = (body, key, { max = 12, length = 24 } = {}) => {
   return items.length ? items : undefined;
 };
 
+<<<<<<< HEAD
 const wholeNumber = (body, key, { min = 0, max = 10_000_000 } = {}) => {
   const value = body[key];
   if (!Number.isInteger(value) || value < min || value > max) throw new HttpError(400, `Enter a valid ${key}.`);
+=======
+const wholeNumber = (body, key, { min = 0, max = 10_000_000, label = key } = {}) => {
+  const value = body[key];
+  if (!Number.isInteger(value) || value < min || value > max) throw new HttpError(400, `Enter a valid ${label}.`);
+>>>>>>> ace55ef7a90eb12cdc3c487b43bd454586f34502
   return value;
 };
 
@@ -60,10 +86,24 @@ export function productInput(body, current = {}) {
   const description = text(body, 'description', { max: 1200 });
   const category = body.category;
   if (!CATEGORY_IDS.includes(category)) throw new HttpError(400, 'Choose a valid category.');
+<<<<<<< HEAD
   const price = wholeNumber(body, 'price', { min: 1 });
   const originalPrice = wholeNumber(body, 'originalPrice', { min: 1 });
   if (originalPrice < price) throw new HttpError(400, 'The original price cannot be lower than the selling price.');
   const stock = wholeNumber(body, 'stock', { max: 1_000_000 });
+=======
+  // price = Offer Price, originalPrice = Actual Price (MRP).
+  const price = wholeNumber(body, 'price', { min: 1, label: 'offer price' });
+  const originalPrice = wholeNumber(body, 'originalPrice', { min: 1, label: 'actual price (MRP)' });
+  if (originalPrice < price) throw new HttpError(400, 'The offer price cannot be higher than the actual price (MRP).');
+  const stock = wholeNumber(body, 'stock', { max: 1_000_000, label: 'stock quantity' });
+  const sold = wholeNumber(body, 'sold', { max: 100_000_000, label: 'sold quantity' });
+  if (!['active', 'inactive'].includes(body.status)) throw new HttpError(400, 'Choose a product status: Active or Inactive.');
+  const { rating } = body;
+  if (typeof rating !== 'number' || !Number.isFinite(rating) || rating < 1 || rating > 5 || Math.abs(rating * 10 - Math.round(rating * 10)) > 1e-9) {
+    throw new HttpError(400, 'Enter a valid product rating from 1 to 5 stars.');
+  }
+>>>>>>> ace55ef7a90eb12cdc3c487b43bd454586f34502
 
   if (!Array.isArray(body.gallery) || !body.gallery.length || body.gallery.length > 12) throw new HttpError(400, 'Add between 1 and 12 product images.');
   const gallery = body.gallery.map((g) => {
@@ -84,9 +124,17 @@ export function productInput(body, current = {}) {
 
   return {
     stock,
+<<<<<<< HEAD
     data: {
       ...current,
       name, description, category, price, originalPrice,
+=======
+    sold,
+    status: body.status,
+    data: {
+      ...current,
+      name, description, category, price, originalPrice, rating, reviews: current.reviews ?? 0,
+>>>>>>> ace55ef7a90eb12cdc3c487b43bd454586f34502
       image: gallery[0].src,
       gallery,
       sizes,
@@ -98,6 +146,13 @@ export function productInput(body, current = {}) {
       trending: body.trending === true,
       isNew: body.isNew === true,
       stock: undefined,
+<<<<<<< HEAD
+=======
+      status: undefined,
+      sold: undefined,
+      available: undefined,
+      discount: undefined,
+>>>>>>> ace55ef7a90eb12cdc3c487b43bd454586f34502
       updatedAt: undefined,
     },
   };

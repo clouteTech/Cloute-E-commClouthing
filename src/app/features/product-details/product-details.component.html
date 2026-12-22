@@ -2,7 +2,11 @@
   @if (product(); as item) {
     <nav aria-label="Breadcrumb" class="mb-4 text-sm text-muted">
       <a routerLink="/" class="hover:underline">Home</a> /
+<<<<<<< HEAD
       <a [routerLink]="['/collections', item.category]" class="hover:underline">{{ categoryName() }}</a> /
+=======
+      <a [routerLink]="['/shop', item.category]" class="hover:underline">{{ categoryName() }}</a> /
+>>>>>>> ace55ef7a90eb12cdc3c487b43bd454586f34502
       <span class="text-ink">{{ item.name }}</span>
     </nav>
 

@@ -4,14 +4,22 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AuthError } from '../../core/models/auth.model';
 import { AuthService } from '../../core/services/auth.service';
 import { ToastService } from '../../core/services/toast.service';
+<<<<<<< HEAD
 import { EMAIL_PATTERN, MOBILE_PATTERN, normalizeMobile } from '../../core/utils/validators';
 import { OtpVerifyComponent } from '../../shared/components/otp-verify/otp-verify.component';
 import { DEMO_MODE } from '../../core/demo/demo-mode';
+=======
+import { EMAIL_PATTERN } from '../../core/utils/validators';
+>>>>>>> ace55ef7a90eb12cdc3c487b43bd454586f34502
 import { safeReturnUrl } from './return-url';
 
 @Component({
   selector: 'app-login',
+<<<<<<< HEAD
   imports: [ReactiveFormsModule, RouterLink, OtpVerifyComponent],
+=======
+  imports: [ReactiveFormsModule, RouterLink],
+>>>>>>> ace55ef7a90eb12cdc3c487b43bd454586f34502
   templateUrl: './login.component.html',
 })
 export class LoginComponent {
@@ -24,15 +32,19 @@ export class LoginComponent {
     email: ['', [Validators.required, Validators.pattern(EMAIL_PATTERN)]],
     password: ['', Validators.required],
   });
+<<<<<<< HEAD
   /** Mobile OTP login exists only in the demo: the backend has no OTP endpoint. */
   protected readonly otpAvailable = DEMO_MODE;
   protected readonly method = signal<'mobile' | 'email'>(DEMO_MODE ? 'mobile' : 'email');
   protected readonly mobile = inject(FormBuilder).nonNullable.control('', [Validators.required, Validators.pattern(MOBILE_PATTERN)]);
   protected readonly sentTo = signal('');
+=======
+>>>>>>> ace55ef7a90eb12cdc3c487b43bd454586f34502
   protected readonly attempted = signal(false);
   protected readonly busy = signal(false);
   protected readonly error = signal('');
 
+<<<<<<< HEAD
   protected choose(method: 'mobile' | 'email'): void {
     this.method.set(method);
     this.sentTo.set('');
@@ -66,6 +78,15 @@ export class LoginComponent {
     this.error.set('');
     try {
       await attempt();
+=======
+  protected async submit(): Promise<void> {
+    this.attempted.set(true);
+    this.error.set('');
+    if (this.form.invalid || this.busy()) return;
+    this.busy.set(true);
+    try {
+      await this.auth.login(this.form.getRawValue());
+>>>>>>> ace55ef7a90eb12cdc3c487b43bd454586f34502
       this.toast.success(`Welcome, ${this.auth.firstName()}`);
       await this.router.navigateByUrl(safeReturnUrl(this.route.snapshot.queryParamMap.get('returnUrl')));
     } catch (e) {

@@ -2,7 +2,11 @@ import { CurrencyPipe } from '@angular/common';
 import { Component, ElementRef, computed, inject, input, linkedSignal, signal, viewChild } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { LucideStar } from '@lucide/angular';
+<<<<<<< HEAD
 import { Product, discountPercent } from '../../../core/models/product.model';
+=======
+import { Product, discountPercent, isAvailable } from '../../../core/models/product.model';
+>>>>>>> ace55ef7a90eb12cdc3c487b43bd454586f34502
 import { CartService, MAX_QUANTITY } from '../../../core/services/cart.service';
 import { QuantitySelectorComponent } from '../quantity-selector/quantity-selector.component';
 
@@ -55,7 +59,11 @@ import { QuantitySelectorComponent } from '../quantity-selector/quantity-selecto
               <app-quantity-selector [value]="quantity()" [label]="item.name" [max]="maxQuantity()" (valueChange)="quantity.set($event)" />
             </div>
             <div class="mt-5 grid gap-2 sm:grid-cols-2">
+<<<<<<< HEAD
               <button type="button" class="btn-primary !py-3 disabled:opacity-50" data-testid="quick-add" [disabled]="soldOut()" (click)="add()">{{ soldOut() ? 'Out of stock' : 'Add to Cart' }}</button>
+=======
+              <button type="button" class="btn-primary !py-3 disabled:opacity-50" data-testid="quick-add" [disabled]="soldOut()" (click)="add()">{{ soldOut() ? 'Out of Stock' : 'Add to Cart' }}</button>
+>>>>>>> ace55ef7a90eb12cdc3c487b43bd454586f34502
               <a [routerLink]="['/product', item.id]" class="btn-outline !py-3" (click)="close()">View full details</a>
             </div>
           </div>
@@ -74,7 +82,11 @@ export class QuickViewComponent {
   protected readonly opened = signal(false);
   protected readonly discount = computed(() => discountPercent(this.product()));
   protected readonly stock = computed(() => this.product().stock ?? MAX_QUANTITY);
+<<<<<<< HEAD
   protected readonly soldOut = computed(() => this.stock() <= 0);
+=======
+  protected readonly soldOut = computed(() => !isAvailable(this.product()));
+>>>>>>> ace55ef7a90eb12cdc3c487b43bd454586f34502
   protected readonly maxQuantity = computed(() => Math.max(1, Math.min(MAX_QUANTITY, this.stock())));
   protected readonly color = linkedSignal(() => this.product().details?.colors?.[0]);
   protected readonly size = linkedSignal<string | undefined>(() => {
@@ -95,6 +107,10 @@ export class QuickViewComponent {
 
   protected add(): void {
     const product = this.product();
+<<<<<<< HEAD
+=======
+    if (this.soldOut()) return;
+>>>>>>> ace55ef7a90eb12cdc3c487b43bd454586f34502
     if (product.details?.sizes?.length && !this.size()) {
       this.sizeError.set(true);
       return;

@@ -8,7 +8,11 @@ import { AdminDataService } from '../data/admin-data.service';
   selector: 'app-admin-categories',
   imports: [LucideDynamicIcon, PageHeaderComponent, RouterLink],
   template: `
+<<<<<<< HEAD
     <app-page-header heading="Collection Management" subtitle="The six store collections and the products in each. The collection list is fixed." />
+=======
+    <app-page-header heading="Category Management" subtitle="The six store categories and the products in each. The category list is fixed." />
+>>>>>>> ace55ef7a90eb12cdc3c487b43bd454586f34502
     <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
       @for (category of categories(); track category.id) {
         <a class="admin-card flex items-center gap-4 hover:border-primary" routerLink="/admin/inventory" [queryParams]="{ q: category.name }">

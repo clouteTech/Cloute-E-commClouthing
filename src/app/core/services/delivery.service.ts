@@ -28,9 +28,22 @@ export class DeliveryService {
     });
     const saved = read();
     if (saved) void this.check(saved);
+<<<<<<< HEAD
   }
 
   async check(pincode: string): Promise<DeliveryQuote | null> {
+=======
+    // The Masters can change while a customer browses: ask again now and then, and when the tab is shown again.
+    if (typeof document !== 'undefined') {
+      const again = () => document.visibilityState === 'visible' && this.quote() && !this.checking() && void this.check(this.quote()!.pincode, true);
+      setInterval(again, 60_000);
+      document.addEventListener('visibilitychange', again);
+    }
+  }
+
+  /** Asks the server (which reads the Bangalore and Chennai masters) for this pincode. `quiet` re-checks without a busy state or an error. */
+  async check(pincode: string, quiet = false): Promise<DeliveryQuote | null> {
+>>>>>>> ace55ef7a90eb12cdc3c487b43bd454586f34502
     const code = pincode.trim();
     const request = ++this.request;
     if (!PINCODE_PATTERN.test(code)) {
@@ -38,12 +51,20 @@ export class DeliveryService {
       this.quote.set({ pincode: code, serviceable: false, message: 'Enter a valid 6-digit pincode.' });
       return this.quote();
     }
+<<<<<<< HEAD
     this.checking.set(true);
+=======
+    if (!quiet) this.checking.set(true);
+>>>>>>> ace55ef7a90eb12cdc3c487b43bd454586f34502
     let result: DeliveryQuote;
     try {
       result = await firstValueFrom(this.http.get<DeliveryQuote>('/api/delivery/quote', { params: { pincode: code } }));
       write(code);
     } catch {
+<<<<<<< HEAD
+=======
+      if (quiet) return null; // keep what is shown
+>>>>>>> ace55ef7a90eb12cdc3c487b43bd454586f34502
       result = { pincode: code, serviceable: false, message: 'Could not check delivery just now. Please try again.' };
     }
     if (request !== this.request) return null; // a newer check replaced this one

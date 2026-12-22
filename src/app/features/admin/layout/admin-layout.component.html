@@ -33,6 +33,42 @@
         }
       </a>
     }
+<<<<<<< HEAD
+=======
+    <!-- Masters: main menu with Bangalore Master and Chennai Master underneath. -->
+    <div data-testid="masters-menu">
+      <button
+        type="button"
+        class="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-[13px] font-medium transition hover:bg-current/10 md:justify-center lg:justify-start"
+        [class]="onMasters() ? 'font-semibold' : ''"
+        [attr.aria-expanded]="mastersOpen()"
+        aria-controls="masters-sub"
+        title="Masters"
+        data-testid="masters-toggle"
+        (click)="toggleMasters()"
+      >
+        <svg [lucideIcon]="masters.icon" [size]="18" class="shrink-0"></svg>
+        <span class="md:sr-only lg:not-sr-only">{{ masters.label }}</span>
+        <svg lucideChevronDown [size]="16" class="ml-auto shrink-0 transition md:hidden lg:block" [class.rotate-180]="mastersOpen()"></svg>
+      </button>
+      @if (mastersOpen()) {
+        <div id="masters-sub" class="mt-1 flex flex-col gap-1 lg:ml-4 lg:border-l lg:border-current/20 lg:pl-2">
+          @for (child of masters.children; track child.path) {
+            <a
+              class="flex items-center gap-3 rounded-lg px-3 py-2 text-[13px] font-medium transition hover:bg-current/10 md:justify-center lg:justify-start"
+              [routerLink]="child.path"
+              routerLinkActive="!bg-pill !text-on-pill font-semibold"
+              ariaCurrentWhenActive="page"
+              [title]="child.label"
+            >
+              <svg [lucideIcon]="child.icon" [size]="16" class="shrink-0"></svg>
+              <span class="md:sr-only lg:not-sr-only">{{ child.label }}</span>
+            </a>
+          }
+        </div>
+      }
+    </div>
+>>>>>>> ace55ef7a90eb12cdc3c487b43bd454586f34502
     <button type="button" class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-[13px] font-medium hover:bg-current/10 md:justify-center lg:justify-start" title="Logout" [style.margin-top]="'auto'" (click)="logout()">
       <svg lucideLogOut [size]="18" class="shrink-0"></svg>
       <span class="md:sr-only lg:not-sr-only">Logout</span>
