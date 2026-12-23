@@ -3,7 +3,6 @@ import { Router } from '@angular/router';
 import { AuthSession, AuthUser, Credentials, Registration } from '../models/auth.model';
 import { readStorage, removeStorage, writeStorage } from '../utils/storage';
 import { AuthApiService } from './auth-api.service';
-<<<<<<< HEAD
 import { MobileVerificationService } from './mobile-verification.service';
 import { ToastService } from './toast.service';
 
@@ -14,16 +13,6 @@ const SESSION_KEY = 'cloute.auth.session.v2';
 const LEGACY_KEYS = [
   'cloute.auth.user', 'cloute.customer', 'cloute.orders', 'cloute.addresses', 'cloute.wishlist',
   'cloute.api.accounts', 'cloute.api.sessions', 'cloute.auth.token', 'cloute.auth.session',
-=======
-import { ToastService } from './toast.service';
-
-const TOKEN_KEY = 'cloute.auth.token';
-const SESSION_KEY = 'cloute.auth.session';
-/** Keys written by earlier versions. Their data was shared by everyone using the browser, so it is removed. */
-const LEGACY_KEYS = [
-  'cloute.auth.user', 'cloute.customer', 'cloute.orders', 'cloute.addresses', 'cloute.wishlist',
-  'cloute.api.accounts', 'cloute.api.sessions',
->>>>>>> ace55ef7a90eb12cdc3c487b43bd454586f34502
 ];
 
 /** Pages that need a signed-in user. Keep in step with the routes that use authGuard. */
@@ -37,10 +26,7 @@ const PROTECTED_PREFIXES = ['/account', '/orders', '/my-returns', '/invoice', '/
 @Injectable({ providedIn: 'root' })
 export class AuthService {
   private readonly api = inject(AuthApiService);
-<<<<<<< HEAD
   private readonly verification = inject(MobileVerificationService);
-=======
->>>>>>> ace55ef7a90eb12cdc3c487b43bd454586f34502
   private readonly router = inject(Router);
   private readonly toast = inject(ToastService);
   private readonly window = inject(DOCUMENT).defaultView;
@@ -71,13 +57,10 @@ export class AuthService {
     this.start(await this.api.login(credentials));
   }
 
-<<<<<<< HEAD
   async loginWithMobile(mobile: string): Promise<void> {
     this.start(await this.api.loginWithMobile(mobile));
   }
 
-=======
->>>>>>> ace55ef7a90eb12cdc3c487b43bd454586f34502
   async register(registration: Registration): Promise<void> {
     this.start(await this.api.register(registration));
   }
@@ -97,15 +80,11 @@ export class AuthService {
     const next = this.restore();
     this.session.set(next);
     this.scheduleExpiry();
-<<<<<<< HEAD
     if (before && !next) {
       // Said on screen, so a lost login never just silently shows "Login" again.
       this.toast.info('You were signed out: the saved login was removed or expired.');
       this.onSessionLost();
     }
-=======
-    if (before && !next) this.onSessionLost();
->>>>>>> ace55ef7a90eb12cdc3c487b43bd454586f34502
     // Another account signed in from another tab: leave any page or form belonging to the previous one.
     else if (before && next && before.user.id !== next.user.id) void this.router.navigateByUrl('/');
     return next !== null;
@@ -141,16 +120,12 @@ export class AuthService {
   }
 
   private start(session: AuthSession): void {
-<<<<<<< HEAD
     this.verification.clear(); // the account now identifies the customer
-=======
->>>>>>> ace55ef7a90eb12cdc3c487b43bd454586f34502
     this.persist(session);
     this.scheduleExpiry();
   }
 
   private persist(session: AuthSession): void {
-<<<<<<< HEAD
     const changed = JSON.stringify(session) !== JSON.stringify(this.session());
     // Written only when different, so other tabs are not woken on every page change.
     if (JSON.stringify(readStorage(SESSION_KEY)) !== JSON.stringify(session)) writeStorage(SESSION_KEY, session);
@@ -162,19 +137,6 @@ export class AuthService {
     if (!saved?.token || !saved.user?.id || !(saved.expiresAt > Date.now())) {
       if (saved !== null) this.clearStorage(); // expired or damaged
       if (this.session?.()) console.warn('[auth] signed out: the saved login is', saved === null ? 'missing' : 'expired or damaged');
-=======
-    writeStorage(TOKEN_KEY, session.token);
-    writeStorage(SESSION_KEY, session);
-    if (JSON.stringify(session) !== JSON.stringify(this.session())) this.session.set(session);
-  }
-
-  private restore(): AuthSession | null {
-    const token = readStorage(TOKEN_KEY);
-    const saved = readStorage(SESSION_KEY) as AuthSession | null;
-    if (typeof token !== 'string' || !saved?.user?.id || saved.token !== token || !(saved.expiresAt > Date.now())) {
-      // Missing, expired or tampered: remove whatever is left over.
-      if (readStorage(TOKEN_KEY) !== null || readStorage(SESSION_KEY) !== null) this.clearStorage();
->>>>>>> ace55ef7a90eb12cdc3c487b43bd454586f34502
       return null;
     }
     // Keep the same object when nothing changed, so dependants are not reloaded.
@@ -185,19 +147,12 @@ export class AuthService {
   private clear(): void {
     clearTimeout(this.expiryTimer);
     this.clearStorage();
-<<<<<<< HEAD
     this.verification.clear();
-=======
->>>>>>> ace55ef7a90eb12cdc3c487b43bd454586f34502
     this.session.set(null);
   }
 
   private clearStorage(): void {
-<<<<<<< HEAD
     [SESSION_KEY, 'cloute.pincode'].forEach(removeStorage);
-=======
-    [TOKEN_KEY, SESSION_KEY, 'cloute.pincode'].forEach(removeStorage);
->>>>>>> ace55ef7a90eb12cdc3c487b43bd454586f34502
   }
 
   private onSessionLost(): void {

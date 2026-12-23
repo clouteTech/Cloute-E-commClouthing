@@ -3,10 +3,7 @@
 {
   "compileOnSave": false,
   "compilerOptions": {
-<<<<<<< HEAD
     "resolveJsonModule": true,
-=======
->>>>>>> ace55ef7a90eb12cdc3c487b43bd454586f34502
     "strict": true,
     "noImplicitOverride": true,
     "noPropertyAccessFromIndexSignature": true,

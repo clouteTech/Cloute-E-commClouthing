@@ -6,21 +6,12 @@ Angular 21 storefront with standalone components, Signals and Tailwind CSS 4, pl
 
 | Area                     | Details                                                                                                                                                                                                                                                                                          |
 | ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-<<<<<<< HEAD
 | Header                   | Dark green, one row: logo, Home, Shop, Collections (dropdown with the six collections, New Arrivals and View All Collections), About, Contact, search, Wishlist, Cart, Login/Account. Mobile menu included.                                                                                                              |
 | Home                     | Hero ("Elegance Begins With You"), six photo category cards, Treading Products, New Arrivals, offers, benefits.                                                                                                                                                                                  |
 | Listing pages            | `/shop`, `/collections`, `/collections/:id`, `/new-arrivals`: search, category chips, price, size, colour, jewellery type, discount and rating filters; sort by featured, popularity, new arrivals, price, discount, rating. 4 / 3 / 2 columns.                                                                   |
 | Product page             | Gallery with hover zoom, colour, XS-XXL sizes (one-size for sarees, none for jewellery), size guide, quantity, Add to Cart, Buy Now, Wishlist, PIN-code check, fabric/material details, 5-day return and exchange info, reviews, related products. Quick View on every card.                     |
 | Cart / checkout / orders | Size and colour for clothing, colour for jewellery, images, quantity, remove, totals, stock checks.                                                                                                                                                                                              |
 | Admin                    | `/admin/products`: add, edit and delete products, upload photos, price, discount (original price), stock, sizes, colours, flags. `/admin/inventory` shows stock; `/admin/collections` shows the six collections with counts. Orders, returns, customers and the rest of the console are unchanged. |
-=======
-| Header                   | Dark green, one row: logo, Home, Shop, Categories (dropdown with the six categories and New Arrivals), About, Contact, search, Wishlist, Cart, Login/Account. Mobile menu included.                                                                                                              |
-| Home                     | Hero ("Elegance Begins With You"), six photo category cards, Treading Products, New Arrivals, offers, benefits.                                                                                                                                                                                  |
-| Listing pages            | `/shop`, `/shop/:category`, `/new-arrivals`: search, category chips, price, size, colour, jewellery type, discount and rating filters; sort by featured, popularity, new arrivals, price, discount, rating. 4 / 3 / 2 columns.                                                                   |
-| Product page             | Gallery with hover zoom, colour, XS-XXL sizes (one-size for sarees, none for jewellery), size guide, quantity, Add to Cart, Buy Now, Wishlist, PIN-code check, fabric/material details, 5-day return and exchange info, reviews, related products. Quick View on every card.                     |
-| Cart / checkout / orders | Size and colour for clothing, colour for jewellery, images, quantity, remove, totals, stock checks.                                                                                                                                                                                              |
-| Admin                    | `/admin/products`: add, edit and delete products, upload photos, price, discount (original price), stock, sizes, colours, flags. `/admin/inventory` shows stock; `/admin/categories` shows the six categories with counts. Orders, returns, customers and the rest of the console are unchanged. |
->>>>>>> ace55ef7a90eb12cdc3c487b43bd454586f34502
 
 ### Photos and sample data
 
@@ -30,7 +21,6 @@ Angular 21 storefront with standalone components, Signals and Tailwind CSS 4, pl
 - The six categories are fixed in code (`src/app/core/data/categories.data.ts`, `server/src/categories.js`). The admin cannot add or rename categories.
 - No contact e-mail or phone number is configured, so none is shown. Set `COMPANY_EMAIL` and `COMPANY_PHONE` in `server/.env` for invoices.
 
-<<<<<<< HEAD
 ## Frontend-only demo mode (current default)
 
 The storefront runs without the backend. Nothing is sent to a server: products come from `src/app/core/data`, and accounts, wishlist, addresses and orders are kept in this browser's `localStorage` (`cloute.demo.db`).
@@ -51,8 +41,6 @@ npm run start:web     # http://localhost:4200
 
 The sections below describe the full setup with the backend.
 
-=======
->>>>>>> ace55ef7a90eb12cdc3c487b43bd454586f34502
 ## Requirements
 
 - Node.js **22.13 or newer** (the backend uses Node's built-in SQLite)

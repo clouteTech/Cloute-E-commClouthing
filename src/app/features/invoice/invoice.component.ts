@@ -2,15 +2,10 @@ import { DatePipe } from '@angular/common';
 import { Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Invoice } from '../../core/models/invoice.model';
-<<<<<<< HEAD
 import { cityLine, paidPrice, productMeta } from '../../core/utils/invoice-format';
 import { AuthService } from '../../core/services/auth.service';
 import { InvoiceService } from '../../core/services/invoice.service';
 import { ToastService } from '../../core/services/toast.service';
-=======
-import { AuthService } from '../../core/services/auth.service';
-import { InvoiceService } from '../../core/services/invoice.service';
->>>>>>> ace55ef7a90eb12cdc3c487b43bd454586f34502
 import { errorMessage } from '../../core/utils/http-error';
 import { formatInr } from '../../core/utils/money';
 
@@ -24,10 +19,7 @@ type View = { state: 'loading' } | { state: 'ready'; invoice: Invoice } | { stat
 })
 export class InvoiceComponent {
   private readonly invoices = inject(InvoiceService);
-<<<<<<< HEAD
   private readonly toast = inject(ToastService);
-=======
->>>>>>> ace55ef7a90eb12cdc3c487b43bd454586f34502
   protected readonly isAdmin = inject(AuthService).user()?.role === 'admin';
 
   /** From the route: /invoice/:orderId */
@@ -46,12 +38,9 @@ export class InvoiceComponent {
   });
   protected readonly downloading = signal(false);
   protected readonly money = formatInr;
-<<<<<<< HEAD
   protected readonly cityLine = cityLine;
   protected readonly productMeta = productMeta;
   protected readonly paidPrice = paidPrice;
-=======
->>>>>>> ace55ef7a90eb12cdc3c487b43bd454586f34502
 
   constructor() {
     effect(() => {
@@ -66,13 +55,9 @@ export class InvoiceComponent {
       const invoice = await this.invoices.load(id);
       if (id === this.orderId()) this.view.set({ state: 'ready', invoice });
     } catch (error) {
-<<<<<<< HEAD
       if (id !== this.orderId()) return;
       this.view.set({ state: 'error', message: errorMessage(error) });
       this.toast.error(errorMessage(error));
-=======
-      if (id === this.orderId()) this.view.set({ state: 'error', message: errorMessage(error) });
->>>>>>> ace55ef7a90eb12cdc3c487b43bd454586f34502
     }
   }
 

@@ -17,14 +17,11 @@ export class AuthApiService {
     return this.send(firstValueFrom(this.http.post<AuthSession>('/api/auth/login', credentials)));
   }
 
-<<<<<<< HEAD
   /** Demo mode only: the mobile number has already passed the simulated OTP. */
   loginWithMobile(mobile: string): Promise<AuthSession> {
     return this.send(firstValueFrom(this.http.post<AuthSession>('/api/auth/otp-login', { mobile })));
   }
 
-=======
->>>>>>> ace55ef7a90eb12cdc3c487b43bd454586f34502
   me(): Promise<{ user: AuthUser; expiresAt: number }> {
     return firstValueFrom(this.http.get<{ user: AuthUser; expiresAt: number }>('/api/auth/me'));
   }
@@ -39,25 +36,17 @@ export class AuthApiService {
   }
 
   private async send(request: Promise<AuthSession>): Promise<AuthSession> {
-<<<<<<< HEAD
     let session: AuthSession;
     try {
       session = await request;
-=======
-    try {
-      return await request;
->>>>>>> ace55ef7a90eb12cdc3c487b43bd454586f34502
     } catch (error) {
       const code = error instanceof HttpErrorResponse ? error.error?.code : undefined;
       throw new AuthError(code ?? 'REJECTED', errorMessage(error));
     }
-<<<<<<< HEAD
     // An outdated server can answer 200 with a different shape, which would look signed in and then drop out.
     if (!session?.token || !session.user?.id || !(session.expiresAt > Date.now())) {
       throw new AuthError('UNAVAILABLE', 'The server sent an invalid login reply. Stop all old servers and run "npm start" again.');
     }
     return session;
-=======
->>>>>>> ace55ef7a90eb12cdc3c487b43bd454586f34502
   }
 }

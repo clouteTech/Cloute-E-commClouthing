@@ -1,9 +1,5 @@
 import { Injectable, computed, effect, inject, signal, untracked } from '@angular/core';
-<<<<<<< HEAD
-import { CartItem, CartLine, Product } from '../models/product.model';
-=======
 import { CartItem, CartLine, Product, isAvailable } from '../models/product.model';
->>>>>>> ace55ef7a90eb12cdc3c487b43bd454586f34502
 import { summarize } from '../utils/pricing';
 import { readStorage, removeStorage, writeStorage } from '../utils/storage';
 import { AuthService } from './auth.service';
@@ -34,11 +30,6 @@ export class CartService {
       return product ? [{ ...item, key: lineKey(item), product, total: product.price * item.quantity }] : [];
     }),
   );
-<<<<<<< HEAD
-  readonly totalQuantity = computed(() => this.lines().reduce((sum, line) => sum + line.quantity, 0));
-  readonly totalAmount = computed(() => this.lines().reduce((sum, line) => sum + line.total, 0));
-  readonly summary = computed(() => summarize(this.lines(), this.delivery.chargeFor(this.totalAmount())));
-=======
   /** Lines whose product has been made Inactive (or has run out) since it was added. They are not counted in the totals. */
   readonly unavailableKeys = computed(() => new Set(this.lines().filter((l) => !isAvailable(l.product)).map((l) => l.key)));
   readonly hasUnavailable = computed(() => this.unavailableKeys().size > 0);
@@ -46,7 +37,6 @@ export class CartService {
   readonly totalQuantity = computed(() => this.lines().reduce((sum, line) => sum + line.quantity, 0));
   readonly totalAmount = computed(() => this.payable().reduce((sum, line) => sum + line.total, 0));
   readonly summary = computed(() => summarize(this.payable(), this.delivery.chargeFor(this.totalAmount())));
->>>>>>> ace55ef7a90eb12cdc3c487b43bd454586f34502
 
   constructor() {
     // A guest's bag follows them when they log in. An account's bag is emptied on logout,
@@ -65,14 +55,11 @@ export class CartService {
 
   /** Returns the cart line key, or null when the quantity limit is already reached. */
   add(product: Product, quantity = 1, options: { size?: string; color?: string } = {}): string | null {
-<<<<<<< HEAD
-=======
     // An Inactive (or sold-out) product can never enter the bag.
     if (!isAvailable(product)) {
       this.toast.error(`${product.name} is out of stock`);
       return null;
     }
->>>>>>> ace55ef7a90eb12cdc3c487b43bd454586f34502
     const item = {
       productId: product.id,
       size: options.size ?? product.details?.sizes?.[0],
@@ -109,15 +96,12 @@ export class CartService {
     this.items.set([]);
   }
 
-<<<<<<< HEAD
-=======
   /** Removes every line that can no longer be bought. */
   removeUnavailable(): void {
     const gone = this.unavailableKeys();
     this.items.update((items) => items.filter((i) => !gone.has(lineKey(i))));
   }
 
->>>>>>> ace55ef7a90eb12cdc3c487b43bd454586f34502
   private restore(): CartItem[] {
     const saved = readStorage(STORAGE_KEY);
     if (!Array.isArray(saved)) return [];

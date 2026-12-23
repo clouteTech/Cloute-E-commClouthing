@@ -1,12 +1,9 @@
 <div class="container-page pt-6">
   <nav aria-label="Breadcrumb" class="mb-3 text-sm text-muted">
     <a routerLink="/" class="hover:underline">Home</a> /
-<<<<<<< HEAD
     @if (active()) {
       <a routerLink="/collections" class="hover:underline">Collections</a> /
     }
-=======
->>>>>>> ace55ef7a90eb12cdc3c487b43bd454586f34502
     <span class="text-ink">{{ heading() }}</span>
   </nav>
   <div class="flex flex-wrap items-end justify-between gap-3">
@@ -102,11 +99,7 @@
         <fieldset>
           <legend class="mb-2 text-sm font-semibold">Size (clothing)</legend>
           <div class="flex flex-wrap gap-2">
-<<<<<<< HEAD
             @for (option of sizeOptions(); track $index) {
-=======
-            @for (option of sizeOptions(); track option) {
->>>>>>> ace55ef7a90eb12cdc3c487b43bd454586f34502
               <button
                 type="button"
                 class="min-w-10 rounded-full border px-3 py-1.5 text-xs font-medium"
@@ -129,11 +122,7 @@
         <fieldset>
           <legend class="mb-2 text-sm font-semibold">Colour</legend>
           <div class="max-h-52 overflow-y-auto pr-1">
-<<<<<<< HEAD
             @for (option of colorOptions(); track $index) {
-=======
-            @for (option of colorOptions(); track option) {
->>>>>>> ace55ef7a90eb12cdc3c487b43bd454586f34502
               <label class="flex cursor-pointer items-center gap-2 py-1 text-sm"
                 ><input
                   type="checkbox"
@@ -150,11 +139,7 @@
       @if (typeOptions().length) {
         <fieldset>
           <legend class="mb-2 text-sm font-semibold">Jewellery type</legend>
-<<<<<<< HEAD
           @for (option of typeOptions(); track $index) {
-=======
-          @for (option of typeOptions(); track option) {
->>>>>>> ace55ef7a90eb12cdc3c487b43bd454586f34502
             <label class="flex cursor-pointer items-center gap-2 py-1 text-sm"
               ><input
                 type="checkbox"
@@ -224,22 +209,18 @@
     </aside>
 
     <section aria-label="Products">
-<<<<<<< HEAD
       @if (catalogue.failed()) {
         <p role="alert" class="field-error mb-4 !mt-0 text-sm">
           Could not load the latest products, so saved ones are shown.
           <button type="button" class="font-semibold underline" (click)="catalogue.refresh()">Try again</button>
         </p>
       }
-=======
->>>>>>> ace55ef7a90eb12cdc3c487b43bd454586f34502
       @if (results().length) {
         <ul class="product-grid xl:!grid-cols-4">
           @for (product of results(); track product.id) {
             <li><app-product-card [product]="product" /></li>
           }
         </ul>
-<<<<<<< HEAD
       } @else if (!catalogue.loaded()) {
         <p role="status" class="panel p-10 text-center text-muted">Loading products…</p>
       } @else if (active() && !filterCount() && !catalogue.searchTerm().trim()) {
@@ -247,8 +228,6 @@
           <p class="font-semibold">There are no products in this collection yet.</p>
           <a routerLink="/collections" class="btn-primary mt-4">View All Collections</a>
         </div>
-=======
->>>>>>> ace55ef7a90eb12cdc3c487b43bd454586f34502
       } @else {
         <div class="panel p-10 text-center">
           <p class="font-semibold">No products match your search or filters.</p>

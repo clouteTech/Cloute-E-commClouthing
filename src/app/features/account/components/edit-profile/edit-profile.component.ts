@@ -29,11 +29,7 @@ export class EditProfileComponent implements OnInit {
 
   protected readonly form = inject(FormBuilder).nonNullable.group({
     name: ['', [Validators.required, Validators.pattern(NOT_BLANK)]],
-<<<<<<< HEAD
     email: ['', Validators.pattern(EMAIL_PATTERN)],
-=======
-    email: ['', [Validators.required, Validators.pattern(EMAIL_PATTERN)]],
->>>>>>> ace55ef7a90eb12cdc3c487b43bd454586f34502
     mobile: ['', [Validators.required, Validators.pattern(MOBILE_PATTERN)]],
     gender: ['' as Gender | ''],
     dateOfBirth: ['', notFuture],

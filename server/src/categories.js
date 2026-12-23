@@ -1,8 +1,6 @@
 /** The store's fixed set of categories. Keep in step with src/app/core/data/categories.data.ts. */
 export const CATEGORY_IDS = ['dresses-gowns', 'sarees', 'kurtas-sets', 'winter-wear', 'casual-wear', 'jewellery'];
 export const isJewellery = (category) => category === 'jewellery';
-<<<<<<< HEAD
-=======
 
 /** Subcategories of each category. Keep in step with src/app/core/data/categories.data.ts. 'Other' is the fallback. */
 export const SUBCATEGORIES = {
@@ -29,4 +27,3 @@ export function inferSubcategory(product) {
   const words = `${product.name ?? ''} ${product.type ?? ''}`.toLowerCase();
   return HINTS.find(([category, , pattern]) => category === product.category && pattern.test(words))?.[1] ?? 'Other';
 }
->>>>>>> ace55ef7a90eb12cdc3c487b43bd454586f34502

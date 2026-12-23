@@ -25,12 +25,8 @@ const order = (token, line) => call('POST', '/api/orders', { token, body: { line
 const edit = (p, changes = {}) => ({
   name: p.name, category: p.category, description: p.description, price: p.price, originalPrice: p.originalPrice, stock: p.stock,
   sizes: p.sizes ?? [], colors: p.colors ?? [], specs: p.specs ?? [], gallery: p.gallery, badge: p.badge ?? '', type: p.type ?? '',
-<<<<<<< HEAD
-  trending: p.trending, isNew: !!p.isNew, ...changes,
-=======
   trending: p.trending, isNew: !!p.isNew,
   status: p.status ?? 'active', sold: p.sold ?? 0, rating: p.rating || 4, ...changes,
->>>>>>> ace55ef7a90eb12cdc3c487b43bd454586f34502
 });
 const NEW_IMG = 'data:image/png;base64,iVBORw0KGgo=';
 
@@ -82,12 +78,8 @@ test('administrator adds, edits and deletes a product', async () => {
   assert.equal(created.status, 201);
   const id = created.body.id;
   assert.notEqual(id, CLOTHING.id);
-<<<<<<< HEAD
-  assert.equal(created.body.rating, 0);
-=======
   assert.equal(created.body.rating, CLOTHING.rating);
   assert.equal(created.body.status, 'active');
->>>>>>> ace55ef7a90eb12cdc3c487b43bd454586f34502
   assert.equal(created.body.reviews, 0);
   assert.equal(created.body.image, NEW_IMG, 'first gallery image is the main image');
   assert.equal((await call('GET', '/api/products')).body.length, seed.length + 1);
@@ -123,8 +115,6 @@ test('jewellery orders need no size', async () => {
   assert.equal(placed.status, 201);
   assert.equal(placed.body.lines[0].total, JEWEL.price);
 });
-<<<<<<< HEAD
-=======
 
 test('Product Master fields are validated and the discount is calculated by the server', async () => {
   const post = (changes) => call('POST', '/api/admin/products', { token: admin.token, body: edit(CLOTHING, { name: 'Master Test Kurta', category: 'kurtas-sets', subcategory: 'Kurta Sets', price: 750, originalPrice: 1000, stock: 5, gallery: [{ src: NEW_IMG, label: 'x' }], ...changes }) });
@@ -192,4 +182,3 @@ test('an order cannot be placed to an unlisted or inactive delivery pincode', as
   db.prepare("UPDATE delivery_locations SET status = 'active' WHERE id = ?").run(row.id);
   assert.equal((await place('560038')).status, 201);
 });
->>>>>>> ace55ef7a90eb12cdc3c487b43bd454586f34502

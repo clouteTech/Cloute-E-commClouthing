@@ -47,11 +47,8 @@ export interface Order {
   shipment?: Shipment;
   returnRequest?: ReturnRequest;
   delivery?: { pincode: string; distanceKm: number; days: number };
-<<<<<<< HEAD
   /** Demo mode: the invoice as issued, kept with the order so later edits never change it. */
   invoice?: import('../demo/demo-invoice').InvoiceSnapshot;
-=======
->>>>>>> ace55ef7a90eb12cdc3c487b43bd454586f34502
 }
 
 export interface OrderDateChange {

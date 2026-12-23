@@ -1,13 +1,3 @@
-<<<<<<< HEAD
-import { Component } from '@angular/core';
-import { RouterLink } from '@angular/router';
-import { LucideArrowRight } from '@lucide/angular';
-
-/** Home hero: heading, two calls to action and a mosaic of real fashion photographs. */
-@Component({
-  selector: 'app-hero-banner',
-  imports: [RouterLink, LucideArrowRight],
-=======
 import { Component, DestroyRef, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { LucideArrowRight, LucideChevronLeft, LucideChevronRight } from '@lucide/angular';
@@ -29,18 +19,10 @@ const SLIDE_MS = 4500;
 @Component({
   selector: 'app-hero-banner',
   imports: [RouterLink, LucideArrowRight, LucideChevronLeft, LucideChevronRight],
->>>>>>> ace55ef7a90eb12cdc3c487b43bd454586f34502
   templateUrl: './hero-banner.component.html',
   host: { class: 'block' },
 })
 export class HeroBannerComponent {
-<<<<<<< HEAD
-  protected readonly photos = [
-    { src: '/assets/images/fashion/saree.webp', alt: 'Woman wearing a crimson silk saree with gold zari', class: 'row-span-2' },
-    { src: '/assets/images/fashion/gown.webp', alt: 'Woman wearing a red satin evening gown', class: 'row-span-2 mt-8' },
-    { src: '/assets/images/fashion/kurta-set.webp', alt: 'Woman wearing a blue embroidered kurta set', class: 'row-span-2 hidden sm:block' },
-  ];
-=======
   protected readonly slides: readonly HeroSlide[] = [
     { src: '/assets/images/hero/kurta.webp', alt: 'Woman wearing a red embroidered kurta with a printed dupatta', eyebrow: 'Kurta Sets', title: 'Handcrafted Cotton Kurtas & Dupattas', link: '/shop/kurtas-sets', position: 'object-[60%_30%]', right: false },
     { src: '/assets/images/hero/bridal-jewellery.webp', alt: 'Gold bridal necklace, earrings, maang tikka and bangles with pearls and rubies on red velvet', eyebrow: 'Bridal Jewellery', title: 'Gold, Pearl & Ruby Bridal Sets', link: '/shop/jewellery', position: 'object-center', right: false },
@@ -70,5 +52,4 @@ export class HeroBannerComponent {
     clearInterval(this.timer);
     this.timer = setInterval(() => !this.paused && this.index.update((i) => (i + 1) % this.slides.length), SLIDE_MS);
   }
->>>>>>> ace55ef7a90eb12cdc3c487b43bd454586f34502
 }

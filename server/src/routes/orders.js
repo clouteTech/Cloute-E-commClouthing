@@ -61,13 +61,9 @@ function wanted(lines) {
 
 function checkStock(lines) {
   for (const [id, quantity] of wanted(lines)) {
-<<<<<<< HEAD
-    const { name, stock } = lines.find((l) => l.productId === id).product;
-=======
     const { name, stock, status } = lines.find((l) => l.productId === id).product;
     // An Inactive product is Out of Stock for customers, whatever its stock count.
     if (status === 'inactive') throw new HttpError(409, `${name} is out of stock.`, 'OUT_OF_STOCK');
->>>>>>> ace55ef7a90eb12cdc3c487b43bd454586f34502
     if (stock <= 0) throw new HttpError(409, `${name} is out of stock.`, 'OUT_OF_STOCK');
     if (quantity > stock) throw new HttpError(409, `Only ${stock} of ${name} left in stock.`, 'OUT_OF_STOCK');
   }
@@ -91,11 +87,7 @@ export function orderRoutes({ db, catalogue, reloadCatalogue }) {
     ['GET', '/api/delivery/policy', (req, res) => send(res, 200, policy())],
     ['GET', '/api/delivery/quote', (req, res, _params, url) => {
       const amount = Math.max(0, Number(url.searchParams.get('amount')) || 0);
-<<<<<<< HEAD
-      send(res, 200, quote(url.searchParams.get('pincode'), amount));
-=======
       send(res, 200, quote(db, url.searchParams.get('pincode'), amount));
->>>>>>> ace55ef7a90eb12cdc3c487b43bd454586f34502
     }],
 
     ['GET', '/api/orders', (req, res) => {
@@ -111,11 +103,7 @@ export function orderRoutes({ db, catalogue, reloadCatalogue }) {
       const input = addressInput(body.address ?? {});
 
       const net = lines.reduce((sum, l) => sum + l.total, 0);
-<<<<<<< HEAD
-      const delivery = quote(input.pincode, net);
-=======
       const delivery = quote(db, input.pincode, net);
->>>>>>> ace55ef7a90eb12cdc3c487b43bd454586f34502
       if (!delivery.serviceable) throw new HttpError(422, delivery.message, 'NOT_SERVICEABLE');
       const subtotal = lines.reduce((sum, l) => sum + l.product.originalPrice * l.quantity, 0);
       const total = net + delivery.charge;
@@ -125,12 +113,8 @@ export function orderRoutes({ db, catalogue, reloadCatalogue }) {
 
       const row = transaction(db, () => {
         for (const [productId, quantity] of wanted(lines)) {
-<<<<<<< HEAD
-          const taken = db.prepare('UPDATE products SET stock = stock - ? WHERE id = ? AND stock >= ?').run(quantity, productId, quantity);
-=======
           // Checked again inside the transaction: the product may have been made Inactive since the bag was priced.
           const taken = db.prepare("UPDATE products SET stock = stock - ?, sold = sold + ? WHERE id = ? AND stock >= ? AND status = 'active'").run(quantity, quantity, productId, quantity);
->>>>>>> ace55ef7a90eb12cdc3c487b43bd454586f34502
           if (!taken.changes) throw new HttpError(409, 'This item just went out of stock. Please review your bag.', 'OUT_OF_STOCK');
         }
         const address = saveAddress(db, user.id, body.address.id, input);
@@ -140,11 +124,7 @@ export function orderRoutes({ db, catalogue, reloadCatalogue }) {
         db.prepare(`INSERT INTO orders (id, user_id, created_at, order_date, payment, lines_json, summary_json, address_json, delivery_json)
                     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`).run(
           id, user.id, now, now, body.payment, JSON.stringify(lines), JSON.stringify(summary), JSON.stringify(address),
-<<<<<<< HEAD
-          JSON.stringify({ pincode: delivery.pincode, distanceKm: delivery.distanceKm, days: delivery.days }),
-=======
           JSON.stringify({ pincode: delivery.pincode, city: delivery.city, distanceKm: delivery.distanceKm, days: delivery.days }),
->>>>>>> ace55ef7a90eb12cdc3c487b43bd454586f34502
         );
         const placed = find(id);
         issueInvoice(db, toOrder(placed), user); // same transaction: an order never exists without its invoice
@@ -159,11 +139,7 @@ export function orderRoutes({ db, catalogue, reloadCatalogue }) {
       transaction(db, () => {
         db.prepare('UPDATE orders SET cancelled_at = ? WHERE id = ?').run(new Date().toISOString(), id);
         for (const [productId, quantity] of wanted(order.lines)) {
-<<<<<<< HEAD
-          db.prepare('UPDATE products SET stock = stock + ? WHERE id = ?').run(quantity, productId);
-=======
           db.prepare('UPDATE products SET stock = stock + ?, sold = MAX(sold - ?, 0) WHERE id = ?').run(quantity, quantity, productId);
->>>>>>> ace55ef7a90eb12cdc3c487b43bd454586f34502
         }
       });
       reloadCatalogue();

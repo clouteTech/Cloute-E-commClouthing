@@ -18,11 +18,7 @@ const PRICE_RANGES = [
 const DISCOUNTS = [30, 40, 50];
 const SIZE_ORDER = ['XS', 'S', 'M', 'L', 'XL', 'XXL', 'Free Size'];
 
-<<<<<<< HEAD
 /** Product listing: one page per collection, New Arrivals, or everything, with search, filters and sorting. */
-=======
-/** Product listing: one page per category, New Arrivals, or everything, with search, filters and sorting. */
->>>>>>> ace55ef7a90eb12cdc3c487b43bd454586f34502
 @Component({
   selector: 'app-shop',
   imports: [RouterLink, CategoryStripComponent, ProductCardComponent],

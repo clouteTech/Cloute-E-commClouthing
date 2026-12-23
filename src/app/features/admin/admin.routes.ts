@@ -3,8 +3,6 @@ import { AdminLayoutComponent } from './layout/admin-layout.component';
 
 const page = (title: string) => `${title} | CLOUTE Admin`;
 
-<<<<<<< HEAD
-=======
 /** List, add, view and edit pages of one delivery master (Masters menu). The city is passed to the pages as route data. */
 const masterRoutes = (city: 'bangalore' | 'chennai', title: string): Routes => {
   const list = () => import('./pages/master-list.component').then((m) => m.MasterListComponent);
@@ -17,7 +15,6 @@ const masterRoutes = (city: 'bangalore' | 'chennai', title: string): Routes => {
   ];
 };
 
->>>>>>> ace55ef7a90eb12cdc3c487b43bd454586f34502
 /** Administrators only: guarded by adminGuard in app.routes.ts, and enforced again by the API. */
 export const ADMIN_ROUTES: Routes = [
   {
@@ -26,16 +23,12 @@ export const ADMIN_ROUTES: Routes = [
     children: [
       { path: '', title: page('Dashboard'), loadComponent: () => import('./pages/dashboard.component').then((m) => m.DashboardComponent) },
       { path: 'graph', title: page('Graph View'), loadComponent: () => import('./pages/graph-view.component').then((m) => m.GraphViewComponent) },
-<<<<<<< HEAD
-      { path: 'products', title: page('Products'), loadComponent: () => import('./pages/products.component').then((m) => m.ProductsComponent) },
-=======
       { path: 'products', title: page('Product Master'), loadComponent: () => import('./pages/products.component').then((m) => m.ProductsComponent) },
       { path: 'products/new', title: page('Add Product'), data: { mode: 'new' }, loadComponent: () => import('./pages/product-form.component').then((m) => m.ProductFormComponent) },
       { path: 'products/:id', title: page('View Product'), data: { mode: 'view' }, loadComponent: () => import('./pages/product-form.component').then((m) => m.ProductFormComponent) },
       { path: 'products/:id/edit', title: page('Edit Product'), data: { mode: 'edit' }, loadComponent: () => import('./pages/product-form.component').then((m) => m.ProductFormComponent) },
       ...masterRoutes('bangalore', 'Bangalore Master'),
       ...masterRoutes('chennai', 'Chennai Master'),
->>>>>>> ace55ef7a90eb12cdc3c487b43bd454586f34502
       { path: 'customers', title: page('Customers'), loadComponent: () => import('./pages/customers.component').then((m) => m.CustomersComponent) },
       { path: 'users', title: page('User Management'), loadComponent: () => import('./pages/users.component').then((m) => m.UsersComponent) },
       { path: 'users/new', title: page('Add New User'), loadComponent: () => import('./pages/user-form.component').then((m) => m.UserFormComponent) },
@@ -45,12 +38,8 @@ export const ADMIN_ROUTES: Routes = [
       { path: 'roles/new', title: page('Add New Role'), data: { mode: 'new' }, loadComponent: () => import('./pages/role-form.component').then((m) => m.RoleFormComponent) },
       { path: 'roles/:id', title: page('View Role'), data: { mode: 'view' }, loadComponent: () => import('./pages/role-form.component').then((m) => m.RoleFormComponent) },
       { path: 'roles/:id/edit', title: page('Edit Role'), data: { mode: 'edit' }, loadComponent: () => import('./pages/role-form.component').then((m) => m.RoleFormComponent) },
-<<<<<<< HEAD
       { path: 'categories', redirectTo: 'collections' },
       { path: 'collections', title: page('Collection Management'), loadComponent: () => import('./pages/categories.component').then((m) => m.CategoriesComponent) },
-=======
-      { path: 'categories', title: page('Category Management'), loadComponent: () => import('./pages/categories.component').then((m) => m.CategoriesComponent) },
->>>>>>> ace55ef7a90eb12cdc3c487b43bd454586f34502
       { path: 'orders', title: page('Order Management'), loadComponent: () => import('./pages/orders.component').then((m) => m.AdminOrdersComponent) },
       { path: 'returns', title: page('Returns & Refunds'), loadComponent: () => import('./pages/returns.component').then((m) => m.AdminReturnsComponent) },
       { path: 'returns/:id', title: page('Return Request'), loadComponent: () => import('./pages/return-detail.component').then((m) => m.AdminReturnDetailComponent) },

@@ -9,11 +9,8 @@ export interface Category {
   /** Short name for the navigation bar. */
   navLabel: string;
   description: string;
-<<<<<<< HEAD
-=======
   /** Subcategories an administrator can pick for a product. Keep in step with server/src/categories.js. */
   subcategories: string[];
->>>>>>> ace55ef7a90eb12cdc3c487b43bd454586f34502
   /** Real photograph shown on the category card. */
   image: string;
   icon: LucideIconData;
