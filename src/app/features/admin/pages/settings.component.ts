@@ -1,3 +1,4 @@
+import { PermissionService } from '../../../core/accounts/permission.service';
 import { Component, inject } from '@angular/core';
 import { LucideCheck } from '@lucide/angular';
 import { ThemeId } from '../../../core/models/theme.model';
@@ -27,6 +28,7 @@ const PREVIEW: Record<ThemeId, string[]> = {
             class="rounded-xl border-2 p-4 text-left transition"
             [class]="theme.id === themes.selectedTheme() ? 'border-primary bg-section' : 'border-line hover:border-secondary'"
             [attr.aria-pressed]="theme.id === themes.selectedTheme()"
+            [disabled]="!access.can('settings:edit')"
             (click)="choose(theme.id, theme.name)"
           >
             <span class="flex gap-2">
@@ -45,6 +47,7 @@ const PREVIEW: Record<ThemeId, string[]> = {
   `,
 })
 export class SettingsComponent {
+  protected readonly access = inject(PermissionService);
   protected readonly themes = inject(ThemeService);
   private readonly toast = inject(ToastService);
   protected readonly preview = PREVIEW;

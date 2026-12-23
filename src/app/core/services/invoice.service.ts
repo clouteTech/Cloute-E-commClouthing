@@ -4,6 +4,7 @@ import { firstValueFrom } from 'rxjs';
 import { Invoice, InvoiceSummary } from '../models/invoice.model';
 import { errorMessage } from '../utils/http-error';
 import { AuthService } from './auth.service';
+import { PermissionService } from '../accounts/permission.service';
 import { ToastService } from './toast.service';
 
 /** Invoices are issued and stored by the server; this only fetches them. The server checks who may see which. */
@@ -12,6 +13,7 @@ export class InvoiceService {
   private readonly http = inject(HttpClient);
   private readonly auth = inject(AuthService);
   private readonly toast = inject(ToastService);
+  private readonly permissions = inject(PermissionService);
   private readonly isAdmin = computed(() => this.auth.user()?.role === 'admin');
 
   /** Administrators only: which orders have an invoice, by order id. */
@@ -47,6 +49,10 @@ export class InvoiceService {
 
   /** Fetches the invoice and saves it as a PDF. Returns false after showing the reason if it fails. */
   async download(orderId: string): Promise<boolean> {
+    if (this.isAdmin() && !this.permissions.can('invoices.download')) {
+      this.toast.error('Your role cannot download invoices.');
+      return false;
+    }
     try {
       const invoice = await this.load(orderId);
       const { downloadInvoicePdf } = await import('../utils/invoice-pdf'); // the PDF library loads only when needed

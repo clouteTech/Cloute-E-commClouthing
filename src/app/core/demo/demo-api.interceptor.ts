@@ -2,7 +2,6 @@ import { HttpErrorResponse, HttpInterceptorFn, HttpRequest, HttpResponse } from 
 import { inject } from '@angular/core';
 import { from } from 'rxjs';
 import { PRODUCT_DETAILS } from '../data/product-details.data';
-import { PRODUCTS } from '../data/products.data';
 import { AuthSession, AuthUser } from '../models/auth.model';
 import { DeliveryQuote } from '../models/delivery.model';
 import { Address, Order } from '../models/order.model';
@@ -13,15 +12,12 @@ import { readStorage, writeStorage } from '../utils/storage';
 import { normalizeMobile, PINCODE_PATTERN } from '../utils/validators';
 import { buildSnapshot, toInvoice } from './demo-invoice';
 import { DEMO_MODE } from './demo-mode';
+import { AdminData, DemoError, ensureProducts, handleAdmin } from './demo-admin';
+import { Account, CUSTOMER_ROLE, isAvailable, nextId, permissionsOf, splitName } from '../accounts/account.model';
+import { AccountStore } from '../accounts/account.store';
+import { hashPassword } from '../accounts/password';
 
-interface Account {
-  user: AuthUser;
-  /** SHA-256 of the password. Absent for accounts created with a mobile number. */
-  passwordHash?: string;
-}
-
-interface DemoDb {
-  accounts: Account[];
+interface DemoDb extends AdminData {
   sessions: Record<string, { userId: string; expiresAt: number }>;
   /** Keyed by user id, or "guest:<mobile>" for a verified guest. */
   wishlist: Record<string, string[]>;
@@ -37,17 +33,12 @@ const FREE_DELIVERY_FROM = 500;
 const DELIVERY_CHARGE = 60;
 const DELIVERY_DAYS = 3;
 
-class DemoError extends Error {
-  constructor(readonly status: number, readonly code: string, message: string) {
-    super(message);
-  }
-}
-
 function load(): DemoDb {
   const saved = readStorage(DB_KEY) as Partial<DemoDb> | null;
   // Unreadable data is reported and left alone, so nothing is overwritten with an empty store.
   if (saved === null && rawExists()) throw new DemoError(500, 'DAMAGED', 'The saved shop data in this browser is damaged and could not be read.');
-  return { accounts: [], sessions: {}, wishlist: {}, addresses: {}, orders: {}, invoiceSeq: 0, ...saved };
+  const db: DemoDb = { sessions: {}, wishlist: {}, addresses: {}, orders: {}, invoiceSeq: 0, ...saved };
+  return db;
 }
 
 function rawExists(): boolean {
@@ -62,13 +53,6 @@ const nextInvoiceNumber = (db: DemoDb, placedAt: string) =>
   `INV-${new Date(placedAt).getFullYear() || new Date().getFullYear()}-${String(++db.invoiceSeq).padStart(4, '0')}`;
 
 const newId = (prefix: string) => `${prefix}-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 7)}`;
-
-async function hash(value: string): Promise<string> {
-  // crypto.subtle only exists on https and localhost.
-  if (!globalThis.crypto?.subtle) return `plain:${btoa(encodeURIComponent(value))}`;
-  const bytes = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(value));
-  return Array.from(new Uint8Array(bytes), (b) => b.toString(16).padStart(2, '0')).join('');
-}
 
 function startSession(db: DemoDb, user: AuthUser): AuthSession {
   const token = newId('demo');
@@ -94,23 +78,45 @@ function quote(pincode: string): DeliveryQuote {
   };
 }
 
-function priceLines(items: CartItem[]): CartLine[] {
+function priceLines(items: CartItem[], catalogue: Record<string, any>[]): CartLine[] {
   return items.map((item) => {
-    const found = PRODUCTS.find((p) => p.id === item.productId);
-    if (!found) throw new DemoError(400, 'REJECTED', 'An item in your bag is no longer available. Remove it and try again.');
-    const product = { ...found, details: PRODUCT_DETAILS[found.id] };
+    const found = catalogue.find((p) => p['id'] === item.productId);
+    if (!found || found['status'] === 'inactive' || found['stock'] < item.quantity) {
+      throw new DemoError(409, 'OUT_OF_STOCK', 'An item in your bag is no longer available. Remove it and try again.');
+    }
+    const { gallery, sizes, colors, specs, badge, variant, ...rest } = found;
+    const product = { ...rest, details: { ...PRODUCT_DETAILS[found['id']], gallery, sizes, colors, specs, badge, variant } } as unknown as CartLine['product'];
     const key = [item.productId, item.size ?? '', item.color ?? ''].join('_');
     return { ...item, key, product, total: product.price * item.quantity };
   });
 }
 
-async function handle(request: HttpRequest<unknown>, guestMobile: string | null): Promise<unknown> {
+/** The account as the rest of the app sees it: never with its password. */
+const toUser = (a: Account): AuthUser => ({
+  id: a.id, role: a.accountType, name: a.name, email: a.email, mobile: a.mobile,
+  gender: a.gender as AuthUser['gender'], dateOfBirth: a.dateOfBirth, accountType: 'Customer', ...(a.avatar ? { avatar: a.avatar } : {}),
+});
+
+/** Refuses disabled accounts, then records the login. */
+function signIn(store: AccountStore, db: DemoDb, found: Account, portal: unknown): AuthSession {
+  if (found.deletedAt) throw new DemoError(401, 'INVALID_CREDENTIALS', 'Incorrect email or password.');
+  if (found.status !== 'Active') throw new DemoError(403, 'ACCOUNT_DISABLED', `This account is ${found.status.toLowerCase()}. Contact the administrator.`);
+  if (portal === 'admin' && found.accountType !== 'admin') throw new DemoError(403, 'WRONG_PORTAL', 'This is a customer account. Use the customer login.');
+  if (portal !== 'admin' && found.accountType === 'admin') throw new DemoError(403, 'WRONG_PORTAL', 'This is an admin account. Please use Admin Login.');
+  if (found.accountType === 'admin' && store.roles().find((r) => r.id === found.roleId)?.status !== 'Active') {
+    throw new DemoError(403, 'ACCOUNT_DISABLED', 'The role of this admin account is inactive.');
+  }
+  store.patch(found.id, { lastLoginAt: new Date().toISOString() });
+  return startSession(db, toUser(found));
+}
+
+async function handle(request: HttpRequest<unknown>, guestMobile: string | null, store: AccountStore): Promise<unknown> {
   const url = new URL(request.urlWithParams, 'http://demo');
   const path = url.pathname.replace(/^\/api/, '');
   const method = request.method;
   const body = (request.body ?? {}) as Record<string, any>;
   // Hashed before reading the store, so nothing is awaited between reading and writing it.
-  const passwordHash = body['password'] ? await hash(body['password']) : undefined;
+  const passwordHash = body['password'] ? await hashPassword(body['password']) : undefined;
   const db = load();
   const save = <T>(result: T): T => {
     writeStorage(DB_KEY, db);
@@ -119,61 +125,77 @@ async function handle(request: HttpRequest<unknown>, guestMobile: string | null)
 
   const token = request.headers.get('Authorization')?.replace('Bearer ', '') ?? '';
   const session = db.sessions[token];
-  const account = session && session.expiresAt > Date.now() ? db.accounts.find((a) => a.user.id === session.userId) : undefined;
+  store.refresh();
+  // A deleted, blocked or inactive account loses its session on the next request.
+  const account = session && session.expiresAt > Date.now() ? store.accounts().find((a) => a.id === session.userId && isAvailable(a)) : undefined;
   const signedIn = (): Account => {
     if (!account) throw new DemoError(401, 'UNAUTHENTICATED', 'Please log in again.');
     return account;
   };
   /** Whose orders and addresses these are: the account, or a guest with a verified mobile. */
-  const owner = (): string => account?.user.id ?? (guestMobile ? `guest:${guestMobile}` : signedIn().user.id);
-  const byMobile = (mobile: string) => db.accounts.find((a) => normalizeMobile(a.user.mobile) === mobile);
-  const byEmail = (email: string) => db.accounts.find((a) => a.user.email && a.user.email.toLowerCase() === email.trim().toLowerCase());
+  const owner = (): string => account?.id ?? (guestMobile ? `guest:${guestMobile}` : signedIn().id);
+  const byMobile = (mobile: string) => store.accounts().find((a) => !!a.mobile && normalizeMobile(a.mobile) === mobile);
+  const byEmail = (email: string) => store.accounts().find((a) => !!a.email && a.email.toLowerCase() === email.trim().toLowerCase());
 
   if (path === '/auth/register') {
     const email = String(body['email'] ?? '').trim().toLowerCase();
     const mobile = normalizeMobile(String(body['mobile'] ?? ''));
     if (email && byEmail(email)) throw new DemoError(409, 'EMAIL_TAKEN', 'An account with this email already exists. Please log in.');
     if (mobile && byMobile(mobile)) throw new DemoError(409, 'MOBILE_TAKEN', 'An account with this mobile number already exists. Please log in.');
-    const user: AuthUser = {
-      id: newId('user'), role: 'customer', name: String(body['name']).trim(), email, mobile,
-      gender: '', dateOfBirth: '', accountType: 'Customer',
+    const now = new Date().toISOString();
+    const created: Account = {
+      ...splitName(String(body['name'])), id: nextId('USR', store.accounts().map((a) => a.id), 1001), email, mobile,
+      accountType: 'customer', roleId: CUSTOMER_ROLE, status: 'Active', createdAt: now, lastLoginAt: now, deletedAt: null,
+      passwordHash, gender: '', dateOfBirth: '',
     };
-    db.accounts.push({ user, passwordHash });
-    return save(startSession(db, user));
+    store.updateAccounts((list) => [...list, created]);
+    return save(startSession(db, toUser(created)));
   }
   if (path === '/auth/login') {
     const found = byEmail(String(body['email'] ?? ''));
     if (!found?.passwordHash || found.passwordHash !== passwordHash) throw new DemoError(401, 'INVALID_CREDENTIALS', 'Incorrect email or password.');
-    return save(startSession(db, found.user));
+    return save(signIn(store, db, found, body['portal']));
   }
   if (path === '/auth/otp-login') {
     const found = byMobile(normalizeMobile(String(body['mobile'] ?? '')));
     if (!found) throw new DemoError(404, 'NOT_FOUND', 'No account uses this mobile number. Please create one.');
-    return save(startSession(db, found.user));
+    return save(signIn(store, db, found, 'customer'));
   }
-  if (path === '/auth/me') return { user: signedIn().user, expiresAt: session.expiresAt };
+  if (path === '/auth/me') return { user: toUser(signedIn()), expiresAt: session.expiresAt };
   if (path === '/auth/logout') {
     delete db.sessions[token];
     return save({});
   }
   if (path === '/account/profile') {
     const current = signedIn();
-    const { id, role, email } = current.user;
-    const mobile = normalizeMobile(String(body['mobile'] ?? current.user.mobile));
+    const mobile = normalizeMobile(String(body['mobile'] ?? current.mobile));
     const other = mobile ? byMobile(mobile) : undefined;
-    if (other && other !== current) throw new DemoError(409, 'MOBILE_TAKEN', 'Another account already uses this mobile number.');
+    if (other && other.id !== current.id) throw new DemoError(409, 'MOBILE_TAKEN', 'Another account already uses this mobile number.');
     // The login email stays as it is, but an account created by mobile may add one.
-    current.user = { ...current.user, ...body, id, role, mobile, email: email || String(body['email'] ?? '').trim().toLowerCase() };
-    if (!body['avatar']) delete current.user.avatar;
-    return save({ user: current.user });
+    const email = current.email || String(body['email'] ?? '').trim().toLowerCase();
+    if (!current.email && email && byEmail(email)) throw new DemoError(409, 'EMAIL_TAKEN', 'Another account already uses this email.');
+    const next: Account = {
+      ...current, ...splitName(String(body['name'] ?? current.name)), mobile, email,
+      gender: String(body['gender'] ?? current.gender), dateOfBirth: String(body['dateOfBirth'] ?? current.dateOfBirth),
+      avatar: 'avatar' in body ? (body['avatar'] ?? undefined) : current.avatar,
+    };
+    store.patch(current.id, next);
+    return save({ user: toUser(next) });
+  }
+
+  const adminReply = await handleAdmin(db, method, path, body, () => toUser(signedIn()), permissionsOf(account, store.roles()));
+  if (adminReply) return save(adminReply.result);
+  if (path === '/products') {
+    const list = await ensureProducts(db);
+    return list;
   }
 
   if (path === '/delivery/quote') return quote(url.searchParams.get('pincode') ?? '');
 
-  if (path === '/wishlist' && method === 'GET') return db.wishlist[signedIn().user.id] ?? [];
+  if (path === '/wishlist' && method === 'GET') return db.wishlist[signedIn().id] ?? [];
   const wish = path.match(/^\/wishlist\/([^/]+)$/);
   if (wish) {
-    const id = signedIn().user.id;
+    const id = signedIn().id;
     const rest = (db.wishlist[id] ?? []).filter((p) => p !== wish[1]);
     db.wishlist[id] = method === 'PUT' ? [...rest, wish[1]] : rest;
     return save(db.wishlist[id]);
@@ -196,7 +218,8 @@ async function handle(request: HttpRequest<unknown>, guestMobile: string | null)
   if (path === '/orders' && method === 'GET') return db.orders[owner()] ?? [];
   if (path === '/orders') {
     const key = owner();
-    const lines = priceLines(body['lines'] ?? []);
+    const catalogue = await ensureProducts(db);
+    const lines = priceLines(body['lines'] ?? [], catalogue);
     if (!lines.length) throw new DemoError(400, 'REJECTED', 'Your shopping bag is empty.');
     const address = body['address'] as Address;
     const net = lines.reduce((sum, l) => sum + l.total, 0);
@@ -212,8 +235,14 @@ async function handle(request: HttpRequest<unknown>, guestMobile: string | null)
       payment: body['payment'],
       delivery: { pincode: address.pincode, distanceKm: 0, days: DELIVERY_DAYS },
     };
-    order.invoice = buildSnapshot(order, nextInvoiceNumber(db, order.placedAt), account?.user);
+    order.invoice = buildSnapshot(order, nextInvoiceNumber(db, order.placedAt), account && toUser(account));
     db.orders[key] = [order, ...(db.orders[key] ?? [])];
+    for (const line of lines) {
+      const item = catalogue.find((p) => p['id'] === line.product.id)!;
+      item['stock'] -= line.quantity;
+      item['sold'] += line.quantity;
+      item['available'] = item['stock'] > 0;
+    }
     return save(order);
   }
   const invoice = path.match(/^\/orders\/([^/]+)\/invoice$/);
@@ -225,7 +254,7 @@ async function handle(request: HttpRequest<unknown>, guestMobile: string | null)
     if (!order.invoice) {
       // Placed before invoices were saved: issue it once from what the order stored.
       if (order.cancelledAt) throw new DemoError(409, 'REJECTED', 'No invoice is available for a cancelled order.');
-      order.invoice = buildSnapshot(order, nextInvoiceNumber(db, order.placedAt), undefined, account?.user.email);
+      order.invoice = buildSnapshot(order, nextInvoiceNumber(db, order.placedAt), undefined, account?.email);
       save(null);
     }
     return toInvoice(order.invoice, order);
@@ -257,8 +286,9 @@ async function handle(request: HttpRequest<unknown>, guestMobile: string | null)
 export const demoApiInterceptor: HttpInterceptorFn = (request, next) => {
   if (!DEMO_MODE || !request.url.startsWith('/api/')) return next(request);
   const guestMobile = inject(MobileVerificationService).verifiedMobile();
+  const store = inject(AccountStore);
   return from(
-    handle(request, guestMobile).then(
+    handle(request, guestMobile, store).then(
       (body) => new HttpResponse({ status: 200, body: structuredClone(body) }),
       (error) => {
         if (!(error instanceof DemoError)) throw error;

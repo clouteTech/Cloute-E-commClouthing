@@ -13,8 +13,8 @@
       <p class="text-center text-sm text-muted">Check out as a guest. No password needed.</p>
       <label class="block text-sm font-medium">
         Mobile number
-        <input class="field mt-1" type="tel" inputmode="tel" autocomplete="tel" placeholder="10-digit mobile number" [formControl]="mobile" />
-        @if (attempted() && mobile.invalid) { <span role="alert" class="field-error block">Enter a valid 10-digit mobile number.</span> }
+        <input class="field mt-1" appMobileInput autocomplete="tel" placeholder="10-digit mobile number" [formControl]="mobile" />
+        @if ((attempted() || mobile.touched) && mobile.invalid) { <span role="alert" class="field-error block">Enter a valid 10-digit mobile number.</span> }
       </label>
       <button type="submit" class="btn-primary w-full">Send OTP</button>
       <p class="text-center text-sm">Have an account? <a routerLink="/login" class="font-semibold underline">Login</a></p>

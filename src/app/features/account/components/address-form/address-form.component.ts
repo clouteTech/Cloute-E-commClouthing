@@ -5,12 +5,13 @@ import { CustomerService } from '../../../../core/services/customer.service';
 import { ToastService } from '../../../../core/services/toast.service';
 import { MOBILE_PATTERN, NOT_BLANK, PINCODE_PATTERN } from '../../../../core/utils/validators';
 import { ModalComponent } from '../../../../shared/components/modal/modal.component';
+import { MobileInputDirective } from '../../../../shared/directives/mobile-input.directive';
 
 const required = [Validators.required, Validators.pattern(NOT_BLANK)];
 
 @Component({
   selector: 'app-address-form',
-  imports: [ReactiveFormsModule, ModalComponent],
+  imports: [ReactiveFormsModule, ModalComponent, MobileInputDirective],
   templateUrl: './address-form.component.html',
 })
 export class AddressFormComponent implements OnInit {

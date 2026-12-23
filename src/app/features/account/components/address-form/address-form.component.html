@@ -12,7 +12,7 @@
       </label>
     </div>
     <label class="block font-semibold">Mobile number
-      <input class="field mt-1 font-normal" type="tel" formControlName="phone" autocomplete="tel" [attr.aria-invalid]="showError('phone')" />
+      <input class="field mt-1 font-normal" appMobileInput formControlName="phone" placeholder="10-digit mobile number" autocomplete="tel" [attr.aria-invalid]="showError('phone')" />
       @if (showError('phone')) { <span class="field-error block font-normal">Enter a valid 10-digit Indian mobile number.</span> }
     </label>
     <label class="block font-semibold">Street address

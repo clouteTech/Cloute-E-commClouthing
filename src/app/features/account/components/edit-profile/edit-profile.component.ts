@@ -4,6 +4,7 @@ import { Customer, Gender } from '../../../../core/models/customer.model';
 import { ToastService } from '../../../../core/services/toast.service';
 import { EMAIL_PATTERN, MOBILE_PATTERN, NOT_BLANK } from '../../../../core/utils/validators';
 import { ModalComponent } from '../../../../shared/components/modal/modal.component';
+import { MobileInputDirective } from '../../../../shared/directives/mobile-input.directive';
 
 const today = () => new Date().toISOString().slice(0, 10);
 const notFuture = (control: AbstractControl): ValidationErrors | null =>
@@ -11,7 +12,7 @@ const notFuture = (control: AbstractControl): ValidationErrors | null =>
 
 @Component({
   selector: 'app-edit-profile',
-  imports: [ReactiveFormsModule, ModalComponent],
+  imports: [ReactiveFormsModule, ModalComponent, MobileInputDirective],
   templateUrl: './edit-profile.component.html',
 })
 export class EditProfileComponent implements OnInit {

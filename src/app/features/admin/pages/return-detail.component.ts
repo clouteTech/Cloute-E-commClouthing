@@ -1,3 +1,4 @@
+import { PermissionService } from '../../../core/accounts/permission.service';
 import { CurrencyPipe, DatePipe } from '@angular/common';
 import { Component, computed, effect, inject, input, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
@@ -85,24 +86,26 @@ import { AdminReturnsStore } from '../data/admin-returns.store';
         <div class="grid content-start gap-4">
           <section class="admin-card">
             <h2 class="admin-card-title mb-3">Actions</h2>
-            @if (r.nextStatuses.length) {
+            @if (r.nextStatuses.length && access.can('returns:edit')) {
               <div class="flex flex-wrap gap-2">
                 @for (s of r.nextStatuses; track s) {
+                  @if (allowed(s)) {
                   <button type="button" class="btn rounded-lg px-4 py-2 text-[13px] text-white" [class]="rejects(s) ? 'bg-red-700 hover:bg-red-800' : 'bg-primary hover:bg-secondary'" (click)="ask(s)">{{ label(r, s) }}</button>
+                  }
                 }
               </div>
               <label class="form-label mt-4">Update request status
                 <span class="mt-1 flex gap-2">
                   <select class="field" [(ngModel)]="picked" aria-label="New status">
                     <option value="">Choose a status</option>
-                    @for (s of r.nextStatuses; track s) { <option [value]="s">{{ s }}</option> }
+                    @for (s of r.nextStatuses; track s) { @if (allowed(s)) { <option [value]="s">{{ s }}</option> } }
                   </select>
                   <button type="button" class="btn-cancel" [disabled]="!picked()" (click)="ask(picked())">Update</button>
                 </span>
               </label>
               <p class="mt-3 text-xs text-muted">Each change is recorded with your name and the time, and the customer is notified. Steps cannot be skipped.</p>
             } @else {
-              <p class="text-sm text-muted">This request is closed ({{ r.status }}). No further actions are available.</p>
+              <p class="text-sm text-muted">{{ r.nextStatuses.length ? 'Your role cannot change this request.' : 'This request is closed (' + r.status + '). No further actions are available.' }}</p>
             }
           </section>
 
@@ -126,6 +129,12 @@ import { AdminReturnsStore } from '../data/admin-returns.store';
   `,
 })
 export class AdminReturnDetailComponent {
+  protected readonly access = inject(PermissionService);
+  /** Refund steps and approvals each need their own permission. */
+  protected allowed(status: string): boolean {
+    if (/refund/i.test(status)) return this.access.can('refunds.process');
+    return !/approved/i.test(status) || this.access.can('returns.approve');
+  }
   private readonly store = inject(AdminReturnsStore);
   readonly id = input.required<string>();
 

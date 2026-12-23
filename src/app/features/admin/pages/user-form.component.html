@@ -1,82 +1,56 @@
-<a class="back-link" routerLink="/admin/users"><svg lucideArrowLeft [size]="15"></svg>Back to User List</a>
+<a class="back-link" [routerLink]="back()" [queryParams]="backParams()"><svg lucideArrowLeft [size]="15"></svg>Back to {{ adminOnly() ? 'Admin Accounts' : 'User List' }}</a>
 
-@if (missing()) {
-  <p class="admin-card">This user no longer exists.</p>
+@if (blocked()) {
+  <p class="admin-card">This account does not exist, or you are not allowed to edit it.</p>
 } @else {
-  <h1 class="text-[26px] font-bold">{{ editing() ? 'Edit User' : 'Add New User' }}</h1>
-  <p class="mb-5 text-sm text-muted">{{ editing() ? 'Update account information and permissions.' : 'Create an account and assign the right level of access.' }}</p>
+  <h1 class="text-[26px] font-bold">{{ editing() ? 'Edit' : 'Add' }} {{ adminOnly() ? 'Admin Account' : 'User' }}</h1>
+  <p class="mb-5 text-sm text-muted">{{ editing() ? 'Update the details, role and status.' : 'All fields marked * are required.' }}</p>
 
-  <div class="grid items-start gap-4 min-[1100px]:grid-cols-[minmax(0,1fr)_15rem]">
-    <form class="admin-card" [formGroup]="form" (ngSubmit)="save()" novalidate>
-      <h2 class="admin-card-title">Personal information</h2>
-      <p class="mb-4 text-xs text-muted">All fields marked * are required.</p>
-      <div class="grid gap-4 sm:grid-cols-2">
-        <label class="form-label">Full Name *
-          <input class="field mt-1" formControlName="name" autocomplete="off" [attr.aria-invalid]="invalid('name')" />
-          @if (invalid('name')) { <span class="field-error block">Enter the full name.</span> }
-        </label>
-        <label class="form-label">Email *
-          <input class="field mt-1" type="email" formControlName="email" autocomplete="off" [attr.aria-invalid]="invalid('email') || duplicateEmail()" />
-          @if (invalid('email')) { <span class="field-error block">Enter a valid email address.</span> }
-          @else if (duplicateEmail()) { <span class="field-error block">Another user already has this email.</span> }
-        </label>
-        <label class="form-label sm:col-span-2">Mobile Number *
-          <input class="field mt-1" type="tel" formControlName="mobile" placeholder="+91 98765 43210" autocomplete="off" [attr.aria-invalid]="invalid('mobile')" />
-          @if (invalid('mobile')) { <span class="field-error block">Enter a valid 10-digit mobile number.</span> }
-        </label>
-      </div>
-
-      <h2 class="admin-card-title mt-6">Account &amp; permissions</h2>
-      @if (editing()) {
-        <p class="mt-2 text-xs text-muted">Passwords are not stored or displayed here.</p>
+  <form class="admin-card" [formGroup]="form" (ngSubmit)="save()" novalidate>
+    @if (error()) { <p role="alert" class="field-error mb-3 text-sm">{{ error() }}</p> }
+    <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+      @if (adminOnly()) {
+        <label class="form-label">Admin Name *<input class="field mt-1 h-11" formControlName="name" autocomplete="off" /></label>
       } @else {
-        <div class="mt-3 grid gap-4 sm:grid-cols-2">
-          <label class="form-label">Password *
-            <input class="field mt-1" type="password" formControlName="password" autocomplete="new-password" [attr.aria-invalid]="invalid('password')" />
-            @if (invalid('password')) { <span class="field-error block">Password does not meet the rule below.</span> }
-          </label>
-          <label class="form-label">Confirm Password *
-            <input class="field mt-1" type="password" formControlName="confirm" autocomplete="new-password" [attr.aria-invalid]="mismatch()" />
-            @if (mismatch()) { <span class="field-error block">Passwords do not match.</span> }
-          </label>
-        </div>
-        <p class="mt-2 text-xs text-muted">Use at least 8 characters, including a number and a symbol. Passwords are not saved until sign-in is connected.</p>
+        <label class="form-label">First Name *<input class="field mt-1 h-11" formControlName="firstName" autocomplete="off" /></label>
+        <label class="form-label">Last Name {{ editing() ? '' : '*' }}<input class="field mt-1 h-11" formControlName="lastName" autocomplete="off" /></label>
       }
-
-      <fieldset class="mt-4">
-        <legend class="form-label">Role *</legend>
-        <div class="mt-1 grid gap-2 sm:grid-cols-3">
-          @for (name of roles; track name) {
-            <label class="choice"><input type="radio" formControlName="role" [value]="name" />{{ name }}</label>
-          }
-        </div>
-        <p class="mt-1 text-xs text-muted">{{ help[form.controls.role.value].choice }}</p>
-      </fieldset>
-
-      <fieldset class="mt-4">
-        <legend class="form-label">Status *</legend>
-        <div class="mt-1 flex gap-2">
-          <label class="choice"><input type="radio" formControlName="status" value="Active" />Active</label>
-          <label class="choice"><input type="radio" formControlName="status" value="Inactive" />Inactive</label>
-        </div>
-      </fieldset>
-
-      <div class="mt-5 flex justify-end gap-3">
-        <a class="btn-cancel" routerLink="/admin/users">Cancel</a>
-        <button type="submit" class="btn-primary !rounded-lg">{{ editing() ? 'Update user' : 'Save user' }}</button>
-      </div>
-    </form>
-
-    <aside class="admin-card">
-      <h2 class="text-[15px] font-semibold">A role for every user</h2>
-      @for (name of roles; track name) {
-        <h3 class="mt-3 text-[13px] font-semibold text-primary">{{ name }}</h3>
-        <p class="text-xs text-muted">{{ help[name].summary }}</p>
+      <label class="form-label">Email *<input class="field mt-1 h-11" type="email" formControlName="email" autocomplete="off" /></label>
+      <label class="form-label">Mobile Number *<input class="field mt-1 h-11" appMobileInput formControlName="mobile" placeholder="10-digit mobile number" autocomplete="off" [attr.aria-invalid]="form.controls.mobile.invalid && form.controls.mobile.touched" />
+        @if (form.controls.mobile.invalid && form.controls.mobile.touched) { <span class="field-error block font-normal">Enter a valid 10-digit mobile number.</span> }
+      </label>
+      @if (!editing()) {
+        <label class="form-label">Password *<input class="field mt-1 h-11" type="password" formControlName="password" autocomplete="new-password" /></label>
+        <label class="form-label">Confirm Password *<input class="field mt-1 h-11" type="password" formControlName="confirm" autocomplete="new-password" /></label>
+        <p class="-mt-2 text-xs text-muted sm:col-span-2 xl:col-span-3">At least 8 characters, with a number and a symbol.</p>
       }
-      <div class="notice mt-4">
-        <p class="font-semibold">Keep access intentional</p>
-        <p>Assign the minimum permissions needed. You can change roles at any time.</p>
-      </div>
-    </aside>
-  </div>
+      @if (!adminOnly()) {
+        <label class="form-label">Account Type *
+          <select class="field mt-1 h-11" formControlName="accountType">
+            <option value="customer">Customer</option>
+            @if (permissions.can('admins.manage')) { <option value="admin">Admin</option> }
+          </select>
+        </label>
+      }
+      <label class="form-label">Assigned Role *
+        @if (isAdminAccount()) {
+          <select class="field mt-1 h-11" formControlName="roleId">
+            <option value="">Choose a role</option>
+            @for (r of adminRoles(); track r.id) { <option [value]="r.id">{{ r.name }}</option> }
+          </select>
+        } @else {
+          <input class="field mt-1 h-11" value="Customer" disabled />
+        }
+      </label>
+      <label class="form-label">Account Status *
+        <select class="field mt-1 h-11" formControlName="status">
+          @for (s of statuses; track s) { <option [value]="s">{{ s }}</option> }
+        </select>
+      </label>
+    </div>
+    <div class="mt-5 flex justify-end gap-3">
+      <a class="btn-cancel" [routerLink]="back()" [queryParams]="backParams()">Cancel</a>
+      <button type="submit" class="btn-primary !rounded-lg" data-testid="save-user" [disabled]="saving()">{{ saving() ? 'Saving…' : editing() ? 'Update account' : 'Create account' }}</button>
+    </div>
+  </form>
 }

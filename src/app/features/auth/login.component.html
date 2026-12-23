@@ -1,7 +1,7 @@
 <div class="container-page max-w-md pt-6">
   <img src="/assets/images/logo/cloute-technologies.svg" alt="Cloute Technologies Pvt Ltd" width="233" height="44" class="mb-5 h-12 w-auto" />
-  <h1 class="section-title">Login</h1>
-  <p class="mb-4 text-sm text-muted">Log in to view your account, orders and checkout.</p>
+  <h1 class="section-title">{{ admin() ? 'Admin Login' : 'Login' }}</h1>
+  <p class="mb-4 text-sm text-muted">{{ admin() ? 'For staff with an admin account.' : 'Log in to view your account, orders and checkout.' }}</p>
   @if (error()) { <p role="alert" class="field-error mb-3 text-sm">{{ error() }}</p> }
 
   @if (method() === 'email') {
@@ -17,7 +17,7 @@
         @if (attempted() && form.controls.password.invalid) { <span role="alert" class="field-error block">Enter your password.</span> }
       </label>
       <button type="submit" class="btn-primary w-full" [disabled]="busy()">{{ busy() ? 'Logging in…' : 'Login' }}</button>
-      @if (otpAvailable) { <button type="button" class="btn-light w-full border border-primary" (click)="choose('mobile')">Login with Mobile OTP</button> }
+      @if (otpAvailable && !admin()) { <button type="button" class="btn-light w-full border border-primary" (click)="choose('mobile')">Login with Mobile OTP</button> }
     </form>
   } @else if (sentTo()) {
     <app-otp-verify [mobile]="sentTo()" [busy]="busy()" (verified)="otpVerified()" (changeNumber)="choose('mobile')" />
@@ -25,12 +25,17 @@
     <form class="panel space-y-4 p-6" novalidate (submit)="sendOtp($event)">
       <label class="block text-sm font-medium">
         Mobile number
-        <input class="field mt-1" type="tel" autocomplete="tel" placeholder="10-digit mobile number" [formControl]="mobile" />
-        @if (attempted() && mobile.invalid) { <span role="alert" class="field-error block">Enter a valid 10-digit mobile number.</span> }
+        <input class="field mt-1" appMobileInput autocomplete="tel" placeholder="10-digit mobile number" [formControl]="mobile" />
+        @if ((attempted() || mobile.touched) && mobile.invalid) { <span role="alert" class="field-error block">Enter a valid 10-digit mobile number.</span> }
       </label>
       <button type="submit" class="btn-primary w-full">Send OTP</button>
       <button type="button" class="btn-light w-full border border-primary" (click)="choose('email')">Login with Email &amp; Password</button>
     </form>
   }
-  <p class="mt-4 text-center text-sm">New to CLOUTE? <a routerLink="/register" class="font-semibold underline">Create an account</a></p>
+  @if (admin()) {
+    <p class="mt-4 text-center text-sm"><a routerLink="/login" class="font-semibold underline">Customer login</a> · <a routerLink="/" class="font-semibold underline">Back to store</a></p>
+  } @else {
+    <p class="mt-4 text-center text-sm">New to CLOUTE? <a routerLink="/register" class="font-semibold underline">Create an account</a></p>
+    <p class="mt-2 text-center text-sm text-muted">Staff? <a routerLink="/admin/login" class="font-semibold underline">Admin Login</a></p>
+  }
 </div>

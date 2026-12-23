@@ -46,3 +46,4 @@ Thumbs.db
 # Server secrets and local database
 /server/.env
 /server/data/*.db*
+/server/data/other-branch-backup/

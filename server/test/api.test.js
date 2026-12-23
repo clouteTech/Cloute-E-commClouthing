@@ -57,19 +57,23 @@ test('registering cannot create an administrator', async () => {
   assert.equal(sneaky.body.user.role, 'customer');
 });
 
-test('delivery quote by distance', async () => {
+test('delivery quote comes from the Bangalore and Chennai masters', async () => {
   const quote = async (pincode, amount = 100) => (await call('GET', `/api/delivery/quote?pincode=${pincode}&amount=${amount}`)).body;
   const local = await quote('560038');
   assert.equal(local.serviceable, true);
+  assert.equal(local.city, 'Bangalore');
   assert.ok(local.distanceKm < 25);
   assert.deepEqual([local.charge, local.days], [40, 1]);
   assert.equal((await quote('560038', 500)).charge, 0);
-  const mumbai = await quote('400001', 5000);
-  assert.ok(mumbai.distanceKm > 1000 && mumbai.distanceKm < 1200, String(mumbai.distanceKm));
-  assert.equal(mumbai.charge, 130, 'free delivery only applies nearby');
-  assert.equal((await quote('744101')).reason, 'OUT_OF_RANGE');
-  assert.equal((await quote('781001')).reason, 'OUT_OF_RANGE');
-  assert.equal((await quote('999999')).reason, 'UNKNOWN');
+  const chennai = await quote('600001', 5000);
+  assert.equal(chennai.city, 'Chennai');
+  assert.ok(chennai.distanceKm > 250 && chennai.distanceKm < 400, String(chennai.distanceKm));
+  assert.equal(chennai.charge, 90, 'free delivery only applies nearby');
+  // Anything outside the two masters is not deliverable.
+  for (const code of ['400001', '744101', '999999']) {
+    const result = await quote(code);
+    assert.deepEqual([result.serviceable, result.reason, result.message], [false, 'NOT_AVAILABLE', 'Delivery Not Available']);
+  }
   assert.equal((await quote('12ab')).reason, 'INVALID');
 });
 
@@ -179,8 +183,8 @@ test('every order gets an invoice with a unique number and correct GST', async (
 });
 
 test('inter-state orders carry IGST and shipping is included in the total', async () => {
-  const body = { lines: [{ productId: 'headphones', quantity: 1 }, { productId: 'shoes', quantity: 1 }], address: address('Bob', '400001'), payment: 'Cash on Delivery' };
-  const placed = await call('POST', '/api/orders', { token: bob.token, body: { ...body, address: { ...body.address, state: 'Maharashtra' } } });
+  const body = { lines: [{ productId: 'headphones', quantity: 1 }, { productId: 'shoes', quantity: 1 }], address: address('Bob', '600001'), payment: 'Cash on Delivery' };
+  const placed = await call('POST', '/api/orders', { token: bob.token, body: { ...body, address: { ...body.address, state: 'Tamil Nadu' } } });
   assert.equal(placed.status, 201);
   const invoice = (await call('GET', `/api/orders/${placed.body.id}/invoice`, { token: bob.token })).body;
   assert.equal(invoice.supplyType, 'inter-state');

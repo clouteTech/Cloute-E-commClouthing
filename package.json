@@ -5,6 +5,7 @@
     "ng": "ng",
     "start": "node scripts/start.mjs",
     "start:web": "ng serve",
+    "start:admin": "node scripts/start.mjs --configuration backend",
     "build": "ng build",
     "watch": "ng build --watch --configuration development",
     "server": "npm --prefix server start",

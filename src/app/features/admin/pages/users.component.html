@@ -1,80 +1,105 @@
-<app-page-header eyebrow="Administration / Users" heading="User Management" subtitle="Manage your team, customers and account permissions.">
-  <a class="btn-primary !rounded-lg" routerLink="/admin/users/new"><svg lucidePlus [size]="16"></svg>Add New User</a>
+<app-page-header eyebrow="Administration / Users" heading="User Management" subtitle="Every registered customer and admin account.">
+  @if (permissions.can('users:create')) {
+    <a class="btn-primary !rounded-lg" routerLink="/admin/users/new" data-testid="add-user"><svg lucidePlus [size]="16"></svg>Add User</a>
+  }
 </app-page-header>
 
-<app-flash-banner [message]="flash()" />
-
 <dl class="admin-card mb-4 grid grid-cols-3 gap-3">
-  <div class="flex flex-col-reverse"><dt class="text-[13px] text-muted">Total users</dt><dd class="text-[26px] font-bold">{{ users().length | number }}</dd></div>
-  <div class="flex flex-col-reverse"><dt class="text-[13px] text-muted">Active</dt><dd class="text-[26px] font-bold">{{ active() | number }}</dd></div>
-  <div class="flex flex-col-reverse"><dt class="text-[13px] text-muted">Inactive</dt><dd class="text-[26px] font-bold">{{ users().length - active() | number }}</dd></div>
+  <div class="flex flex-col-reverse"><dt class="text-[13px] text-muted">Total accounts</dt><dd class="text-[26px] font-bold">{{ count().total }}</dd></div>
+  <div class="flex flex-col-reverse"><dt class="text-[13px] text-muted">Active</dt><dd class="text-[26px] font-bold">{{ count().active }}</dd></div>
+  <div class="flex flex-col-reverse"><dt class="text-[13px] text-muted">Admin accounts</dt><dd class="text-[26px] font-bold">{{ count().admins }}</dd></div>
 </dl>
 
 <section class="admin-card">
-  <div class="mb-3 flex items-center justify-between gap-3">
-    <h2 class="admin-card-title">All users</h2>
-    <span class="text-xs text-muted">{{ users().length | number }} members</span>
-  </div>
-
-  <div class="mb-3 flex flex-wrap gap-3">
-    <label class="relative min-w-[14rem] grow">
-      <svg lucideSearch [size]="16" class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted"></svg>
-      <input #search type="search" class="field !pl-9" placeholder="Search by name or email" aria-label="Search by name or email" [value]="term()" (input)="term.set(search.value)" />
+  <div class="mb-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-[minmax(0,2fr)_repeat(5,minmax(0,1fr))]">
+    <label class="form-label">Search
+      <span class="relative mt-1 block">
+        <svg lucideSearch [size]="16" class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted"></svg>
+        <input #search type="search" class="field h-11 !pl-9" placeholder="Name, email, mobile or ID" data-testid="user-search" [value]="term()" (input)="term.set(search.value)" />
+      </span>
     </label>
-    <select #roleFilter class="field !w-auto" aria-label="Filter by role" (change)="role.set(roleFilter.value)">
-      <option value="">All roles</option>
-      @for (name of roles; track name) { <option [value]="name">{{ name }}</option> }
-    </select>
-    <select #statusFilter class="field !w-auto" aria-label="Filter by status" (change)="status.set(statusFilter.value)">
-      <option value="">All status</option>
-      <option value="Active">Active</option>
-      <option value="Inactive">Inactive</option>
-    </select>
+    <label class="form-label">Account type
+      <select #typeFilter class="field mt-1 h-11" aria-label="Filter by account type" (change)="type.set(typeFilter.value)">
+        <option value="">All types</option><option value="customer">Customer</option><option value="admin">Admin</option>
+      </select>
+    </label>
+    <label class="form-label">Role
+      <select #roleFilter class="field mt-1 h-11" aria-label="Filter by role" (change)="role.set(roleFilter.value)">
+        <option value="">All roles</option>
+        @for (r of roles(); track r.id) { <option [value]="r.id">{{ r.name }}</option> }
+      </select>
+    </label>
+    <label class="form-label">Status
+      <select #statusFilter class="field mt-1 h-11" aria-label="Filter by status" (change)="status.set(statusFilter.value)">
+        <option value="">All status</option>
+        @for (s of statuses; track s) { <option [value]="s">{{ s }}</option> }
+        <option value="Deleted">Deleted</option>
+      </select>
+    </label>
+    <label class="form-label">Registered from<input #fromDate type="date" class="field mt-1 h-11" aria-label="Registered from" (change)="from.set(fromDate.value)" /></label>
+    <label class="form-label">Registered to<input #toDate type="date" class="field mt-1 h-11" aria-label="Registered to" (change)="to.set(toDate.value)" /></label>
   </div>
 
   <div class="overflow-x-auto">
-    <table class="admin-table min-w-[860px]">
-      <thead><tr><th>User ID</th><th>Profile</th><th>Name</th><th>Email</th><th>Mobile</th><th>Role</th><th>Status</th><th>Actions</th></tr></thead>
+    <table class="admin-table min-w-[1000px] [&_td]:!px-1.5 [&_td]:align-middle [&_th]:!px-1.5 [&_th]:whitespace-nowrap sm:[&_tr>*:last-child]:sticky sm:[&_tr>*:last-child]:right-0 sm:[&_tr>*:last-child]:shadow-[-8px_0_8px_-8px_rgba(0,0,0,0.18)] [&_td:last-child]:bg-card [&_th:last-child]:bg-section">
+      <thead>
+        <tr>
+          @for (column of columns; track column.label) {
+            <th [attr.aria-sort]="sort().key === column.key ? (sort().dir === 1 ? 'ascending' : 'descending') : null">
+              @if (column.key; as key) {
+                <button type="button" class="font-semibold" (click)="sortBy(key)">{{ column.label }} {{ sort().key === key ? (sort().dir === 1 ? '▲' : '▼') : '' }}</button>
+              } @else { {{ column.label }} }
+            </th>
+          }
+        </tr>
+      </thead>
       <tbody>
         @for (user of rows(); track user.id) {
-          <tr>
-            <td class="whitespace-nowrap text-muted">#{{ user.id }}</td>
-            <td><app-avatar [name]="user.name" /></td>
+          <tr [attr.data-testid]="'user-' + user.id">
+            <td class="whitespace-nowrap text-muted">{{ user.id }}</td>
+            <td>@if (user.avatar) { <img [src]="user.avatar" alt="" class="size-8 rounded-full object-cover" /> } @else { <app-avatar [name]="user.name" /> }</td>
             <td class="whitespace-nowrap font-medium">{{ user.name }}</td>
-            <td>{{ user.email }}</td>
-            <td class="whitespace-nowrap">{{ user.mobile }}</td>
-            <td>{{ user.role }}</td>
-            <td><span class="badge" [class.badge-off]="!user.active">{{ user.active ? 'Active' : 'Inactive' }}</span></td>
+            <td>{{ user.email || '—' }}</td>
+            <td class="whitespace-nowrap">{{ user.mobile || '—' }}</td>
+            <td>{{ user.accountType === 'admin' ? 'Admin' : 'Customer' }}</td>
+            <td class="whitespace-nowrap">{{ user.roleName }}</td>
+            <td class="whitespace-nowrap">{{ user.createdAt | date: 'd MMM y' }}</td>
             <td class="whitespace-nowrap">
-              <a class="icon-btn" [routerLink]="['/admin/users', user.id]" [attr.aria-label]="'View ' + user.name" title="View"><svg lucideEye [size]="17"></svg></a>
-              <a class="icon-btn" [routerLink]="['/admin/users', user.id, 'edit']" [attr.aria-label]="'Edit ' + user.name" title="Edit"><svg lucidePencil [size]="16"></svg></a>
-              <button type="button" class="icon-btn" [attr.aria-label]="'Delete ' + user.name" title="Delete" (click)="askDelete(user)"><svg lucideTrash2 [size]="16"></svg></button>
+              @if (user.lastLoginAt) { {{ user.lastLoginAt | date: 'd MMM y' }}<span class="block text-xs text-muted">{{ user.lastLoginAt | date: 'h:mm a' }}</span> } @else { Never }
+            </td>
+            <td><app-status-pill [status]="user.deletedAt ? 'Deleted' : user.status" /></td>
+            <td class="whitespace-nowrap">
+              <button type="button" class="icon-btn" [attr.aria-label]="'View ' + user.name" title="View" (click)="viewing.set(user.id)"><svg lucideEye [size]="17"></svg></button>
+              @if (canEdit(user)) { <a class="icon-btn" [routerLink]="['/admin/users', user.id, 'edit']" [attr.aria-label]="'Edit ' + user.name" title="Edit"><svg lucidePencil [size]="16"></svg></a> }
+              @if (canDelete(user)) { <button type="button" class="icon-btn" [attr.aria-label]="'Delete ' + user.name" title="Delete" (click)="askDelete(user)"><svg lucideTrash2 [size]="16"></svg></button> }
+              @if (user.deletedAt && permissions.can('users:delete')) { <button type="button" class="icon-btn" [attr.aria-label]="'Restore ' + user.name" title="Restore" (click)="restore(user)"><svg lucideRotateCcw [size]="16"></svg></button> }
             </td>
           </tr>
         } @empty {
-          <tr><td colspan="8" class="py-8 text-center text-muted">No users match.</td></tr>
+          <tr><td [attr.colspan]="columns.length" class="py-8 text-center text-muted">No accounts match.</td></tr>
         }
       </tbody>
     </table>
   </div>
 
   <div class="mt-4 flex flex-wrap items-center justify-between gap-3">
-    <p class="text-[13px] text-muted">
-      Showing {{ filtered().length ? from() + 1 : 0 }}–{{ from() + rows().length }} of {{ filtered().length | number }} users
-    </p>
-    <nav class="flex gap-1" aria-label="Pages">
+    <p class="text-[13px] text-muted">Showing {{ filtered().length ? start() + 1 : 0 }}–{{ start() + rows().length }} of {{ filtered().length }} accounts</p>
+    <nav class="flex items-center gap-2 text-[13px]" aria-label="Pages">
       <button type="button" class="page-btn" aria-label="Previous page" [disabled]="current() === 1" (click)="page.set(current() - 1)"><svg lucideChevronLeft [size]="15"></svg></button>
-      @for (number of pages(); track number) {
-        <button type="button" class="page-btn" [class.page-current]="number === current()" [attr.aria-current]="number === current() ? 'page' : null" (click)="page.set(number)">{{ number }}</button>
-      }
+      <span class="whitespace-nowrap">Page {{ current() }} of {{ pageCount() }}</span>
       <button type="button" class="page-btn" aria-label="Next page" [disabled]="current() === pageCount()" (click)="page.set(current() + 1)"><svg lucideChevronRight [size]="15"></svg></button>
     </nav>
   </div>
 </section>
 
+@if (viewing(); as id) {
+  <app-modal heading="User details" (closed)="viewing.set(null)"><app-user-details [userId]="id" /></app-modal>
+}
+
 <app-confirm-dialog
-  heading="Delete this user?"
-  [text]="'You’re about to delete ' + (deleting()?.name ?? '') + ' (#' + (deleting()?.id ?? '') + '). This will permanently remove their account and role assignments.'"
-  action="Delete user"
+  heading="Delete this account?"
+  [text]="(deleting()?.name ?? '') + ' (' + (deleting()?.id ?? '') + ') will no longer be able to log in. Past orders are kept.'"
+  note="You can restore it from the Deleted status filter."
+  action="Delete account"
   (confirmed)="remove()"
 />

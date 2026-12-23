@@ -1,3 +1,4 @@
+import { PermissionService } from '../../../core/accounts/permission.service';
 import { Component, ElementRef, computed, inject, output, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { DatePipe } from '@angular/common';
@@ -34,6 +35,7 @@ export class AdminTopbarComponent {
   readonly logout = output<void>();
 
   protected readonly data = inject(AdminDataService);
+  private readonly permissions = inject(PermissionService);
   private readonly analytics = inject(AnalyticsStore);
   protected readonly latest = this.analytics.latestOrders;
   protected readonly returns = inject(AdminReturnsStore);
@@ -67,7 +69,11 @@ export class AdminTopbarComponent {
       .filter((u) => match(`${u.name} ${u.email}`))
       .slice(0, 4)
       .map((u): SearchHit => ({ type: 'User', text: u.name, path: '/admin/users', query: u.email }));
-    return [...orders, ...products, ...customers, ...users];
+    const may: Record<SearchHit['type'], boolean> = {
+      Order: this.permissions.can('orders:view'), Product: this.permissions.can('inventory:view'),
+      Customer: this.permissions.can('users:view'), User: this.permissions.can('users:view'),
+    };
+    return [...orders, ...products, ...customers, ...users].filter((hit) => may[hit.type]);
   });
 
   protected search(value: string): void {

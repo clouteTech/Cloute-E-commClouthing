@@ -21,13 +21,13 @@ Angular 21 storefront with standalone components, Signals and Tailwind CSS 4, pl
 - The six categories are fixed in code (`src/app/core/data/categories.data.ts`, `server/src/categories.js`). The admin cannot add or rename categories.
 - No contact e-mail or phone number is configured, so none is shown. Set `COMPANY_EMAIL` and `COMPANY_PHONE` in `server/.env` for invoices.
 
-## Frontend-only demo mode (current default)
+## Frontend-only demo mode (default)
 
 The storefront runs without the backend. Nothing is sent to a server: products come from `src/app/core/data`, and accounts, wishlist, addresses and orders are kept in this browser's `localStorage` (`cloute.demo.db`).
 
 ```bash
 npm ci
-npm run start:web     # http://localhost:4200
+npm start             # http://localhost:4200
 ```
 
 - **Demo OTP: `123456`.** No SMS is sent and the mobile number is not really verified.
@@ -37,7 +37,7 @@ npm run start:web     # http://localhost:4200
 - Returns and the admin console need the backend and are not available in this mode.
 - Invoices: saved with each order in `cloute.demo.db` when it is placed; older orders get one the first time it is opened. No GST is split out in the demo.
 - Accounts created earlier in the backend database do not exist in demo mode: register again.
-- To go back to the backend, set `DEMO_MODE = false` in `src/app/core/demo/demo-mode.ts`. Mobile OTP login and guest checkout then turn off (checkout asks for a login), and the backend still requires an email and password to register, so the mobile sign-up needs a server endpoint first.
+- `npm run start:admin` runs with the backend and admin console. Mobile OTP and guest checkout are off there.
 
 The sections below describe the full setup with the backend.
 
@@ -286,3 +286,14 @@ Charts are SVG/HTML components in `charts/`, with no chart library. They support
 - Before putting it online: serve it over HTTPS behind a reverse proxy and back up the database file. The login rate limit is per server process.
 - The return window is 5 days everywhere in the storefront (`RETURN_WINDOW_DAYS` in `server/src/returns.js`). Confirm the policy.
 - The admin dashboard's **Sample data** mode uses made-up fashion product names and figures.
+
+## User Management and Role Management
+
+Everything is kept in this browser's LocalStorage. No API or database is used. **This is a demonstration, not security.**
+
+- Admin login: `/admin/login`. First account: `admin@cloute.com` / `Admin@1234` (Super Admin). Change it under Role Management > Admin Accounts > Reset password.
+- Customer login: `/login` (email or mobile OTP `123456`).
+- `cloute_users`: every customer and admin account (one list, so records cannot disagree). `cloute_roles`: roles and permissions. The session stays in `cloute.auth.session.v2`.
+- Passwords are stored as SHA-256 hashes and never shown.
+- Code: `src/app/core/accounts/`. `AuthService` handles both logins and the session.
+- Accounts are per browser and per address (another port is a separate store).

@@ -61,6 +61,8 @@
               <dt class="text-gray-500">Order date</dt><dd class="font-semibold">{{ inv.orderDate | date: 'dd MMM y' : '+0530' }}</dd>
               <dt class="text-gray-500">Payment</dt><dd class="font-semibold">{{ inv.payment.method }}</dd>
               <dt class="text-gray-500">Pay status</dt><dd class="font-semibold">{{ inv.payment.status }}</dd>
+              @if (t.totalTax) { <dt class="text-gray-500">Place of supply</dt><dd class="font-semibold">{{ inv.placeOfSupply }}</dd> }
+              @if (inv.customer.code) { <dt class="text-gray-500">Customer ID</dt><dd class="font-semibold">{{ inv.customer.code }}</dd> }
               @if (inv.orderStatus) { <dt class="text-gray-500">Order status</dt><dd class="font-semibold">{{ inv.orderStatus }}</dd> }
               @if (inv.deliveryStatus) { <dt class="text-gray-500">Delivery</dt><dd class="font-semibold">{{ inv.deliveryStatus }}</dd> }
             </dl>
@@ -87,6 +89,7 @@
                         <p class="font-semibold">{{ line.name }}</p>
                         @if (line.variant) { <p class="text-gray-500">{{ line.variant }}</p> }
                         <p class="hidden text-xs text-gray-500 sm:block">{{ productMeta(line) }}</p>
+                        @if (t.totalTax) { <p class="text-xs text-gray-500">GST {{ line.gstRate }}%: {{ money(line.tax) }}</p> }
                         <p class="text-[11px] text-gray-500 sm:hidden">{{ line.category }}</p>
                         <p class="break-all text-[10px] text-gray-400 sm:hidden">{{ line.productId }}</p>
                       </div>
@@ -126,6 +129,28 @@
             }
           </dl>
         </section>
+
+        @if (t.gstSummary.length) {
+          <section class="mt-5 overflow-x-auto break-inside-avoid">
+            <table class="w-full min-w-[480px] border-collapse text-right">
+              <thead>
+                <tr class="bg-gray-100 font-semibold">
+                  <th class="px-2 py-1.5 text-center">GST Rate</th><th class="px-2 py-1.5">Taxable Value</th><th class="px-2 py-1.5">CGST</th>
+                  <th class="px-2 py-1.5">SGST</th><th class="px-2 py-1.5">IGST</th><th class="px-2 py-1.5">Total GST</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (row of t.gstSummary; track row.rate) {
+                  <tr class="border-b border-gray-200 tabular-nums">
+                    <td class="px-2 py-1.5 text-center">{{ row.rate }}%</td><td class="px-2 py-1.5">{{ money(row.taxableValue) }}</td>
+                    <td class="px-2 py-1.5">{{ money(row.cgst) }}</td><td class="px-2 py-1.5">{{ money(row.sgst) }}</td>
+                    <td class="px-2 py-1.5">{{ money(row.igst) }}</td><td class="px-2 py-1.5">{{ money(row.tax) }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </section>
+        }
 
         <section class="mt-6 break-inside-avoid border-t border-gray-200 pt-4">
           <h2 class="mb-1 text-xs font-bold tracking-wider text-[#00565f]">TERMS AND CONDITIONS</h2>

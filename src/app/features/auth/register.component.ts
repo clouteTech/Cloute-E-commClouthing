@@ -5,7 +5,9 @@ import { AuthError, Registration } from '../../core/models/auth.model';
 import { AuthService } from '../../core/services/auth.service';
 import { ToastService } from '../../core/services/toast.service';
 import { EMAIL_PATTERN, MOBILE_PATTERN, NOT_BLANK, normalizeMobile } from '../../core/utils/validators';
+import { DEMO_MODE } from '../../core/demo/demo-mode';
 import { OtpVerifyComponent } from '../../shared/components/otp-verify/otp-verify.component';
+import { MobileInputDirective } from '../../shared/directives/mobile-input.directive';
 
 function passwordsMatch(group: AbstractControl): ValidationErrors | null {
   return group.get('password')?.value === group.get('confirm')?.value ? null : { mismatch: true };
@@ -13,7 +15,7 @@ function passwordsMatch(group: AbstractControl): ValidationErrors | null {
 
 @Component({
   selector: 'app-register',
-  imports: [ReactiveFormsModule, RouterLink, OtpVerifyComponent],
+  imports: [ReactiveFormsModule, RouterLink, OtpVerifyComponent, MobileInputDirective],
   templateUrl: './register.component.html',
 })
 export class RegisterComponent {
@@ -22,7 +24,9 @@ export class RegisterComponent {
   private readonly toast = inject(ToastService);
   private readonly fb = inject(FormBuilder).nonNullable;
 
-  protected readonly method = signal<'mobile' | 'email'>('mobile');
+  /** Mobile OTP sign-up exists only in the demo: the backend needs an email and password. */
+  protected readonly otpAvailable = DEMO_MODE;
+  protected readonly method = signal<'mobile' | 'email'>(DEMO_MODE ? 'mobile' : 'email');
   /** Mobile sign-up steps: details, then OTP, then Create Account. */
   protected readonly step = signal<'details' | 'otp' | 'verified'>('details');
   protected readonly mobileForm = this.fb.group({
@@ -33,6 +37,7 @@ export class RegisterComponent {
     {
       name: this.fb.control('', [Validators.required, Validators.pattern(NOT_BLANK)]),
       email: ['', [Validators.required, Validators.pattern(EMAIL_PATTERN)]],
+      mobile: ['', Validators.pattern(MOBILE_PATTERN)],
       password: ['', [Validators.required, Validators.minLength(8)]],
       confirm: ['', Validators.required],
     },
@@ -81,8 +86,8 @@ export class RegisterComponent {
   protected async createWithEmail(): Promise<void> {
     this.attempted.set(true);
     if (this.emailForm.invalid) return;
-    const { name, email, password } = this.emailForm.getRawValue();
-    await this.create({ name, email, password, mobile: '' });
+    const { name, email, mobile, password } = this.emailForm.getRawValue();
+    await this.create({ name, email, password, mobile });
   }
 
   private async create(registration: Registration): Promise<void> {

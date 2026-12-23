@@ -2,6 +2,7 @@ import { DOCUMENT, Injectable, computed, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { AuthSession, AuthUser, Credentials, Registration } from '../models/auth.model';
 import { readStorage, removeStorage, writeStorage } from '../utils/storage';
+import { USERS_KEY } from '../accounts/account.store';
 import { AuthApiService } from './auth-api.service';
 import { MobileVerificationService } from './mobile-verification.service';
 import { ToastService } from './toast.service';
@@ -45,7 +46,7 @@ export class AuthService {
     this.scheduleExpiry();
     const w = this.window;
     if (w) {
-      w.addEventListener('storage', () => this.check());
+      w.addEventListener('storage', (event) => (event.key === USERS_KEY ? void this.verify() : void this.check()));
       w.addEventListener('focus', () => void this.verify());
       w.document.addEventListener('visibilitychange', () => w.document.visibilityState === 'visible' && void this.verify());
     }
@@ -71,7 +72,7 @@ export class AuthService {
     this.clear();
     if (token) await this.api.logout(token).catch(() => undefined);
     this.toast.info(message);
-    await this.router.navigateByUrl('/login');
+    await this.router.navigateByUrl(this.router.url.startsWith('/admin') ? '/admin/login' : '/login');
   }
 
   /** Re-reads storage, so a change made in another tab applies here. Returns whether a user is signed in. */
@@ -158,7 +159,7 @@ export class AuthService {
   private onSessionLost(): void {
     const url = this.router.url;
     if (PROTECTED_PREFIXES.some((p) => url === p || url.startsWith(`${p}/`) || url.startsWith(`${p}?`))) {
-      void this.router.navigate(['/login'], { queryParams: { returnUrl: url } });
+      void this.router.navigate([url.startsWith('/admin') ? '/admin/login' : '/login'], { queryParams: { returnUrl: url } });
     }
   }
 

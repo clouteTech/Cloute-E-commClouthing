@@ -1,3 +1,4 @@
+import { PermissionService } from '../../../core/accounts/permission.service';
 import { CurrencyPipe } from '@angular/common';
 import { Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
@@ -29,6 +30,7 @@ const split = (text: string) => [...new Set(text.split(',').map((s) => s.trim())
   templateUrl: './product-form.component.html',
 })
 export class ProductFormComponent {
+  protected readonly access = inject(PermissionService);
   /** Route parameter. Absent when adding. */
   readonly id = input<string>();
   /** Route data. */

@@ -16,6 +16,8 @@ export interface AuthSession {
 export interface Credentials {
   email: string;
   password: string;
+  /** Which login form was used. */
+  portal?: 'admin' | 'customer';
 }
 
 export interface Registration extends Credentials {
@@ -23,7 +25,7 @@ export interface Registration extends Credentials {
   mobile: string;
 }
 
-export type AuthErrorCode = 'INVALID_CREDENTIALS' | 'EMAIL_TAKEN' | 'MOBILE_TAKEN' | 'NOT_FOUND' | 'UNAVAILABLE' | 'REJECTED';
+export type AuthErrorCode = 'INVALID_CREDENTIALS' | 'EMAIL_TAKEN' | 'MOBILE_TAKEN' | 'NOT_FOUND' | 'ACCOUNT_DISABLED' | 'WRONG_PORTAL' | 'UNAVAILABLE' | 'REJECTED';
 
 export class AuthError extends Error {
   constructor(readonly code: AuthErrorCode, message: string) {

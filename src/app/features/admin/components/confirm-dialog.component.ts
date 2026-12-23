@@ -9,7 +9,7 @@ import { LucideTrash2 } from '@lucide/angular';
       <span class="grid size-10 place-items-center rounded-lg bg-red-50 text-red-700"><svg lucideTrash2 [size]="18"></svg></span>
       <h2 class="mt-4 text-xl font-bold">{{ heading() }}</h2>
       <p class="mt-2 text-sm text-muted">{{ text() }}</p>
-      <p class="mt-3 text-[13px] font-semibold text-red-700">This action cannot be undone.</p>
+      <p class="mt-3 text-[13px] font-semibold text-red-700">{{ note() }}</p>
       <div class="mt-5 flex justify-end gap-3">
         <button type="button" class="btn-cancel" (click)="dialog.close()">Cancel</button>
         <button type="button" class="btn rounded-lg bg-red-700 text-white hover:bg-red-800" (click)="dialog.close(); confirmed.emit()">{{ action() }}</button>
@@ -21,6 +21,7 @@ export class ConfirmDialogComponent {
   readonly heading = input.required<string>();
   readonly text = input.required<string>();
   readonly action = input.required<string>();
+  readonly note = input('This action cannot be undone.');
   readonly confirmed = output<void>();
 
   private readonly dialog = viewChild.required<ElementRef<HTMLDialogElement>>('dialog');

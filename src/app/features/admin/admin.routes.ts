@@ -1,7 +1,37 @@
-import { Routes } from '@angular/router';
+import { Route, Routes } from '@angular/router';
+import { permissionGuard } from '../../core/accounts/permission.guard';
 import { AdminLayoutComponent } from './layout/admin-layout.component';
 
 const page = (title: string) => `${title} | CLOUTE Admin`;
+
+/** List, add, view and edit pages of one delivery master (Masters menu). The city is passed to the pages as route data. */
+const masterRoutes = (city: 'bangalore' | 'chennai', title: string): Routes => {
+  const list = () => import('./pages/master-list.component').then((m) => m.MasterListComponent);
+  const form = () => import('./pages/master-form.component').then((m) => m.MasterFormComponent);
+  return [
+    { path: `masters/${city}`, title: page(title), data: { city }, loadComponent: list },
+    { path: `masters/${city}/new`, title: page(`Add ${title} Pincode`), data: { city, mode: 'new' }, loadComponent: form },
+    { path: `masters/${city}/:id`, title: page(`View ${title} Pincode`), data: { city, mode: 'view' }, loadComponent: form },
+    { path: `masters/${city}/:id/edit`, title: page(`Edit ${title} Pincode`), data: { city, mode: 'edit' }, loadComponent: form },
+  ];
+};
+
+/** The permission each page needs. */
+const PERMISSIONS: Record<string, string> = {
+  '': 'dashboard:view', graph: 'dashboard:view',
+  products: 'products:view', 'products/new': 'products:create', 'products/:id': 'products:view', 'products/:id/edit': 'products:edit',
+  customers: 'users:view', users: 'users:view', 'users/new': 'users:create', 'users/:id': 'users:view', 'users/:id/edit': 'users:edit',
+  roles: 'roles:view', 'roles/new': 'roles:create', 'roles/admins/new': 'admins.manage', 'roles/admins/:id/edit': 'admins.manage',
+  'roles/:id': 'roles:view', 'roles/:id/edit': 'roles:edit',
+  categories: 'categories:view', orders: 'orders:view', returns: 'returns:view', 'returns/:id': 'returns:view',
+  payments: 'payments:view', inventory: 'inventory:view', reports: 'reports:view', settings: 'settings:view',
+};
+
+function protect(route: Route): Route {
+  const path = route.path ?? '';
+  const permission = path.startsWith('masters/') ? (/\/(new|edit)$/.test(path) ? 'settings:edit' : 'settings:view') : PERMISSIONS[path];
+  return permission && !route.redirectTo ? { ...route, canActivate: [permissionGuard(permission)] } : route;
+}
 
 /** Administrators only: guarded by adminGuard in app.routes.ts, and enforced again by the API. */
 export const ADMIN_ROUTES: Routes = [
@@ -11,18 +41,24 @@ export const ADMIN_ROUTES: Routes = [
     children: [
       { path: '', title: page('Dashboard'), loadComponent: () => import('./pages/dashboard.component').then((m) => m.DashboardComponent) },
       { path: 'graph', title: page('Graph View'), loadComponent: () => import('./pages/graph-view.component').then((m) => m.GraphViewComponent) },
-      { path: 'products', title: page('Products'), loadComponent: () => import('./pages/products.component').then((m) => m.ProductsComponent) },
+      { path: 'products', title: page('Product Master'), loadComponent: () => import('./pages/products.component').then((m) => m.ProductsComponent) },
+      { path: 'products/new', title: page('Add Product'), data: { mode: 'new' }, loadComponent: () => import('./pages/product-form.component').then((m) => m.ProductFormComponent) },
+      { path: 'products/:id', title: page('View Product'), data: { mode: 'view' }, loadComponent: () => import('./pages/product-form.component').then((m) => m.ProductFormComponent) },
+      { path: 'products/:id/edit', title: page('Edit Product'), data: { mode: 'edit' }, loadComponent: () => import('./pages/product-form.component').then((m) => m.ProductFormComponent) },
+      ...masterRoutes('bangalore', 'Bangalore Master'),
+      ...masterRoutes('chennai', 'Chennai Master'),
       { path: 'customers', title: page('Customers'), loadComponent: () => import('./pages/customers.component').then((m) => m.CustomersComponent) },
       { path: 'users', title: page('User Management'), loadComponent: () => import('./pages/users.component').then((m) => m.UsersComponent) },
       { path: 'users/new', title: page('Add New User'), loadComponent: () => import('./pages/user-form.component').then((m) => m.UserFormComponent) },
       { path: 'users/:id', title: page('User Profile'), loadComponent: () => import('./pages/user-profile.component').then((m) => m.UserProfileComponent) },
       { path: 'users/:id/edit', title: page('Edit User'), loadComponent: () => import('./pages/user-form.component').then((m) => m.UserFormComponent) },
       { path: 'roles', title: page('Role Management'), loadComponent: () => import('./pages/roles.component').then((m) => m.RolesComponent) },
+      { path: 'roles/admins/new', title: page('Add Admin Account'), data: { adminOnly: true }, loadComponent: () => import('./pages/user-form.component').then((m) => m.UserFormComponent) },
+      { path: 'roles/admins/:id/edit', title: page('Edit Admin Account'), data: { adminOnly: true }, loadComponent: () => import('./pages/user-form.component').then((m) => m.UserFormComponent) },
       { path: 'roles/new', title: page('Add New Role'), data: { mode: 'new' }, loadComponent: () => import('./pages/role-form.component').then((m) => m.RoleFormComponent) },
       { path: 'roles/:id', title: page('View Role'), data: { mode: 'view' }, loadComponent: () => import('./pages/role-form.component').then((m) => m.RoleFormComponent) },
       { path: 'roles/:id/edit', title: page('Edit Role'), data: { mode: 'edit' }, loadComponent: () => import('./pages/role-form.component').then((m) => m.RoleFormComponent) },
-      { path: 'categories', redirectTo: 'collections' },
-      { path: 'collections', title: page('Collection Management'), loadComponent: () => import('./pages/categories.component').then((m) => m.CategoriesComponent) },
+      { path: 'categories', title: page('Category Management'), loadComponent: () => import('./pages/categories.component').then((m) => m.CategoriesComponent) },
       { path: 'orders', title: page('Order Management'), loadComponent: () => import('./pages/orders.component').then((m) => m.AdminOrdersComponent) },
       { path: 'returns', title: page('Returns & Refunds'), loadComponent: () => import('./pages/returns.component').then((m) => m.AdminReturnsComponent) },
       { path: 'returns/:id', title: page('Return Request'), loadComponent: () => import('./pages/return-detail.component').then((m) => m.AdminReturnDetailComponent) },
@@ -30,7 +66,8 @@ export const ADMIN_ROUTES: Routes = [
       { path: 'inventory', title: page('Inventory'), loadComponent: () => import('./pages/inventory.component').then((m) => m.InventoryComponent) },
       { path: 'reports', title: page('Reports'), loadComponent: () => import('./pages/reports.component').then((m) => m.ReportsComponent) },
       { path: 'settings', title: page('Settings'), loadComponent: () => import('./pages/settings.component').then((m) => m.SettingsComponent) },
+      { path: 'no-access', title: page('No Access'), loadComponent: () => import('./pages/no-access.component').then((m) => m.NoAccessComponent) },
       { path: '**', redirectTo: '' },
-    ],
+    ].map(protect),
   },
 ];

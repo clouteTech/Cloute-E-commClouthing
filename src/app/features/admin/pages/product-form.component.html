@@ -11,7 +11,7 @@
       <p class="mt-1 text-sm text-muted">{{ categoryName() }}</p>
     </div>
     <div class="flex flex-wrap items-center gap-3">
-      <a class="btn-outline !py-2" [routerLink]="['/admin/products', id(), 'edit']" data-testid="view-edit">Edit product</a>
+      @if (access.can('products:edit')) { <a class="btn-outline !py-2" [routerLink]="['/admin/products', id(), 'edit']" data-testid="view-edit">Edit product</a> }
     </div>
   </div>
 

@@ -21,7 +21,7 @@
       @if (showError('email')) { <span class="field-error block font-normal">Enter a valid email address.</span> }
     </label>
     <label class="block font-semibold">Mobile number
-      <input class="field mt-1 font-normal" type="tel" formControlName="mobile" autocomplete="tel" placeholder="+91 90000 01234" [attr.aria-invalid]="showError('mobile')" />
+      <input class="field mt-1 font-normal" appMobileInput formControlName="mobile" autocomplete="tel" placeholder="10-digit mobile number" [attr.aria-invalid]="showError('mobile')" />
       @if (showError('mobile')) { <span class="field-error block font-normal">Enter a valid 10-digit Indian mobile number.</span> }
     </label>
     <div class="grid gap-4 sm:grid-cols-2">

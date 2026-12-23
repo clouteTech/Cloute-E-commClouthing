@@ -1,7 +1,6 @@
 /**
- * Frontend-only demo mode. While true, no request reaches a server: products come from
- * core/data and every other /api call is answered in the browser by demo-api.interceptor.ts.
- * Set to false to use the backend in /server again.
+ * On by default: mobile OTP login, guest checkout and browser-stored invoices.
+ * `npm run start:admin` swaps in demo-mode.backend.ts (see angular.json).
  */
 export const DEMO_MODE: boolean = true;
 

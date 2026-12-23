@@ -1,3 +1,4 @@
+import { PermissionService } from '../../../core/accounts/permission.service';
 import { DatePipe } from '@angular/common';
 import { Component, computed, inject, input, output, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
@@ -30,7 +31,7 @@ import { StatusBadgeComponent } from './status-badge.component';
         }
       </ul>
       <p class="mt-3 flex justify-between font-bold"><span>Total</span><span>{{ order().summary.total | rupees }}</span></p>
-      @if (editable()) {
+      @if (editable() && access.can('invoices:view')) {
         <section class="mt-4 border-t border-line pt-3 text-sm" aria-label="Invoice">
           <h3 class="font-semibold">Invoice</h3>
           @if (invoice(); as issued) {
@@ -42,19 +43,22 @@ import { StatusBadgeComponent } from './status-badge.component';
           } @else {
             <p class="mt-1 text-muted">{{ order().cancelledAt ? 'No invoice was generated for this cancelled order.' : 'No invoice has been generated yet. Opening it generates it.' }}</p>
           }
-          @if (invoice() || !order().cancelledAt) {
+          @if (invoice() || (!order().cancelledAt && access.can('invoices:create'))) {
             <div class="mt-3 flex flex-wrap gap-2">
               <a [routerLink]="['/invoice', order().id]" class="btn-cancel">{{ invoice() ? 'View invoice' : 'Generate and view invoice' }}</a>
-              <button type="button" class="btn-cancel disabled:opacity-60" [disabled]="busy()" (click)="download()">{{ busy() ? 'Preparing PDF…' : 'Download invoice PDF' }}</button>
+              @if (access.can('invoices.download')) { <button type="button" class="btn-cancel disabled:opacity-60" [disabled]="busy()" (click)="download()">{{ busy() ? 'Preparing PDF…' : 'Download invoice PDF' }}</button> }
             </div>
           }
         </section>
+      }
+      @if (editable() && access.can('orders:edit')) {
         <app-order-date-editor [order]="order()" (changed)="changed.emit($event)" />
       }
     </app-modal>
   `,
 })
 export class OrderDetailComponent {
+  protected readonly access = inject(PermissionService);
   readonly order = input.required<Order>();
   readonly closed = output<void>();
   readonly changed = output<Order>();

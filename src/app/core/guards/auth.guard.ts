@@ -25,15 +25,26 @@ export const checkoutGuard: CanActivateFn = (route, state) => {
   return router.createUrlTree(['/checkout/verify']);
 };
 
+/** Screens that only work in demo mode; with the backend they lead to checkout, which asks for a login. */
+export const demoOnlyGuard: CanActivateFn = () => DEMO_MODE || inject(Router).createUrlTree(['/checkout']);
+
 /** Administrators only. The API enforces the same rule; this keeps others out of the screens. */
 export const adminGuard: CanActivateFn = async (_route, state) => {
   const auth = inject(AuthService);
   const router = inject(Router);
   const toast = inject(ToastService);
-  if (!(await auth.verify())) return router.createUrlTree(['/login'], { queryParams: { returnUrl: state.url } });
+  if (!(await auth.verify())) return router.createUrlTree(['/admin/login'], { queryParams: { returnUrl: state.url } });
   if (auth.user()?.role === 'admin') return true;
   toast.error('Administrator access is required');
   return router.createUrlTree(['/']);
+};
+
+/** The admin login page: a signed-in admin goes straight to the console, a customer to the store. */
+export const adminGuestGuard: CanActivateFn = () => {
+  const router = inject(Router);
+  const auth = inject(AuthService);
+  if (!auth.check()) return true;
+  return router.createUrlTree([auth.user()?.role === 'admin' ? '/admin' : '/']);
 };
 
 /** Keeps signed-in users away from the login and register pages. */

@@ -1,3 +1,4 @@
+import { PermissionService } from '../../../core/accounts/permission.service';
 import { Component, OnInit, computed, inject, input, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { AbstractControl, FormControl, FormGroup, ReactiveFormsModule, ValidationErrors, Validators } from '@angular/forms';
@@ -76,13 +77,14 @@ const wholeNumber = (control: AbstractControl): ValidationErrors | null =>
             <a class="btn-cancel" [routerLink]="['/admin/masters', city()]">Cancel</a>
           </div>
         } @else {
-          <a class="btn-primary !rounded-lg" [routerLink]="['/admin/masters', city(), id(), 'edit']">Edit Pincode</a>
+          @if (access.can('settings:edit')) { <a class="btn-primary !rounded-lg" [routerLink]="['/admin/masters', city(), id(), 'edit']">Edit Pincode</a> }
         }
       </form>
     }
   `,
 })
 export class MasterFormComponent implements OnInit {
+  protected readonly access = inject(PermissionService);
   /** Route data: bangalore or chennai. */
   readonly city = input.required<MasterCity>();
   /** Route parameter. Absent when adding. */

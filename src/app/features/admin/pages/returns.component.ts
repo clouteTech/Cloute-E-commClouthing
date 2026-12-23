@@ -1,3 +1,4 @@
+import { PermissionService } from '../../../core/accounts/permission.service';
 import { DatePipe, CurrencyPipe } from '@angular/common';
 import { Component, computed, effect, inject, signal, untracked } from '@angular/core';
 import { FormsModule } from '@angular/forms';
@@ -63,7 +64,7 @@ const STATUSES = [
                 <td><span class="inline-block whitespace-nowrap rounded-md px-2 py-1 text-xs font-semibold" [class]="badge(r.status)">{{ r.status }}</span></td>
                 <td class="whitespace-nowrap text-right"><span class="inline-flex flex-wrap justify-end gap-1">
                   <a [routerLink]="[r.id]" class="btn-cancel !px-3 !py-1.5">View</a>
-                  @if (canDecide(r)) {
+                  @if (canDecide(r) && access.can('returns:edit') && access.can('returns.approve')) {
                     <button type="button" class="btn-cancel !px-3 !py-1.5 !text-green-700" (click)="ask(r, { kind: 'approve' })">Approve</button>
                     <button type="button" class="btn-cancel !px-3 !py-1.5 !text-red-700" (click)="ask(r, { kind: 'reject' })">Reject</button>
                   }
@@ -91,6 +92,7 @@ const STATUSES = [
   `,
 })
 export class AdminReturnsComponent {
+  protected readonly access = inject(PermissionService);
   protected readonly store = inject(AdminReturnsStore);
   protected readonly statuses = STATUSES;
   protected readonly q = signal('');

@@ -1,3 +1,4 @@
+import { PermissionService } from '../../../core/accounts/permission.service';
 import { Component, computed, inject } from '@angular/core';
 import { LucideDownload } from '@lucide/angular';
 import { PageHeaderComponent } from '../components/page-header.component';
@@ -11,7 +12,7 @@ import { monthKey } from '../data/month.utils';
   imports: [LucideDownload, PageHeaderComponent, RupeesPipe],
   template: `
     <app-page-header heading="Reports" [subtitle]="data.useSampleOrders() ? 'Monthly sales in the dashboard date range, from sample orders.' : 'Monthly sales in the dashboard date range, from real store orders.'">
-      <button type="button" class="btn-primary !rounded-lg disabled:opacity-50" [disabled]="!rows().length" (click)="download()">
+      <button type="button" class="btn-primary !rounded-lg disabled:opacity-50" [disabled]="!rows().length || !access.can('reports.export')" [title]="access.can('reports.export') ? '' : 'Your role cannot export reports'" (click)="download()">
         <svg lucideDownload [size]="16"></svg>Download CSV
       </button>
     </app-page-header>
@@ -30,6 +31,7 @@ import { monthKey } from '../data/month.utils';
   `,
 })
 export class ReportsComponent {
+  protected readonly access = inject(PermissionService);
   protected readonly data = inject(AdminDataService);
   /** One row for each month in the dashboard date range that has orders, newest first. */
   protected readonly rows = computed(() => {

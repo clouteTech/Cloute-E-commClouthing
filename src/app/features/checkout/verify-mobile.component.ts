@@ -6,11 +6,12 @@ import { MobileVerificationService } from '../../core/services/mobile-verificati
 import { ToastService } from '../../core/services/toast.service';
 import { MOBILE_PATTERN, normalizeMobile } from '../../core/utils/validators';
 import { OtpVerifyComponent } from '../../shared/components/otp-verify/otp-verify.component';
+import { MobileInputDirective } from '../../shared/directives/mobile-input.directive';
 
 /** Guest checkout: mobile number, then OTP, then payment. No email or password is asked. */
 @Component({
   selector: 'app-verify-mobile',
-  imports: [ReactiveFormsModule, RouterLink, OtpVerifyComponent],
+  imports: [ReactiveFormsModule, RouterLink, OtpVerifyComponent, MobileInputDirective],
   templateUrl: './verify-mobile.component.html',
 })
 export class VerifyMobileComponent {

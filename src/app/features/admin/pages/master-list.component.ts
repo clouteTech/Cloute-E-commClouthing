@@ -1,3 +1,4 @@
+import { PermissionService } from '../../../core/accounts/permission.service';
 import { Component, OnInit, computed, inject, input, linkedSignal, signal, viewChild } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { LucideEye, LucidePencil, LucidePlus, LucideSearch, LucideTrash2 } from '@lucide/angular';
@@ -17,7 +18,7 @@ const PAGE_SIZE = 25;
   template: `
     <app-flash-banner [message]="flash()" />
     <app-page-header eyebrow="Masters" [heading]="info().title" [subtitle]="'Pincodes ' + info().city + ' delivers to, with distance and delivery days. Customers see dates calculated from these.'">
-      <a class="btn-primary !rounded-lg" [routerLink]="['/admin/masters', city(), 'new']" data-testid="add-location"><svg lucidePlus [size]="16"></svg>Add Pincode</a>
+      @if (access.can('settings:edit')) { <a class="btn-primary !rounded-lg" [routerLink]="['/admin/masters', city(), 'new']" data-testid="add-location"><svg lucidePlus [size]="16"></svg>Add Pincode</a> }
     </app-page-header>
 
     <dl class="admin-card mb-4 grid grid-cols-3 gap-3">
@@ -57,8 +58,8 @@ const PAGE_SIZE = 25;
                 <td><span class="badge" [class.badge-off]="row.status !== 'active'">{{ row.status === 'active' ? 'Active' : 'Inactive' }}</span></td>
                 <td class="whitespace-nowrap">
                   <a class="icon-btn" [routerLink]="['/admin/masters', city(), row.id]" [attr.aria-label]="'View ' + row.pincode" title="View"><svg lucideEye [size]="17"></svg></a>
-                  <a class="icon-btn" [routerLink]="['/admin/masters', city(), row.id, 'edit']" [attr.aria-label]="'Edit ' + row.pincode" title="Edit" [attr.data-testid]="'edit-' + row.pincode"><svg lucidePencil [size]="16"></svg></a>
-                  <button type="button" class="icon-btn" [attr.aria-label]="'Delete ' + row.pincode" title="Delete" [attr.data-testid]="'delete-' + row.pincode" (click)="askDelete(row)"><svg lucideTrash2 [size]="16"></svg></button>
+                  @if (access.can('settings:edit')) { <a class="icon-btn" [routerLink]="['/admin/masters', city(), row.id, 'edit']" [attr.aria-label]="'Edit ' + row.pincode" title="Edit" [attr.data-testid]="'edit-' + row.pincode"><svg lucidePencil [size]="16"></svg></a> }
+                  @if (access.can('settings:edit')) { <button type="button" class="icon-btn" [attr.aria-label]="'Delete ' + row.pincode" title="Delete" [attr.data-testid]="'delete-' + row.pincode" (click)="askDelete(row)"><svg lucideTrash2 [size]="16"></svg></button> }
                 </td>
               </tr>
             } @empty {
@@ -88,6 +89,7 @@ const PAGE_SIZE = 25;
   `,
 })
 export class MasterListComponent implements OnInit {
+  protected readonly access = inject(PermissionService);
   /** Route data: bangalore or chennai. */
   readonly city = input.required<MasterCity>();
 

@@ -53,6 +53,12 @@
               ],
               "outputHashing": "all"
             },
+            "backend": {
+              "optimization": false,
+              "extractLicenses": false,
+              "sourceMap": true,
+              "fileReplacements": [{ "replace": "src/app/core/demo/demo-mode.ts", "with": "src/app/core/demo/demo-mode.backend.ts" }]
+            },
             "development": {
               "optimization": false,
               "extractLicenses": false,
@@ -69,6 +75,9 @@
           "configurations": {
             "production": {
               "buildTarget": "cloute-ecommerce:build:production"
+            },
+            "backend": {
+              "buildTarget": "cloute-ecommerce:build:backend"
             },
             "development": {
               "buildTarget": "cloute-ecommerce:build:development"

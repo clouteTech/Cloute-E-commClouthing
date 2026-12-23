@@ -161,6 +161,8 @@ export async function buildInvoicePdf(invoice: Invoice): Promise<jsPDF> {
     `Order date: ${date(invoice.orderDate)}`,
     `Payment: ${invoice.payment.method}`,
     `Pay status: ${invoice.payment.status}`,
+    t.totalTax ? `Place of supply: ${invoice.placeOfSupply}` : '',
+    customer.code ? `Customer ID: ${customer.code}` : '',
     invoice.orderStatus ? `Order status: ${invoice.orderStatus}` : '',
     invoice.deliveryStatus ? `Delivery: ${invoice.deliveryStatus}` : '',
   ].filter(Boolean);
@@ -187,7 +189,7 @@ export async function buildInvoicePdf(invoice: Invoice): Promise<jsPDF> {
     head: [['', 'Product', 'Unit Price', 'Quantity', 'Total']],
     body: invoice.lines.map((l) => [
       '',
-      [l.name, l.variant, productMeta(l)].filter(Boolean).join('\n'),
+      [l.name, l.variant, productMeta(l), t.totalTax ? `GST ${l.gstRate}%: ${formatInr(l.tax)}` : ''].filter(Boolean).join('\n'),
       formatInr(paidPrice(l)) + (l.discount ? `\nMRP ${formatInr(l.unitPrice)}` : ''),
       String(l.quantity),
       formatInr(l.total),
@@ -234,6 +236,19 @@ export async function buildInvoicePdf(invoice: Invoice): Promise<jsPDF> {
       ...(t.totalTax ? [] : [[{ content: 'Inclusive of all taxes.', colSpan: 2, styles: { fontSize: 8, textColor: MUTED, halign: 'right' as const } }]]),
     ],
   });
+
+  if (t.gstSummary.length) {
+    autoTable(doc, {
+      startY: afterTable() + 5,
+      margin: { top: 22, left: MARGIN, right: MARGIN, bottom: 18 },
+      theme: 'grid',
+      rowPageBreak: 'avoid',
+      styles: { font: FONT, fontSize: 8.5, textColor: INK, lineColor: LINE, lineWidth: 0.2, cellPadding: 1.6, halign: 'right' },
+      headStyles: { fillColor: TINT, textColor: INK, fontStyle: 'bold' },
+      head: [['GST Rate', 'Taxable Value', 'CGST', 'SGST', 'IGST', 'Total GST']],
+      body: t.gstSummary.map((r) => [`${r.rate}%`, formatInr(r.taxableValue), formatInr(r.cgst), formatInr(r.sgst), formatInr(r.igst), formatInr(r.tax)]),
+    });
+  }
 
   // ---- Payment, terms, thank-you (kept together; moves to a new page if it will not fit)
   let at = afterTable() + 8;

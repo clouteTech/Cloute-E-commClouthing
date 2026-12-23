@@ -1,3 +1,4 @@
+import { PermissionService } from '../../../core/accounts/permission.service';
 import { Injectable, computed, inject } from '@angular/core';
 import { AuthService } from '../../../core/services/auth.service';
 import { AdminOrdersStore } from './admin-orders.store';
@@ -11,6 +12,7 @@ export class AdminDataService {
   private readonly analytics = inject(AnalyticsStore);
   private readonly orderStore = inject(AdminOrdersStore);
   private readonly auth = inject(AuthService);
+  private readonly permissions = inject(PermissionService);
   readonly catalogue = inject(ProductService);
   readonly users = inject(UserStore).users;
 
@@ -18,7 +20,7 @@ export class AdminDataService {
   readonly profile = computed(() => ({
     name: this.auth.user()?.name || 'Admin',
     firstName: this.auth.firstName() || 'Admin',
-    role: 'Administrator',
+    role: this.permissions.roleName(),
   }));
 
   readonly useSampleOrders = this.analytics.sample;

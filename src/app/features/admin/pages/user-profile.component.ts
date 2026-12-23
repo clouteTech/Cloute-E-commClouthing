@@ -1,34 +1,19 @@
-import { DatePipe } from '@angular/common';
-import { Component, computed, inject, input, viewChild } from '@angular/core';
-import { Router, RouterLink } from '@angular/router';
+import { Component, computed, inject, input } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { LucideArrowLeft } from '@lucide/angular';
-import { AvatarComponent } from '../components/avatar.component';
-import { ConfirmDialogComponent } from '../components/confirm-dialog.component';
-import { AdminUser } from '../data/admin.model';
-import { FlashService } from '../data/flash.service';
-import { UserStore } from '../data/user.store';
+import { UserManagementService } from '../../../core/accounts/user-management.service';
+import { UserDetailsComponent } from '../components/user-details.component';
 
 @Component({
   selector: 'app-user-profile',
-  imports: [AvatarComponent, ConfirmDialogComponent, DatePipe, LucideArrowLeft, RouterLink],
+  imports: [LucideArrowLeft, RouterLink, UserDetailsComponent],
   templateUrl: './user-profile.component.html',
 })
 export class UserProfileComponent {
   readonly id = input.required<string>();
-
-  private readonly store = inject(UserStore);
-  private readonly router = inject(Router);
-  private readonly flash = inject(FlashService);
-
-  protected readonly user = computed(() => this.store.getById(this.id()));
-  private readonly dialog = viewChild(ConfirmDialogComponent);
-
-  protected askDelete(): void {
-    this.dialog()?.open();
-  }
-
-  protected remove(user: AdminUser): void {
-    this.flash.set({ title: `${user.name} was deleted.` });
-    void this.router.navigate(['/admin/users']).then(() => this.store.remove(user.id));
-  }
+  private readonly users = inject(UserManagementService);
+  protected readonly editable = computed(() => {
+    const account = this.users.getById(this.id());
+    return !!account && this.users.canEdit(account);
+  });
 }
