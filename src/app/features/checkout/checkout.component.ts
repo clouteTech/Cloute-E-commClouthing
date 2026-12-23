@@ -1,4 +1,4 @@
-import { CurrencyPipe, DatePipe } from '@angular/common';
+import { CurrencyPipe } from '@angular/common';
 import { Component, effect, inject, signal, untracked } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -9,7 +9,6 @@ import { MobileVerificationService } from '../../core/services/mobile-verificati
 import { CartService } from '../../core/services/cart.service';
 import { DeliveryService } from '../../core/services/delivery.service';
 import { OrderService } from '../../core/services/order.service';
-import { ProductService } from '../../core/services/product.service';
 import { ToastService } from '../../core/services/toast.service';
 import { EMAIL_PATTERN } from '../../core/utils/validators';
 import { PriceSummaryComponent } from '../../shared/components/price-summary/price-summary.component';
@@ -18,7 +17,7 @@ const required = [Validators.required, Validators.pattern(/\S/)];
 
 @Component({
   selector: 'app-checkout',
-  imports: [CurrencyPipe, DatePipe, ReactiveFormsModule, RouterLink, PriceSummaryComponent],
+  imports: [CurrencyPipe, ReactiveFormsModule, RouterLink, PriceSummaryComponent],
   templateUrl: './checkout.component.html',
 })
 export class CheckoutComponent {
@@ -29,7 +28,6 @@ export class CheckoutComponent {
   protected readonly auth = inject(AuthService);
   protected readonly verification = inject(MobileVerificationService);
   protected readonly delivery = inject(DeliveryService);
-  private readonly catalogue = inject(ProductService);
   protected readonly placing = signal(false);
 
   /** Id of the saved address filling the form, or null for a new one. */
@@ -117,22 +115,14 @@ export class CheckoutComponent {
     }
     this.placing.set(true);
     try {
-      // Availability may have changed since the page opened (an administrator can make a product Inactive at any time).
-      await this.catalogue.refresh(true);
-      if (this.cart.hasUnavailable()) {
-        this.toast.error('Some items in your bag are out of stock. Remove them to continue.');
-        return;
-      }
       const value = this.form.getRawValue();
-      // Always asked again, so the date shown is the one the Masters give right now.
-      const quote = await this.delivery.check(value.pincode);
+      const quote = this.delivery.quote()?.pincode === value.pincode ? this.delivery.quote() : await this.delivery.check(value.pincode);
       if (!quote?.serviceable) {
         this.toast.error(quote?.message ?? 'Check the delivery pincode');
         return;
       }
       const order = await this.orders.place({ id: this.addressId() ?? '', ...value }, this.payment());
       if (order) await this.router.navigate(['/order-confirmation', order.id]);
-      else await this.catalogue.refresh(true); // a refused order is usually stock or availability: show the latest
     } finally {
       this.placing.set(false);
     }

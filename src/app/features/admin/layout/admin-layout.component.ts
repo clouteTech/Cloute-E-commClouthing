@@ -3,7 +3,7 @@ import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import {
   LucideChartColumn, LucideClipboardList, LucideCreditCard, LucideDynamicIcon, LucideLayoutDashboard, LucideLayoutGrid,
-  LucideBuilding2, LucideChevronDown, LucideHouse, LucideLogOut, LucideMapPin, LucidePackage, LucideSlidersHorizontal, LucideUndo2, LucideUsers, LucideUsersRound,
+  LucideHouse, LucideLogOut, LucidePackage, LucideSlidersHorizontal, LucideUndo2, LucideUsers, LucideUsersRound,
 } from '@lucide/angular';
 import { filter, map } from 'rxjs';
 import { AuthService } from '../../../core/services/auth.service';
@@ -13,7 +13,7 @@ import { AdminTopbarComponent } from './admin-topbar.component';
 
 @Component({
   selector: 'app-admin-layout',
-  imports: [AdminTopbarComponent, LucideChevronDown, LucideDynamicIcon, LucideLogOut, RouterLink, RouterLinkActive, RouterOutlet],
+  imports: [AdminTopbarComponent, LucideDynamicIcon, LucideLogOut, RouterLink, RouterLinkActive, RouterOutlet],
   templateUrl: './admin-layout.component.html',
   host: { class: 'block min-h-dvh bg-page text-ink', '(keydown.escape)': 'menuOpen.set(false)' },
 })
@@ -39,18 +39,6 @@ export class AdminLayoutComponent {
     { path: '/admin/settings', label: 'Settings', icon: LucideSlidersHorizontal },
   ];
 
-  /** The Masters menu: a main item with two pages under it. */
-  protected readonly masters = {
-    label: 'Masters',
-    icon: LucideMapPin,
-    children: [
-      { path: '/admin/masters/bangalore', label: 'Bangalore Master', icon: LucideBuilding2 },
-      { path: '/admin/masters/chennai', label: 'Chennai Master', icon: LucideBuilding2 },
-    ],
-  };
-  /** Closed by hand; always open while one of its pages is showing. */
-  private readonly mastersToggled = signal(false);
-
   private readonly url = toSignal(
     this.router.events.pipe(
       filter((event) => event instanceof NavigationEnd),
@@ -59,12 +47,6 @@ export class AdminLayoutComponent {
     { initialValue: this.router.url },
   );
   /** Dashboard stays highlighted on both of its views. */
-  protected readonly onMasters = computed(() => this.url().startsWith('/admin/masters'));
-  protected readonly mastersOpen = computed(() => this.onMasters() || this.mastersToggled());
-  protected toggleMasters(): void {
-    this.mastersToggled.update((open) => !open);
-  }
-
   protected readonly onDashboard = computed(() => /^\/admin(\/graph)?\/?([?#]|$)/.test(this.url()));
 
   constructor() {

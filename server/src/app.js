@@ -3,26 +3,22 @@ import { createServer } from 'node:http';
 import { join } from 'node:path';
 import { createLoginLimiter } from './auth.js';
 import { createCatalogue } from './catalogue.js';
-import { seedDeliveryLocations } from './delivery.js';
 import { SERVER_ROOT, config } from './config.js';
 import { HttpError, send } from './http.js';
 import { accountRoutes } from './routes/account.js';
 import { invoiceRoutes } from './routes/invoices.js';
-import { masterRoutes } from './routes/masters.js';
 import { orderRoutes } from './routes/orders.js';
 import { productRoutes } from './routes/products.js';
 import { returnRoutes } from './routes/returns.js';
 import { serveStatic } from './static.js';
 
 export function createApp(db, products = JSON.parse(readFileSync(join(SERVER_ROOT, 'data/catalogue.json'), 'utf8'))) {
-  seedDeliveryLocations(db);
   const { map: catalogue, reload: reloadCatalogue } = createCatalogue(db, products);
   const context = { db, catalogue, reloadCatalogue, limiter: createLoginLimiter() };
   const routes = [
     ['GET', '/api/health', (req, res) => send(res, 200, { status: 'ok' })],
     ...accountRoutes(context),
     ...productRoutes(context),
-    ...masterRoutes(context),
     ...orderRoutes(context),
     ...invoiceRoutes(context),
     ...returnRoutes(context),

@@ -23,19 +23,19 @@ export function productRoutes({ db, catalogue, reloadCatalogue }) {
     ['GET', '/api/products/:id', (req, res, { id }) => send(res, 200, publicProduct(find(id)))],
     ['POST', '/api/admin/products', async (req, res) => {
       admin(req);
-      const { data, stock, sold, status } = productInput(await readJson(req, BODY_LIMIT));
+      const { data, stock } = productInput(await readJson(req, BODY_LIMIT));
       const id = newProductId(data.name, (candidate) => catalogue.has(candidate));
-      db.prepare('INSERT INTO products (id, data_json, stock, status, sold, updated_at) VALUES (?, ?, ?, ?, ?, ?)')
-        .run(id, JSON.stringify({ ...data, id, reviews: 0 }), stock, status, sold, new Date().toISOString());
+      db.prepare('INSERT INTO products (id, data_json, stock, updated_at) VALUES (?, ?, ?, ?)')
+        .run(id, JSON.stringify({ ...data, id, rating: 0, reviews: 0 }), stock, new Date().toISOString());
       reloadCatalogue();
       send(res, 201, publicProduct(find(id)));
     }],
     ['PUT', '/api/admin/products/:id', async (req, res, { id }) => {
       admin(req);
-      const { stock: _stock, status: _status, sold: _sold, available: _available, discount: _discount, updatedAt: _updatedAt, ...current } = find(id);
-      const { data, stock, sold, status } = productInput(await readJson(req, BODY_LIMIT), current);
-      db.prepare('UPDATE products SET data_json = ?, stock = ?, status = ?, sold = ?, updated_at = ? WHERE id = ?')
-        .run(JSON.stringify(data), stock, status, sold, new Date().toISOString(), id);
+      const { stock: _stock, updatedAt: _updatedAt, ...current } = find(id);
+      const { data, stock } = productInput(await readJson(req, BODY_LIMIT), current);
+      db.prepare('UPDATE products SET data_json = ?, stock = ?, updated_at = ? WHERE id = ?')
+        .run(JSON.stringify(data), stock, new Date().toISOString(), id);
       reloadCatalogue();
       send(res, 200, publicProduct(find(id)));
     }],
