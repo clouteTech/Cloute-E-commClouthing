@@ -1,24 +1,35 @@
-<section class="relative overflow-hidden rounded-3xl bg-section" aria-labelledby="hero-title">
-  <div class="pointer-events-none absolute -right-24 -top-24 size-[420px] rounded-full bg-accent/20 blur-3xl" aria-hidden="true"></div>
-  <div class="relative grid items-center gap-8 px-5 py-10 sm:px-10 lg:grid-cols-[1fr_1.15fr] lg:py-0">
-    <div class="lg:py-14">
-      <p class="inline-flex items-center gap-3 text-xs font-semibold tracking-[0.2em] text-primary">NEW COLLECTION <span class="h-px w-10 bg-accent"></span></p>
-      <h1 id="hero-title" class="mt-4 font-display text-4xl font-bold leading-[1.1] sm:text-5xl lg:text-6xl">Elegance Begins With You</h1>
-      <p class="mt-4 max-w-md text-base leading-7 text-muted sm:text-lg">Discover Beautiful Women's Fashion &amp; Jewellery Collections.</p>
-      <div class="mt-7 flex flex-wrap gap-3">
-        <a routerLink="/shop" class="btn-primary px-7 !py-3.5 text-[15px]" data-testid="hero-shop">Shop Women's Fashion <svg lucideArrowRight [size]="18"></svg></a>
-        <a routerLink="/collections/jewellery" class="btn-outline bg-white/60 px-7 !py-3.5 text-[15px]" data-testid="hero-jewellery">Explore Jewellery</a>
+<section class="relative h-[680px] w-full overflow-hidden bg-ink sm:h-[760px] lg:h-[calc(100vh-113px)] lg:max-h-[860px] lg:min-h-[620px]" role="region" aria-roledescription="carousel" aria-label="Featured collections" aria-labelledby="hero-title" data-testid="hero-slider"
+         (mouseenter)="hold(true)" (mouseleave)="hold(false)" (focusin)="hold(true)" (focusout)="hold(false)">
+  @for (slide of slides; track slide.src; let i = $index) {
+    <img [src]="slide.src" [alt]="slide.alt" [attr.aria-hidden]="i !== index()" [attr.fetchpriority]="i === 0 ? 'high' : null" [attr.loading]="i === 0 ? 'eager' : 'lazy'" [attr.data-testid]="'hero-slide-' + i"
+         class="absolute inset-0 size-full object-cover transition-[opacity,transform] duration-[1400ms] ease-in-out" [class]="slide.position" [class.opacity-100]="i === index()" [class.opacity-0]="i !== index()" [class.scale-[1.02]]="i === index()" />
+  }
+  <div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/75 via-black/25 to-transparent transition-opacity duration-700 lg:bg-gradient-to-r lg:from-black/70 lg:via-black/30 lg:to-transparent" [class.lg:opacity-0]="slides[index()].right"></div>
+  <div class="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-700 lg:bg-gradient-to-l lg:from-black/70 lg:via-black/30 lg:to-transparent" [class.lg:opacity-100]="slides[index()].right"></div>
+
+  <div class="container-page relative flex h-full items-end pb-14 transition-all lg:items-center lg:pb-0" [class.lg:justify-end]="slides[index()].right">
+    <div class="max-w-xl text-white lg:max-w-[48%]">
+      <p class="inline-flex items-center gap-3 text-xs font-semibold tracking-[0.2em] text-white/90">NEW COLLECTION <span class="h-px w-10 bg-accent"></span></p>
+      <h1 id="hero-title" class="mt-4 font-display text-3xl font-bold leading-[1.1] sm:text-5xl lg:text-6xl">Elegance Begins With You</h1>
+      <div class="relative mt-4 h-[52px] sm:h-14" aria-live="off">
+        @for (slide of slides; track slide.src; let i = $index) {
+          <p class="absolute inset-0 text-base leading-7 text-white/85 transition-opacity duration-700 sm:text-lg" [class.opacity-100]="i === index()" [class.opacity-0]="i !== index()">
+            <span class="font-semibold text-white">{{ slide.eyebrow }}</span> &middot; {{ slide.title }}
+          </p>
+        }
       </div>
-      <ul class="mt-7 flex flex-wrap gap-x-6 gap-y-1 text-sm text-muted">
-        <li>Dresses &amp; Gowns</li><li>Sarees</li><li>Kurta Sets</li><li>Winter Wear</li><li>Jewellery</li>
-      </ul>
+      <div class="mt-6 flex flex-wrap gap-3">
+        <a routerLink="/shop" class="btn-primary px-7 !py-3.5 text-[15px]" data-testid="hero-shop">Shop Women's Fashion <svg lucideArrowRight [size]="18"></svg></a>
+        <a [routerLink]="slides[index()].link" class="inline-flex items-center justify-center gap-2 rounded-full border border-white/80 bg-white/10 px-7 py-3.5 text-[15px] font-semibold text-white backdrop-blur transition hover:bg-white hover:text-ink" data-testid="hero-jewellery">Explore {{ slides[index()].eyebrow }}</a>
+      </div>
     </div>
-    <div class="grid h-[340px] grid-cols-2 gap-3 sm:h-[460px] sm:grid-cols-3 lg:h-[560px] lg:gap-4 lg:py-6">
-      @for (photo of photos; track photo.src) {
-        <div class="overflow-hidden rounded-2xl bg-white shadow-lg ring-1 ring-line" [class]="photo.class">
-          <img [src]="photo.src" [alt]="photo.alt" width="600" height="800" fetchpriority="high" class="size-full object-cover object-top" />
-        </div>
-      }
-    </div>
+  </div>
+
+  <button type="button" class="absolute left-3 top-1/3 grid size-11 lg:top-1/2 -translate-y-1/2 place-items-center rounded-full bg-white/80 text-ink shadow transition hover:bg-white sm:left-6" aria-label="Previous slide" data-testid="hero-prev" (click)="go(index() - 1)"><svg lucideChevronLeft [size]="22"></svg></button>
+  <button type="button" class="absolute right-3 top-1/3 grid size-11 lg:top-1/2 -translate-y-1/2 place-items-center rounded-full bg-white/80 text-ink shadow transition hover:bg-white sm:right-6" aria-label="Next slide" data-testid="hero-next" (click)="go(index() + 1)"><svg lucideChevronRight [size]="22"></svg></button>
+  <div class="absolute inset-x-0 bottom-5 flex justify-center gap-2" role="tablist" aria-label="Choose slide">
+    @for (slide of slides; track slide.src; let i = $index) {
+      <button type="button" role="tab" class="h-2 rounded-full transition-all" [class]="i === index() ? 'w-8 bg-white' : 'w-2 bg-white/55 hover:bg-white/80'" [attr.aria-selected]="i === index()" [attr.aria-label]="'Go to slide ' + (i + 1)" [attr.data-testid]="'hero-dot-' + i" (click)="go(i)"></button>
+    }
   </div>
 </section>

@@ -2,7 +2,7 @@ import { CurrencyPipe } from '@angular/common';
 import { Component, ElementRef, computed, inject, input, linkedSignal, signal, viewChild } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { LucideHeart, LucideRotateCcw, LucideRuler, LucideShieldCheck, LucideStar, LucideTruck, LucideZoomIn } from '@lucide/angular';
-import { discountPercent } from '../../core/models/product.model';
+import { discountPercent, isAvailable } from '../../core/models/product.model';
 import { CartService, MAX_QUANTITY } from '../../core/services/cart.service';
 import { ProductService } from '../../core/services/product.service';
 import { WishlistService } from '../../core/services/wishlist.service';
@@ -67,9 +67,13 @@ export class ProductDetailsComponent {
   });
 
   protected readonly stock = computed(() => this.product()?.stock ?? MAX_QUANTITY);
-  protected readonly inStock = computed(() => this.stock() > 0);
+  /** Inactive products are Out of Stock whatever their stock count. */
+  protected readonly inStock = computed(() => {
+    const product = this.product();
+    return !product || isAvailable(product);
+  });
   protected readonly maxQuantity = computed(() => Math.max(1, Math.min(MAX_QUANTITY, this.stock())));
-  protected readonly stockLabel = computed(() => (this.stock() <= 0 ? 'Out of stock' : this.stock() <= 10 ? `Only ${this.stock()} left in stock` : 'In stock'));
+  protected readonly stockLabel = computed(() => (!this.inStock() ? 'Out of Stock' : this.stock() <= 10 ? `Only ${this.stock()} left in stock` : 'In stock'));
   protected readonly saved = computed(() => this.wishlist.has(this.id()));
   protected readonly stars = [1, 2, 3, 4, 5];
 

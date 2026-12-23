@@ -1,12 +1,13 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, computed, inject, signal } from '@angular/core';
-import { firstValueFrom } from 'rxjs';
+import { NavigationEnd, Router } from '@angular/router';
+import { filter, firstValueFrom } from 'rxjs';
 import { DEMO_MODE } from '../demo/demo-mode';
 import { CATEGORIES } from '../data/categories.data';
 import { PRODUCT_DETAILS } from '../data/product-details.data';
 import { PRODUCTS } from '../data/products.data';
 import { CategoryId } from '../models/category.model';
-import { Product } from '../models/product.model';
+import { Product, ProductStatus } from '../models/product.model';
 
 /** What the API stores and returns for a product: details are flattened onto the product. */
 export interface ProductRecord extends Omit<Product, 'details'> {
@@ -23,9 +24,15 @@ export interface ProductEdit {
   name: string;
   category: CategoryId;
   description: string;
+  /** Offer price. */
   price: number;
+  /** Actual price (MRP). */
   originalPrice: number;
   stock: number;
+  sold: number;
+  /** 1 to 5 stars. */
+  rating: number;
+  status: ProductStatus;
   badge: string;
   type: string;
   trending: boolean;
@@ -35,6 +42,8 @@ export interface ProductEdit {
   specs: { label: string; value: string }[];
   gallery: { src: string; label: string }[];
 }
+
+const REFRESH_MS = 5_000;
 
 const fromRecord = ({ gallery, sizes, colors, specs, badge, variant, ...product }: ProductRecord): Product => ({
   ...product,
@@ -49,6 +58,10 @@ const fromRecord = ({ gallery, sizes, colors, specs, badge, variant, ...product 
 @Injectable({ providedIn: 'root' })
 export class ProductService {
   private readonly http = inject(HttpClient);
+  private readonly router = inject(Router);
+  private last = 0;
+  /** Tells other tabs of this browser (the storefront while the admin edits) to reload the catalogue at once. */
+  private readonly channel = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('cloute-products') : undefined;
 
   readonly products = signal<readonly Product[]>(
     PRODUCTS.map((product) => ({ ...product, details: PRODUCT_DETAILS[product.id] })),
@@ -64,17 +77,28 @@ export class ProductService {
 
   constructor() {
     void this.refresh();
+    // Keeps what customers see in step with the admin console: Active / Inactive, stock and prices are
+    // re-read every 15 seconds, whenever the tab comes back into view and on every page change.
+    if (this.channel) this.channel.onmessage = () => void this.refresh(true);
+    if (typeof document !== 'undefined') {
+      setInterval(() => document.visibilityState === 'visible' && void this.refresh(true), REFRESH_MS);
+      document.addEventListener('visibilitychange', () => document.visibilityState === 'visible' && void this.refresh(true));
+      // Opening a product, the cart or checkout always shows the current availability.
+      this.router.events.pipe(filter((e) => e instanceof NavigationEnd)).subscribe(() => Date.now() - this.last > 2000 && void this.refresh(true));
+    }
   }
 
-  async refresh(): Promise<void> {
+  /** Re-reads the live catalogue. `quiet` (background refresh) never reports a failure. */
+  async refresh(quiet = false): Promise<void> {
     // Demo mode: the built-in catalogue is the catalogue. Nothing is requested.
     if (DEMO_MODE) return this.loaded.set(true);
+    this.last = Date.now();
     try {
       const records = await firstValueFrom(this.http.get<ProductRecord[]>('/api/products'));
       this.products.set(records.map(fromRecord));
       this.failed.set(false);
     } catch {
-      this.failed.set(true); // keep the built-in data
+      if (!quiet) this.failed.set(true); // keep the data already shown
     } finally {
       this.loaded.set(true);
     }
@@ -84,6 +108,7 @@ export class ProductService {
   async create(edit: ProductEdit): Promise<Product> {
     const saved = fromRecord(await firstValueFrom(this.http.post<ProductRecord>('/api/admin/products', edit)));
     this.products.update((all) => [...all, saved]);
+    this.channel?.postMessage('changed');
     return saved;
   }
 
@@ -91,6 +116,7 @@ export class ProductService {
   async save(id: string, edit: ProductEdit): Promise<Product> {
     const saved = fromRecord(await firstValueFrom(this.http.put<ProductRecord>(`/api/admin/products/${id}`, edit)));
     this.products.update((all) => all.map((p) => (p.id === id ? saved : p)));
+    this.channel?.postMessage('changed');
     return saved;
   }
 
@@ -98,11 +124,13 @@ export class ProductService {
   async remove(id: string): Promise<void> {
     await firstValueFrom(this.http.delete(`/api/admin/products/${id}`));
     this.products.update((all) => all.filter((p) => p.id !== id));
+    this.channel?.postMessage('changed');
   }
 
   getById(id: string): Product | undefined {
     return this.products().find((p) => p.id === id);
   }
+
 
   categoryName(id: CategoryId): string {
     return this.categories().find((c) => c.id === id)?.name ?? id;
@@ -123,6 +151,9 @@ export function toEdit(product: Product): ProductEdit {
     price: product.price,
     originalPrice: product.originalPrice,
     stock: product.stock ?? 0,
+    sold: product.sold ?? 0,
+    rating: product.rating,
+    status: product.status ?? 'active',
     badge: d?.badge ?? '',
     type: product.type ?? '',
     trending: product.trending,
@@ -136,6 +167,7 @@ export function toEdit(product: Product): ProductEdit {
 
 /** A blank form for a new product. */
 export const emptyEdit = (): ProductEdit => ({
-  name: '', category: 'dresses-gowns', description: '', price: 0, originalPrice: 0, stock: 10, badge: '', type: '',
+  name: '', category: 'dresses-gowns', description: '', price: 0, originalPrice: 0, stock: 10, sold: 0, rating: 4,
+  status: 'active', badge: '', type: '',
   trending: false, isNew: true, sizes: ['XS', 'S', 'M', 'L', 'XL', 'XXL'], colors: [], specs: [], gallery: [],
 });

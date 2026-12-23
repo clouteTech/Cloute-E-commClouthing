@@ -9,14 +9,7 @@
   "include": [
     "src/**/*.ts"
   ],
-  // Not used by any route or screen, and they do not compile against the current models.
-  // Remove a line here once that screen is wired up again.
   "exclude": [
-    "src/**/*.spec.ts",
-    "src/app/features/admin/data/master.store.ts",
-    "src/app/features/admin/pages/master-form.component.ts",
-    "src/app/features/admin/pages/master-list.component.ts",
-    "src/app/features/admin/pages/product-form.component.ts",
-    "src/app/features/categories/**"
+    "src/**/*.spec.ts"
   ]
 }

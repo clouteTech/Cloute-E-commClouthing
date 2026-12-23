@@ -1,5 +1,5 @@
 import { Injectable, computed, effect, inject, signal, untracked } from '@angular/core';
-import { CartItem, CartLine, Product } from '../models/product.model';
+import { CartItem, CartLine, Product, isAvailable } from '../models/product.model';
 import { summarize } from '../utils/pricing';
 import { readStorage, removeStorage, writeStorage } from '../utils/storage';
 import { AuthService } from './auth.service';
@@ -30,9 +30,13 @@ export class CartService {
       return product ? [{ ...item, key: lineKey(item), product, total: product.price * item.quantity }] : [];
     }),
   );
+  /** Lines whose product has been made Inactive (or has run out) since it was added. They are not counted in the totals. */
+  readonly unavailableKeys = computed(() => new Set(this.lines().filter((l) => !isAvailable(l.product)).map((l) => l.key)));
+  readonly hasUnavailable = computed(() => this.unavailableKeys().size > 0);
+  private readonly payable = computed(() => this.lines().filter((l) => !this.unavailableKeys().has(l.key)));
   readonly totalQuantity = computed(() => this.lines().reduce((sum, line) => sum + line.quantity, 0));
-  readonly totalAmount = computed(() => this.lines().reduce((sum, line) => sum + line.total, 0));
-  readonly summary = computed(() => summarize(this.lines(), this.delivery.chargeFor(this.totalAmount())));
+  readonly totalAmount = computed(() => this.payable().reduce((sum, line) => sum + line.total, 0));
+  readonly summary = computed(() => summarize(this.payable(), this.delivery.chargeFor(this.totalAmount())));
 
   constructor() {
     // A guest's bag follows them when they log in. An account's bag is emptied on logout,
@@ -51,6 +55,11 @@ export class CartService {
 
   /** Returns the cart line key, or null when the quantity limit is already reached. */
   add(product: Product, quantity = 1, options: { size?: string; color?: string } = {}): string | null {
+    // An Inactive (or sold-out) product can never enter the bag.
+    if (!isAvailable(product)) {
+      this.toast.error(`${product.name} is out of stock`);
+      return null;
+    }
     const item = {
       productId: product.id,
       size: options.size ?? product.details?.sizes?.[0],
@@ -85,6 +94,12 @@ export class CartService {
 
   clear(): void {
     this.items.set([]);
+  }
+
+  /** Removes every line that can no longer be bought. */
+  removeUnavailable(): void {
+    const gone = this.unavailableKeys();
+    this.items.update((items) => items.filter((i) => !gone.has(lineKey(i))));
   }
 
   private restore(): CartItem[] {

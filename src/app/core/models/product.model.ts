@@ -1,5 +1,7 @@
 import { CategoryId } from './category.model';
 
+export type ProductStatus = 'active' | 'inactive';
+
 export interface Product {
   id: string;
   name: string;
@@ -20,6 +22,11 @@ export interface Product {
   type?: string;
   /** Units on the shelf; unknown while only the built-in data is shown. */
   stock?: number;
+  subcategory?: string;
+  /** Inactive products show as Out of Stock and cannot be bought. Absent in the built-in data (= active). */
+  status?: ProductStatus;
+  /** Units sold. */
+  sold?: number;
   /** Everything below is shown on the product details page only. */
   details?: ProductDetails;
 }
@@ -57,3 +64,11 @@ export interface CartLine {
 export function discountPercent(product: Product): number {
   return Math.round((1 - product.price / product.originalPrice) * 100);
 }
+
+/** Percentage between the actual price (MRP) and the offer price. */
+export const discountOf = (offerPrice: number, mrp: number): number =>
+  mrp > 0 && offerPrice > 0 && offerPrice <= mrp ? Math.round((1 - offerPrice / mrp) * 100) : 0;
+
+/** True when customers can buy the product: it is Active and has stock. An Inactive product is Out of Stock. */
+export const isAvailable = (product: Pick<Product, 'status' | 'stock'>): boolean =>
+  product.status !== 'inactive' && (product.stock ?? 1) > 0;

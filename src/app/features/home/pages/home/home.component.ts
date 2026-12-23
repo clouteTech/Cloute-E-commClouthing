@@ -13,7 +13,7 @@ import { ShoppingBenefitsComponent } from '../../components/shopping-benefits/sh
 })
 export class HomeComponent {
   protected readonly products = inject(ProductService);
-  /** Home shows a tidy two rows of each. The listing pages show everything. */
-  protected readonly featured = computed(() => this.products.trending().slice(0, 12));
-  protected readonly newest = computed(() => this.products.newArrivals().slice(0, 6));
+  /** Home shows a tidy two rows of each, latest additions first so new admin products appear at once. */
+  protected readonly featured = computed(() => [...this.products.trending()].reverse().slice(0, 12));
+  protected readonly newest = computed(() => [...this.products.newArrivals()].reverse().slice(0, 6));
 }
