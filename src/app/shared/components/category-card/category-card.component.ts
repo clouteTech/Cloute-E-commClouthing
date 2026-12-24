@@ -11,8 +11,12 @@ import { Category } from '../../../core/models/category.model';
   template: `
     @let item = category();
     <a [routerLink]="['/collections', item.id]" class="group flex h-full flex-col items-center text-center" [attr.data-testid]="'category-' + item.id">
-      <span class="block aspect-square w-full max-w-[210px] overflow-hidden rounded-full border-4 border-white bg-section shadow-[0_8px_24px_rgba(31,26,28,0.15)] transition duration-300 group-hover:-translate-y-1 group-hover:shadow-[0_14px_30px_rgba(31,26,28,0.22)]">
-        <img [src]="item.image" [alt]="item.name" loading="lazy" class="size-full rounded-full object-cover transition duration-500 group-hover:scale-110" [style.object-position]="item.id === 'jewellery' ? 'center' : 'center 15%'" />
+      <!-- Outer circle: lift and shadow. Inner circle: clip-path, which (unlike overflow + border-radius) still clips while the photo is zooming. -->
+      <span class="block aspect-square w-full max-w-[210px] rounded-full shadow-[0_8px_24px_rgba(31,26,28,0.15)] transition duration-300 group-hover:-translate-y-1 group-hover:shadow-[0_14px_30px_rgba(31,26,28,0.22)]">
+        <span class="relative block size-full overflow-hidden rounded-full border-4 border-white bg-section [clip-path:circle(50%)] [isolation:isolate]">
+          <!-- Absolute, so a portrait photo cannot stretch the square into an oval: every circle is the same size. -->
+          <img [src]="item.image" [alt]="item.name" loading="lazy" class="absolute inset-0 size-full object-cover transition duration-500 group-hover:scale-105" [class]="item.id === 'jewellery' ? 'object-center origin-center' : 'object-top origin-top'" />
+        </span>
       </span>
       <span class="mt-4 font-display text-lg font-bold leading-tight">{{ item.name }}</span>
       <span class="mt-1 grow text-sm text-muted">{{ item.description }}</span>

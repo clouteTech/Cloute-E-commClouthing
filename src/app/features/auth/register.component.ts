@@ -37,7 +37,8 @@ export class RegisterComponent {
     {
       name: this.fb.control('', [Validators.required, Validators.pattern(NOT_BLANK)]),
       email: ['', [Validators.required, Validators.pattern(EMAIL_PATTERN)]],
-      mobile: ['', Validators.pattern(MOBILE_PATTERN)],
+      // Required where customers log in by mobile OTP, so an email account can be found by its number too.
+      mobile: ['', DEMO_MODE ? [Validators.required, Validators.pattern(MOBILE_PATTERN)] : Validators.pattern(MOBILE_PATTERN)],
       password: ['', [Validators.required, Validators.minLength(8)]],
       confirm: ['', Validators.required],
     },
@@ -87,7 +88,7 @@ export class RegisterComponent {
     this.attempted.set(true);
     if (this.emailForm.invalid) return;
     const { name, email, mobile, password } = this.emailForm.getRawValue();
-    await this.create({ name, email, password, mobile });
+    await this.create({ name, email, password, mobile: normalizeMobile(mobile) });
   }
 
   private async create(registration: Registration): Promise<void> {
@@ -97,7 +98,8 @@ export class RegisterComponent {
     try {
       await this.auth.register(registration);
       this.toast.success(`Account created. Welcome, ${this.auth.firstName()}`);
-      await this.router.navigateByUrl('/');
+      // replaceUrl: Back must not return to the sign-up form of an account that now exists.
+      await this.router.navigateByUrl('/', { replaceUrl: true });
     } catch (e) {
       this.error.set(e instanceof AuthError ? e.message : 'Could not create the account. Please try again.');
     } finally {

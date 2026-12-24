@@ -16,7 +16,13 @@ import { DeliveryService } from '../../../core/services/delivery.service';
         @if (quote.serviceable) {
           <p class="mt-2 text-sm font-medium text-primary">Delivery available to @if (quote.city) { {{ quote.locationName }}, {{ quote.city }} ({{ quote.pincode }}). } @else { pincode {{ quote.pincode }}. }</p>
           <p class="text-sm font-semibold" data-testid="delivery-eta">Estimated delivery by {{ quote.estimatedDate | date: 'EEEE, d MMM y' }} ({{ quote.days }} {{ quote.days === 1 ? 'day' : 'days' }})</p>
-          <p class="text-sm">@if (quote.distanceKm) { About {{ quote.distanceKm }} km · } {{ charge() ? (charge() | currency: 'INR' : 'symbol' : '1.0-0') : 'FREE' }} delivery</p>
+          @if (quote.distanceKm || charge()) {
+            <p class="text-sm" data-testid="delivery-details">
+              @if (quote.distanceKm) { About {{ quote.distanceKm }} km }
+              @if (quote.distanceKm && charge()) { · }
+              @if (charge()) { Delivery charge {{ charge() | currency: 'INR' : 'symbol' : '1.0-0' }} }
+            </p>
+          }
         } @else {
           <p role="alert" class="field-error text-sm font-semibold" data-testid="delivery-unavailable">{{ quote.message }}</p>
         }

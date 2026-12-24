@@ -24,7 +24,7 @@ const PERMISSIONS: Record<string, string> = {
   roles: 'roles:view', 'roles/new': 'roles:create', 'roles/admins/new': 'admins.manage', 'roles/admins/:id/edit': 'admins.manage',
   'roles/:id': 'roles:view', 'roles/:id/edit': 'roles:edit',
   categories: 'categories:view', orders: 'orders:view', returns: 'returns:view', 'returns/:id': 'returns:view',
-  payments: 'payments:view', inventory: 'inventory:view', reports: 'reports:view', settings: 'settings:view',
+  payments: 'payments:view', inventory: 'inventory:view', 'inventory/:id': 'inventory:view', reports: 'reports:view', settings: 'settings:view',
 };
 
 function protect(route: Route): Route {
@@ -64,6 +64,7 @@ export const ADMIN_ROUTES: Routes = [
       { path: 'returns/:id', title: page('Return Request'), loadComponent: () => import('./pages/return-detail.component').then((m) => m.AdminReturnDetailComponent) },
       { path: 'payments', title: page('Payment Management'), loadComponent: () => import('./pages/payments.component').then((m) => m.PaymentsComponent) },
       { path: 'inventory', title: page('Inventory'), loadComponent: () => import('./pages/inventory.component').then((m) => m.InventoryComponent) },
+      { path: 'inventory/:id', title: page('Inventory Details'), loadComponent: () => import('./pages/inventory-detail.component').then((m) => m.InventoryDetailComponent) },
       { path: 'reports', title: page('Reports'), loadComponent: () => import('./pages/reports.component').then((m) => m.ReportsComponent) },
       { path: 'settings', title: page('Settings'), loadComponent: () => import('./pages/settings.component').then((m) => m.SettingsComponent) },
       { path: 'no-access', title: page('No Access'), loadComponent: () => import('./pages/no-access.component').then((m) => m.NoAccessComponent) },

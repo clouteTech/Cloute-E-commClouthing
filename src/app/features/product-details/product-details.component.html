@@ -37,7 +37,7 @@
           <p class="mt-3 flex flex-wrap items-center gap-2 text-sm text-muted" data-testid="product-rating">
             <span class="flex text-amber-500" aria-hidden="true">@for (star of stars; track star) { <svg lucideStar [size]="16" [attr.fill]="star <= item.rating + 0.25 ? 'currentColor' : 'none'"></svg> }</span>
             <span class="font-semibold text-ink">{{ item.rating }}</span>
-            <a href="#reviews" class="underline">{{ item.reviews }} reviews</a>
+            <button type="button" class="underline hover:text-primary" data-testid="reviews-link" aria-controls="reviews" (click)="showReviews(reviews)">{{ item.reviews }} reviews</button>
           </p>
         }
         <p class="mt-4 flex flex-wrap items-center gap-3">
@@ -126,10 +126,12 @@
       </section>
     </div>
 
-    <section id="reviews" class="mt-8 scroll-mt-40 rounded-2xl bg-section p-5 sm:p-6" aria-labelledby="reviews-title">
+    <section #reviews id="reviews" tabindex="-1" class="mt-8 scroll-mt-40 rounded-2xl outline-none bg-section p-5 sm:p-6" aria-labelledby="reviews-title">
       <h2 id="reviews-title" class="section-title">Customer reviews</h2>
       @if (item.reviews > 0) {
-        <p class="mt-3 flex items-center gap-3 text-2xl font-bold text-primary">{{ item.rating }} / 5 <span aria-hidden="true" class="tracking-widest text-amber-500">★★★★★</span></p>
+        <p class="mt-3 flex items-center gap-3 text-2xl font-bold text-primary" data-testid="reviews-rating">{{ item.rating }} / 5
+          <span class="flex text-amber-500" aria-hidden="true">@for (star of stars; track star) { <svg lucideStar [size]="20" [attr.fill]="star <= item.rating + 0.25 ? 'currentColor' : 'none'"></svg> }</span>
+        </p>
         <p class="text-sm text-muted">Based on {{ item.reviews }} reviews</p>
       } @else {
         <p class="mt-3 text-sm text-muted">No reviews yet.</p>

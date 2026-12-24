@@ -11,7 +11,7 @@ import { WishlistService } from '../../core/services/wishlist.service';
   host: { class: 'block h-full' },
   template: `
     <article class="panel relative h-full p-3">
-      <a [routerLink]="['/product', product().id]" class="block">
+      <a [routerLink]="['/product', product().id]" target="_blank" rel="noopener" class="block">
         <img [src]="product().image" [alt]="product().name" loading="lazy" class="aspect-square w-full rounded-xl object-contain" />
         <span class="mt-2 block text-xs text-muted">★ {{ product().rating }}</span>
         <span class="block truncate text-sm font-semibold">{{ product().name }}</span>

@@ -21,16 +21,20 @@ export class AnalyticsStore {
   private readonly catalogue = inject(ProductService);
   private readonly users = inject(UserStore).users;
 
-  /** False: real orders from the server. True: generated sample data, for trying out the charts. */
-  readonly sample = signal(false);
+  readonly savedOrders = computed(() => this.orderStore.orders().filter(isCompleteOrder));
+
+  /**
+   * False: real orders from the server. True: generated sample data, so the console is never empty.
+   * Starts on sample data while the store has no orders and switches to real orders once there are some.
+   * The toggle still changes it; that choice lasts until the store gains its first order or loses its last.
+   */
+  readonly sample = linkedSignal({ source: () => this.savedOrders().length === 0, computation: (empty: boolean) => empty });
   readonly period = signal<Period>('month');
   /** Monthly shows a single month day by day; a longer range is grouped by month. */
   readonly grouping = computed<Period>(() => {
     const { from, to } = this.range();
     return this.period() === 'month' && from.slice(0, 7) === to.slice(0, 7) ? 'day' : this.period();
   });
-
-  readonly savedOrders = computed(() => this.orderStore.orders().filter(isCompleteOrder));
 
   private readonly days = computed<readonly DailyRecord[]>(() =>
     this.sample() ? sampleDays() : storeDays(this.savedOrders(), (id) => this.catalogue.categoryName(id)),

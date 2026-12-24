@@ -168,10 +168,30 @@ function parts(date: string) {
   return { year: d.getFullYear(), month: d.getMonth(), day: d.getDate(), length: fromKey(endOfMonth(date)).getDate() };
 }
 
-const CUSTOMERS = [
-  'Olivia Bennett', 'Ethan Brooks', 'Maya Patel', 'Noah Kim', 'Sofia Rivera', 'Ananya Patel', 'Arjun Mehta', 'Sneha Reddy',
-  'Karan Shah', 'Kavya Menon', 'Rohan Das', 'Ishita Gupta', 'Vikram Singh', 'Liam Carter', 'Aisha Khan', 'Dev Nair',
+/** Sample customers. Mobile numbers and emails are made up; the domain is reserved for examples. */
+const CUSTOMER_ROWS: [name: string, mobile: string, city: string, state: string, pincode: string, line: string][] = [
+  ['Olivia Bennett', '9845012301', 'Bengaluru', 'Karnataka', '560038', '12, 4th Cross, Indiranagar'],
+  ['Ethan Brooks', '9840012302', 'Chennai', 'Tamil Nadu', '600040', '7, 2nd Avenue, Anna Nagar'],
+  ['Maya Patel', '9825012303', 'Ahmedabad', 'Gujarat', '380015', '22, Satellite Road'],
+  ['Noah Kim', '9819012304', 'Mumbai', 'Maharashtra', '400050', '5, Hill Road, Bandra West'],
+  ['Sofia Rivera', '9811012305', 'New Delhi', 'Delhi', '110024', 'B-14, Lajpat Nagar II'],
+  ['Ananya Patel', '9876543210', 'Pune', 'Maharashtra', '411001', '18, MG Road, Camp'],
+  ['Arjun Mehta', '9822045678', 'Jaipur', 'Rajasthan', '302001', '9, MI Road'],
+  ['Sneha Reddy', '9988776655', 'Hyderabad', 'Telangana', '500034', '3, Road No. 10, Banjara Hills'],
+  ['Karan Shah', '9765432109', 'Surat', 'Gujarat', '395007', '41, Vesu Main Road'],
+  ['Kavya Menon', '9900123456', 'Kochi', 'Kerala', '682016', '6, MG Road, Ernakulam'],
+  ['Rohan Das', '9830065432', 'Kolkata', 'West Bengal', '700019', '11, Ballygunge Place'],
+  ['Ishita Gupta', '9741055667', 'Bengaluru', 'Karnataka', '560095', '27, 5th Block, Koramangala'],
+  ['Vikram Singh', '9810177889', 'Chandigarh', 'Chandigarh', '160017', '204, Sector 17'],
+  ['Liam Carter', '9845098765', 'Mysuru', 'Karnataka', '570009', '15, Kalidasa Road'],
+  ['Aisha Khan', '9884011223', 'Chennai', 'Tamil Nadu', '600017', '8, Usman Road, T. Nagar'],
+  ['Dev Nair', '9946012345', 'Thiruvananthapuram', 'Kerala', '695010', '2, Kowdiar Gardens'],
 ];
+const CUSTOMERS = CUSTOMER_ROWS.map(([name]) => name);
+const customerAddress = (name: string) => {
+  const [, phone, city, state, pincode, line] = CUSTOMER_ROWS.find((row) => row[0] === name)!;
+  return { id: 'sample', name, label: 'Home', line, city, state, pincode, phone, email: `${name.toLowerCase().replace(/\s+/g, '.')}@example.com` };
+};
 
 const ITEMS: readonly { name: string; price: number }[] = [
   ...SAMPLE_PRODUCTS,
@@ -236,7 +256,7 @@ export function sampleOrdersFor(record: DailyRecord): SampleOrder[] {
       placedAt: new Date(date.getFullYear(), date.getMonth(), date.getDate(), 0, minute).toISOString(),
       lines: [{ key: product.id, product, quantity: 1, total }],
       summary: { subtotal: total, discount: 0, delivery: 0, total },
-      address: { id: 'sample', name, label: 'Home', line: 'Sample address', city: 'Bengaluru', state: 'Karnataka', pincode: '560038', phone: '' },
+      address: customerAddress(name),
       payment: PAYMENTS[Math.floor(next() * PAYMENTS.length)],
       sampleStatus: status,
     };

@@ -41,6 +41,13 @@ export class ProductDetailsComponent {
   readonly id = input.required<string>();
 
   protected readonly product = computed(() => this.catalogue.getById(this.id()));
+
+  /** Scrolls to the reviews on this page and moves focus there, without changing the URL. */
+  protected showReviews(section: HTMLElement): void {
+    const smooth = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+    section.scrollIntoView({ behavior: smooth ? 'smooth' : 'auto', block: 'start' });
+    section.focus({ preventScroll: true });
+  }
   protected readonly details = computed(() => this.product()?.details);
   protected readonly isJewellery = computed(() => this.product()?.category === 'jewellery');
   /** The size chart only applies to garments with real sizes (not jewellery, not one-size sarees). */

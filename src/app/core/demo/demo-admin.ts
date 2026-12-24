@@ -4,10 +4,11 @@ import deliverySettings from '../../../../server/config/delivery.json';
 import { AuthUser } from '../models/auth.model';
 import { Order, OrderDateChange } from '../models/order.model';
 import { toInvoice } from './demo-invoice';
+import { ReturnError, ReturnsData, handleReturns } from './demo-returns';
 
 export type DemoRecord = Record<string, any>;
 
-export interface AdminData {
+export interface AdminData extends ReturnsData {
   /** The catalogue as the admin last saved it. Filled from server/data on first use. */
   products?: DemoRecord[];
   locations?: DemoRecord[];
@@ -89,6 +90,7 @@ export async function handleAdmin(
   body: Record<string, any>,
   user: () => AuthUser,
   granted: ReadonlySet<string>,
+  query: URLSearchParams = new URLSearchParams(),
 ): Promise<{ result: unknown } | undefined> {
   if (!path.startsWith('/admin/')) return undefined;
   const admin = user();
@@ -176,10 +178,15 @@ export async function handleAdmin(
     return { result: toInvoice(found.invoice!, found) };
   }
 
-  if (path === '/admin/returns/summary') {
-    return { result: { total: 0, pending: 0, approved: 0, rejected: 0, refundProcessing: 0, completed: 0, exchanges: 0 } };
+  if (path.startsWith('/admin/returns')) {
+    try {
+      const reply = handleReturns(db, await ensureProducts(db), method, path, query, body, admin.name);
+      if (reply) return reply;
+    } catch (error) {
+      if (error instanceof ReturnError) fail(error.message, error.status);
+      throw error;
+    }
   }
-  if (path === '/admin/returns') return { result: { items: [], total: 0, page: 1, pageSize: 10 } };
 
   return fail('This action needs the backend.', 501);
 }

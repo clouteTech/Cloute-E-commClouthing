@@ -158,7 +158,8 @@ async function handle(request: HttpRequest<unknown>, guestMobile: string | null,
   }
   if (path === '/auth/otp-login') {
     const found = byMobile(normalizeMobile(String(body['mobile'] ?? '')));
-    if (!found) throw new DemoError(404, 'NOT_FOUND', 'No account uses this mobile number. Please create one.');
+    // Only when no account has this number. An email account without one can add it under My Account.
+    if (!found) throw new DemoError(404, 'NOT_FOUND', 'No account uses this mobile number. If you signed up with email, log in with your email and password, or create an account.');
     return save(signIn(store, db, found, 'customer'));
   }
   if (path === '/auth/me') return { user: toUser(signedIn()), expiresAt: session.expiresAt };
@@ -183,7 +184,7 @@ async function handle(request: HttpRequest<unknown>, guestMobile: string | null,
     return save({ user: toUser(next) });
   }
 
-  const adminReply = await handleAdmin(db, method, path, body, () => toUser(signedIn()), permissionsOf(account, store.roles()));
+  const adminReply = await handleAdmin(db, method, path, body, () => toUser(signedIn()), permissionsOf(account, store.roles()), url.searchParams);
   if (adminReply) return save(adminReply.result);
   if (path === '/products') {
     const list = await ensureProducts(db);

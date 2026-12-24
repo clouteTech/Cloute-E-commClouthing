@@ -16,13 +16,12 @@
         <input class="field mt-1" type="email" formControlName="email" autocomplete="email" />
         @if (attempted() && emailForm.controls.email.invalid) { <span role="alert" class="field-error block">Enter a valid email address.</span> }
       </label>
-      @if (!otpAvailable) {
-        <label class="block text-sm font-medium">
-          Mobile number (optional)
-          <input class="field mt-1" appMobileInput formControlName="mobile" autocomplete="tel" placeholder="10-digit mobile number" />
-          @if ((attempted() || emailForm.controls.mobile.touched) && emailForm.controls.mobile.invalid) { <span role="alert" class="field-error block">Enter a valid 10-digit mobile number.</span> }
-        </label>
-      }
+      <label class="block text-sm font-medium">
+        Mobile number{{ otpAvailable ? '' : ' (optional)' }}
+        <input class="field mt-1" appMobileInput formControlName="mobile" autocomplete="tel" placeholder="10-digit mobile number" />
+        @if ((attempted() || emailForm.controls.mobile.touched) && emailForm.controls.mobile.invalid) { <span role="alert" class="field-error block">Enter a valid 10-digit mobile number.</span> }
+        @if (otpAvailable) { <span class="mt-1 block text-xs font-normal text-muted">You can also log in with this number and an OTP.</span> }
+      </label>
       <label class="block text-sm font-medium">
         Password
         <input class="field mt-1" type="password" formControlName="password" autocomplete="new-password" />

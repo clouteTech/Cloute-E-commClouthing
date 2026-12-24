@@ -1,13 +1,11 @@
-<section class="relative h-[680px] w-full overflow-hidden bg-ink sm:h-[760px] lg:h-[calc(100vh-113px)] lg:max-h-[860px] lg:min-h-[620px]" role="region" aria-roledescription="carousel" aria-label="Featured collections" aria-labelledby="hero-title" data-testid="hero-slider"
-         (mouseenter)="hold(true)" (mouseleave)="hold(false)" (focusin)="hold(true)" (focusout)="hold(false)">
+<section class="relative h-[680px] w-full overflow-hidden bg-ink sm:h-[760px] lg:h-[calc(100vh-113px)] lg:max-h-[860px] lg:min-h-[620px]" role="region" aria-roledescription="carousel" aria-label="Featured collections" aria-labelledby="hero-title" data-testid="hero-slider">
   @for (slide of slides; track slide.src; let i = $index) {
     <img [src]="slide.src" [alt]="slide.alt" [attr.aria-hidden]="i !== index()" [attr.fetchpriority]="i === 0 ? 'high' : null" [attr.loading]="i === 0 ? 'eager' : 'lazy'" [attr.data-testid]="'hero-slide-' + i"
-         class="absolute inset-0 size-full object-cover transition-[opacity,transform] duration-[1400ms] ease-in-out" [class]="slide.position" [class.opacity-100]="i === index()" [class.opacity-0]="i !== index()" [class.scale-[1.02]]="i === index()" />
+         class="absolute inset-0 size-full object-cover transition-[opacity,transform] duration-[1400ms] ease-in-out" [class]="slide.position" [class.opacity-100]="i === index()" [class.opacity-0]="i !== index()" [style.transform]="transformOf(slide, i === index())" />
   }
-  <div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/75 via-black/25 to-transparent transition-opacity duration-700 lg:bg-gradient-to-r lg:from-black/70 lg:via-black/30 lg:to-transparent" [class.lg:opacity-0]="slides[index()].right"></div>
-  <div class="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-700 lg:bg-gradient-to-l lg:from-black/70 lg:via-black/30 lg:to-transparent" [class.lg:opacity-100]="slides[index()].right"></div>
+  <div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/75 via-black/25 to-transparent lg:bg-gradient-to-r lg:from-black/70 lg:via-black/30 lg:to-transparent"></div>
 
-  <div class="container-page relative flex h-full items-end pb-14 transition-all lg:items-center lg:pb-0" [class.lg:justify-end]="slides[index()].right">
+  <div class="container-page relative flex h-full items-end pb-14 lg:items-center lg:pb-0">
     <div class="max-w-xl text-white lg:max-w-[48%]">
       <p class="inline-flex items-center gap-3 text-xs font-semibold tracking-[0.2em] text-white/90">NEW COLLECTION <span class="h-px w-10 bg-accent"></span></p>
       <h1 id="hero-title" class="mt-4 font-display text-3xl font-bold leading-[1.1] sm:text-5xl lg:text-6xl">Elegance Begins With You</h1>
@@ -32,4 +30,7 @@
       <button type="button" role="tab" class="h-2 rounded-full transition-all" [class]="i === index() ? 'w-8 bg-white' : 'w-2 bg-white/55 hover:bg-white/80'" [attr.aria-selected]="i === index()" [attr.aria-label]="'Go to slide ' + (i + 1)" [attr.data-testid]="'hero-dot-' + i" (click)="go(i)"></button>
     }
   </div>
+  <button type="button" class="absolute bottom-3 right-3 grid size-9 place-items-center rounded-full bg-white/80 text-ink shadow transition hover:bg-white sm:right-6" [attr.aria-label]="paused() ? 'Play slideshow' : 'Pause slideshow'" data-testid="hero-pause" (click)="togglePause()">
+    @if (paused()) { <svg lucidePlay [size]="16"></svg> } @else { <svg lucidePause [size]="16"></svg> }
+  </button>
 </section>
