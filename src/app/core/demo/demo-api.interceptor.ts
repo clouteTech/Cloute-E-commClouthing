@@ -7,6 +7,8 @@ import { DeliveryQuote } from '../models/delivery.model';
 import { Address, Order } from '../models/order.model';
 import { CartItem, CartLine } from '../models/product.model';
 import { MobileVerificationService } from '../services/mobile-verification.service';
+import { ONLINE_PAYMENTS } from '../delivery/payment-methods';
+import { isCancelled } from '../utils/order-status';
 import { summarize } from '../utils/pricing';
 import { readStorage, writeStorage } from '../utils/storage';
 import { normalizeMobile, PINCODE_PATTERN } from '../utils/validators';
@@ -222,6 +224,7 @@ async function handle(request: HttpRequest<unknown>, guestMobile: string | null,
     const catalogue = await ensureProducts(db);
     const lines = priceLines(body['lines'] ?? [], catalogue);
     if (!lines.length) throw new DemoError(400, 'REJECTED', 'Your shopping bag is empty.');
+    if (!ONLINE_PAYMENTS.includes(body['payment'])) throw new DemoError(400, 'REJECTED', 'Choose UPI, Credit/Debit Card or Net Banking.');
     const address = body['address'] as Address;
     const net = lines.reduce((sum, l) => sum + l.total, 0);
     const saved = db.addresses[key] ?? [];
@@ -254,7 +257,7 @@ async function handle(request: HttpRequest<unknown>, guestMobile: string | null,
     if (!order.lines?.length) throw new DemoError(422, 'REJECTED', 'This order has no products, so there is no invoice.');
     if (!order.invoice) {
       // Placed before invoices were saved: issue it once from what the order stored.
-      if (order.cancelledAt) throw new DemoError(409, 'REJECTED', 'No invoice is available for a cancelled order.');
+      if (isCancelled(order)) throw new DemoError(409, 'REJECTED', 'No invoice is available for a cancelled order.');
       order.invoice = buildSnapshot(order, nextInvoiceNumber(db, order.placedAt), undefined, account?.email);
       save(null);
     }

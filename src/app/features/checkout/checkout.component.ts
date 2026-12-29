@@ -5,6 +5,7 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { Address } from '../../core/models/order.model';
 import { DEMO_MODE } from '../../core/demo/demo-mode';
+import { ONLINE_PAYMENTS, OnlinePayment } from '../../core/delivery/payment-methods';
 import { AuthService } from '../../core/services/auth.service';
 import { MobileVerificationService } from '../../core/services/mobile-verification.service';
 import { CartService } from '../../core/services/cart.service';
@@ -36,8 +37,9 @@ export class CheckoutComponent {
 
   /** Id of the saved address filling the form, or null for a new one. */
   protected readonly addressId = signal<string | null>(null);
-  protected readonly payments = ['Cash on Delivery', 'UPI', 'Credit/Debit Card', 'Net Banking'];
-  protected readonly payment = signal(this.payments[0]);
+  /** Online payment only: Cash on Delivery is not offered. */
+  protected readonly payments = ONLINE_PAYMENTS;
+  protected readonly payment = signal<OnlinePayment>(ONLINE_PAYMENTS[0]);
   protected readonly attempted = signal(false);
 
   protected readonly form = inject(FormBuilder).nonNullable.group({

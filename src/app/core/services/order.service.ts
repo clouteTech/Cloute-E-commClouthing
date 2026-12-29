@@ -3,6 +3,8 @@ import { Injectable, computed, effect, inject, signal, untracked } from '@angula
 import { firstValueFrom } from 'rxjs';
 import { Address, Order, ReturnRequest } from '../models/order.model';
 import { errorMessage } from '../utils/http-error';
+import { saveDeliveries, startDelivery } from '../delivery/delivery-status';
+import { deliveryOf } from '../utils/order-status';
 import { DEMO_MODE } from '../demo/demo-mode';
 import { MobileVerificationService } from './mobile-verification.service';
 import { AuthService } from './auth.service';
@@ -84,6 +86,7 @@ export class OrderService {
     return this.run(async (current) => {
       const order = await firstValueFrom(this.http.post<Order>(`/api/orders/${id}/cancel`, {}));
       if (current()) this.replace(order);
+      saveDeliveries({ [order.id]: deliveryOf(order) }); // Order Management shows the cancellation and its reason
     });
   }
 
@@ -102,6 +105,7 @@ export class OrderService {
       const order = await firstValueFrom(this.http.post<Order>('/api/orders', { lines, address, payment }));
       if (!current()) return;
       placed = order;
+      startDelivery(order.id, order.placedAt); // tracked from Order Placed until Order Management moves it on
       this.orders.update((list) => [order, ...list]);
       this.cart.clear();
       void this.reload(); // picks up the address saved with the order

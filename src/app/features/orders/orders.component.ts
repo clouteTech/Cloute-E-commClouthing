@@ -6,7 +6,7 @@ import { Order } from '../../core/models/order.model';
 import { InvoiceService } from '../../core/services/invoice.service';
 import { OrderService } from '../../core/services/order.service';
 import { ReturnService } from '../../core/services/return.service';
-import { orderStatus } from '../../core/utils/order-status';
+import { isCancelled, orderStatus } from '../../core/utils/order-status';
 import { daysLeftText, returnBadge, returnWindow, trackLabel } from '../../core/utils/return-status';
 
 @Component({
@@ -42,7 +42,7 @@ export class OrdersComponent {
 
   /** Invoices exist for every order that has not been cancelled. */
   protected hasInvoice(order: Order): boolean {
-    return !order.cancelledAt;
+    return !isCancelled(order);
   }
 
   /** Return, refund and exchange state of one order, for choosing which buttons to show. */

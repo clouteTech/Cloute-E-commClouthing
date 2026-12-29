@@ -86,8 +86,8 @@ export function buildSnapshot(order: Order, invoiceNumber: string, buyer?: AuthU
 
 /** The saved snapshot plus the order's status today. */
 export function toInvoice(snapshot: InvoiceSnapshot, order: Order): Invoice {
-  const cancelled = !!order.cancelledAt;
   const status = orderStatus(order);
+  const cancelled = status === 'Cancelled';
   const due = orderProgress(order).at(-1)!.date;
   const payment = cancelled ? 'Cancelled' : order.payment === 'Cash on Delivery' ? 'Pending (pay on delivery)' : 'Not charged (demo)';
   return {

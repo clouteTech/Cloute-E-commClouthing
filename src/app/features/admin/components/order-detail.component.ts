@@ -4,20 +4,21 @@ import { Component, computed, inject, input, output, signal } from '@angular/cor
 import { RouterLink } from '@angular/router';
 import { Order } from '../../../core/models/order.model';
 import { InvoiceService } from '../../../core/services/invoice.service';
+import { DELIVERY_BADGES, deliveryOf, isCancelled } from '../../../core/utils/order-status';
 import { ModalComponent } from '../../../shared/components/modal/modal.component';
-import { orderBucket } from '../analytics/order.utils';
 import { AdminOrdersStore } from '../data/admin-orders.store';
 import { OrderDateEditorComponent } from './order-date-editor.component';
 import { RupeesPipe } from './rupees.pipe';
-import { StatusBadgeComponent } from './status-badge.component';
 
 @Component({
   selector: 'app-order-detail',
-  imports: [DatePipe, ModalComponent, RouterLink, OrderDateEditorComponent, RupeesPipe, StatusBadgeComponent],
+  imports: [DatePipe, ModalComponent, RouterLink, OrderDateEditorComponent, RupeesPipe],
   template: `
     <app-modal [heading]="'Order ' + order().id" (closed)="closed.emit()">
       <dl class="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-2 text-sm">
-        <dt class="text-muted">Status</dt><dd><app-status-badge [status]="status()" /></dd>
+        <dt class="text-muted">Delivery status</dt>
+        <dd><span class="rounded-md px-2 py-1 text-xs font-semibold" [class]="badges[delivery().status]" data-testid="detail-status">{{ delivery().status }}</span>
+          <span class="ml-2 text-xs text-muted">updated {{ delivery().updatedAt | date: 'd MMM yyyy, h:mm a' }}</span></dd>
         <dt class="text-muted">Order date</dt><dd>{{ order().placedAt | date: 'd MMMM yyyy, h:mm a' }}</dd>
         <dt class="text-muted">Customer</dt><dd>{{ order().address.name }}</dd>
         <dt class="text-muted">Deliver to</dt><dd>{{ order().address.line }}, {{ order().address.city }} {{ order().address.pincode }}</dd>
@@ -31,6 +32,22 @@ import { StatusBadgeComponent } from './status-badge.component';
         }
       </ul>
       <p class="mt-3 flex justify-between font-bold"><span>Total</span><span>{{ order().summary.total | rupees }}</span></p>
+      @if (delivery().cancellation; as c) {
+        <p class="mt-4 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-800" data-testid="detail-cancellation">
+          Cancelled on {{ c.at | date: 'd MMM yyyy, h:mm a' }} by {{ c.by }}. Reason: <strong>{{ c.reason }}</strong>
+        </p>
+      }
+      <section class="mt-4 border-t border-line pt-3 text-sm" aria-label="Status history">
+        <h3 class="font-semibold">Status history</h3>
+        <ol class="mt-2 grid gap-1.5" data-testid="detail-history">
+          @for (change of history(); track $index) {
+            <li class="flex flex-wrap justify-between gap-x-3 rounded-md bg-section px-2.5 py-1.5">
+              <span><strong>{{ change.status }}</strong><span class="ml-1 text-muted">by {{ change.by }}@if (change.note) { · {{ change.note }} }</span></span>
+              <span class="text-muted">{{ change.at | date: 'd MMM yyyy, h:mm a' }}</span>
+            </li>
+          }
+        </ol>
+      </section>
       @if (editable() && access.can('invoices:view')) {
         <section class="mt-4 border-t border-line pt-3 text-sm" aria-label="Invoice">
           <h3 class="font-semibold">Invoice</h3>
@@ -41,9 +58,9 @@ import { StatusBadgeComponent } from './status-badge.component';
               <dt class="text-muted">Invoice status</dt><dd>{{ issued.status }}</dd>
             </dl>
           } @else {
-            <p class="mt-1 text-muted">{{ order().cancelledAt ? 'No invoice was generated for this cancelled order.' : 'No invoice has been generated yet. Opening it generates it.' }}</p>
+            <p class="mt-1 text-muted">{{ cancelled() ? 'No invoice was generated for this cancelled order.' : 'No invoice has been generated yet. Opening it generates it.' }}</p>
           }
-          @if (invoice() || (!order().cancelledAt && access.can('invoices:create'))) {
+          @if (invoice() || (!cancelled() && access.can('invoices:create'))) {
             <div class="mt-3 flex flex-wrap gap-2">
               <a [routerLink]="['/invoice', order().id]" class="btn-cancel">{{ invoice() ? 'View invoice' : 'Generate and view invoice' }}</a>
               @if (access.can('invoices.download')) { <button type="button" class="btn-cancel disabled:opacity-60" [disabled]="busy()" (click)="download()">{{ busy() ? 'Preparing PDF…' : 'Download invoice PDF' }}</button> }
@@ -68,7 +85,11 @@ export class OrderDetailComponent {
   protected readonly invoice = computed(() => this.invoices.issued().get(this.order().id));
   /** Sample orders do not exist on the server, so only real ones can be edited. */
   protected readonly editable = computed(() => this.store.orders().some((o) => o.id === this.order().id));
-  protected readonly status = computed(() => orderBucket(this.order()));
+  protected readonly delivery = computed(() => deliveryOf(this.order()));
+  /** Newest first. */
+  protected readonly history = computed(() => [...this.delivery().history].reverse());
+  protected readonly badges = DELIVERY_BADGES;
+  protected readonly cancelled = computed(() => isCancelled(this.order()));
 
   protected async download(): Promise<void> {
     this.busy.set(true);

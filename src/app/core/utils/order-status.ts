@@ -1,36 +1,78 @@
+import { DELIVERY_STAGES, DeliveryRecord, DeliveryStatus, savedDelivery, withStatus } from '../delivery/delivery-status';
 import { Order } from '../models/order.model';
 
-/** Demo timeline: stages advance by calendar day over the quoted delivery time. Keep in step with server/src/order-status.js. */
+/**
+ * An order's delivery status. Order Management saves it (see core/delivery/delivery-status.ts); an order no
+ * administrator has updated yet follows the calendar over the quoted delivery time, as before.
+ */
 const DEFAULT_DAYS = 4;
+const DAY_MS = 86_400_000;
 
-function steps(days: number) {
-  return [
-    { label: 'Order Placed', short: 'Order Placed', day: 0 }, { label: 'Order Confirmed', short: 'Confirmed', day: 0 },
-    { label: 'Packed', short: 'Packed', day: Math.min(1, days) },
-    { label: 'Shipped', short: 'Shipped', day: Math.max(1, Math.round(days / 2)) },
-    { label: 'Out for Delivery', short: 'Out for Delivery', day: Math.max(1, days - 1) },
-    { label: 'Delivered', short: 'Delivered', day: days },
-  ];
+/** Planned day of each stage, counted from the order date. */
+function plannedDays(order: Order): number[] {
+  const days = order.delivery?.days ?? DEFAULT_DAYS;
+  return [0, Math.min(1, days), Math.max(1, Math.round(days / 2)), Math.max(1, days - 1), days];
 }
 
-export function orderProgress(order: Order, now = new Date()) {
-  const startOfDay = (value: string | Date) => new Date(value).setHours(0, 0, 0, 0);
-  const elapsed = Math.round((startOfDay(now) - startOfDay(order.placedAt)) / 86_400_000);
-  return steps(order.delivery?.days ?? DEFAULT_DAYS).map((step) => {
+function plannedDates(order: Order): Date[] {
+  return plannedDays(order).map((day) => {
     const date = new Date(order.placedAt);
-    date.setDate(date.getDate() + step.day);
-    return { ...step, date, done: elapsed >= step.day };
+    date.setDate(date.getDate() + day);
+    return date;
   });
 }
 
-export function orderStatus(order: Order): string {
-  if (order.cancelledAt) return 'Cancelled';
-  return orderProgress(order).filter((s) => s.done).at(-1)?.label ?? 'Order Placed';
+const startOfDay = (value: string | Date) => new Date(value).setHours(0, 0, 0, 0);
+
+/** The status an order has before anyone updates it: sample orders bring their own, real ones follow the calendar. */
+function startingRecord(order: Order, now: Date): DeliveryRecord {
+  if (order.tracking) return order.tracking;
+  const elapsed = Math.round((startOfDay(now) - startOfDay(order.placedAt)) / DAY_MS);
+  const dates = plannedDates(order);
+  const days = plannedDays(order);
+  const reached = DELIVERY_STAGES.filter((_, i) => i === 0 || elapsed >= days[i]);
+  const history = reached.map((status, i) => ({ status, at: dates[i].toISOString(), by: 'System' }));
+  return { status: reached.at(-1)!, updatedAt: history.at(-1)!.at, history };
 }
 
-const CANCELLABLE = ['Order Placed', 'Order Confirmed', 'Packed'];
+/** The order's delivery record: saved by Order Management, or its starting one. */
+export function deliveryOf(order: Order, now = new Date()): DeliveryRecord {
+  const record = savedDelivery(order.id) ?? startingRecord(order, now);
+  // Cancelled by the customer before any record was saved for it.
+  if (order.cancelledAt && record.status !== 'Cancelled') {
+    const before = { ...record, history: record.history.filter((change) => change.at <= order.cancelledAt!) };
+    return withStatus(before.history.length ? before : record, 'Cancelled', 'Customer', 'Cancelled by the customer', order.cancelledAt);
+  }
+  return record;
+}
 
-/** Business rule: an order can be cancelled until it ships. */
+/** The five delivery stages, with the date each was reached or is expected, and whether it is done. */
+export function orderProgress(order: Order, now = new Date()) {
+  const record = deliveryOf(order, now);
+  const planned = plannedDates(order);
+  const reachedAt = new Map(record.history.filter((c) => c.status !== 'Cancelled').map((c) => [c.status, new Date(c.at)]));
+  const last = DELIVERY_STAGES.reduce((latest, stage, i) => (reachedAt.has(stage) ? i : latest), 0);
+  // A late order moves its expected dates back by the same delay.
+  const delay = Math.max(0, startOfDay(now) - startOfDay(planned[last]));
+  return DELIVERY_STAGES.map((label, i) => ({
+    label,
+    short: label,
+    date: reachedAt.get(label) ?? new Date(planned[i].getTime() + delay),
+    done: i <= last,
+    /** When the stage was actually reached, or null while it is pending. */
+    reachedAt: i <= last ? (reachedAt.get(label) ?? null) : null,
+  }));
+}
+
+export function orderStatus(order: Order): DeliveryStatus {
+  return deliveryOf(order).status;
+}
+
+export const isCancelled = (order: Order) => orderStatus(order) === 'Cancelled';
+
+const CANCELLABLE: readonly DeliveryStatus[] = ['Order Placed', 'Packed'];
+
+/** Business rule: a customer can cancel an order until it ships. */
 export function canCancel(order: Order): boolean {
   return CANCELLABLE.includes(orderStatus(order));
 }
@@ -47,10 +89,19 @@ export function statusBadgeClass(status: string): string {
   return 'bg-section text-deep';
 }
 
+/** Admin console badge colours, one per delivery status. */
+export const DELIVERY_BADGES: Record<DeliveryStatus, string> = {
+  'Order Placed': 'bg-slate-100 text-slate-700',
+  Packed: 'bg-amber-50 text-amber-800',
+  Shipped: 'bg-blue-50 text-blue-700',
+  'Out for Delivery': 'bg-indigo-50 text-indigo-700',
+  Delivered: 'bg-green-50 text-green-700',
+  Cancelled: 'bg-red-50 text-red-700',
+};
+
 export function statusMessage(status: string): string {
   switch (status) {
     case 'Order Placed': return 'We have received your order.';
-    case 'Order Confirmed': return 'Your order is confirmed and will be packed soon.';
     case 'Packed': return 'Your order is packed and waiting for pickup.';
     case 'Shipped': return 'Your package is on its way to the local delivery hub.';
     case 'Out for Delivery': return 'Your package is out for delivery today.';

@@ -11,6 +11,8 @@ import { Order } from '../../../../core/models/order.model';
 })
 export class ShipmentDetailsComponent {
   readonly order = input.required<Order>();
+  /** False for a sample order looked up by ID: it belongs to nobody signed in here. */
+  readonly own = input(true);
   readonly cancellable = input(false);
   readonly cancelled = input(false);
   readonly cancelRequested = output<void>();

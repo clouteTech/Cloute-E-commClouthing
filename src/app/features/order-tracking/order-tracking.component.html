@@ -8,7 +8,7 @@
   <p class="mt-1 text-sm text-muted">Follow your order from confirmation to your doorstep.</p>
 
   @if (order(); as o) {
-    <div class="mt-6 grid gap-5">
+    <div class="mt-6 grid gap-5 [&>*]:min-w-0">
       <section class="panel p-4 sm:p-6" aria-labelledby="order-heading">
         <div class="flex flex-wrap items-start justify-between gap-4">
           <div>
@@ -16,7 +16,10 @@
               <h2 id="order-heading" class="text-lg font-semibold">Order #{{ o.id }}</h2>
               <span class="rounded-full px-3 py-0.5 text-xs font-semibold" [class]="badge()">{{ status() }}</span>
             </div>
-            <p class="mt-1 text-sm text-muted">Placed on {{ o.placedAt | date: 'd MMM y' }}</p>
+            <p class="mt-1 text-sm text-muted">Placed on {{ o.placedAt | date: 'd MMM y, h:mm a' }}</p>
+            @if (record(); as r) {
+              <p class="mt-1 text-sm" data-testid="track-updated">Last updated: <strong>{{ r.updatedAt | date: 'd MMM y, h:mm a' }}</strong></p>
+            }
           </div>
           @if (!cancelled()) {
             <div class="flex items-center gap-3 rounded-xl bg-section px-4 py-3">
@@ -31,20 +34,45 @@
 
         <div class="mt-5 border-t border-line pt-5">
           @if (cancelled()) {
-            <p class="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">This order was cancelled{{ o.cancelledAt ? ' on ' + (o.cancelledAt | date: 'd MMM y') : '' }}. Tracking is no longer active.</p>
+            <div class="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800" role="status" data-testid="track-cancelled">
+              <p class="flex items-center gap-2 font-semibold"><svg lucideCircleX [size]="16"></svg>Order Cancelled</p>
+              @if (record()?.cancellation; as c) {
+                <dl class="mt-2 grid gap-x-4 gap-y-1 sm:grid-cols-[auto_minmax(0,1fr)]">
+                  <dt class="text-red-700/80">Cancelled on</dt><dd class="font-semibold">{{ c.at | date: 'd MMM y, h:mm a' }}</dd>
+                  <dt class="text-red-700/80">Reason</dt><dd class="font-semibold" data-testid="track-cancel-reason">{{ c.reason }}</dd>
+                </dl>
+              }
+              <p class="mt-2">Tracking is no longer active. Any amount paid online is refunded to the original payment method.</p>
+            </div>
+            <p class="mb-3 mt-5 text-xs font-semibold uppercase tracking-wide text-muted">Progress before cancellation</p>
+            <div class="opacity-60"><app-order-progress [steps]="steps()" [cancelled]="true" /></div>
           } @else {
             <app-order-progress [steps]="steps()" />
             <p class="mt-5 flex items-center gap-2 text-sm text-primary"><svg lucideCheck [size]="14"></svg>{{ message() }}</p>
           }
         </div>
+
+        @if (history().length) {
+          <details class="mt-5 border-t border-line pt-4 text-sm" data-testid="track-history">
+            <summary class="cursor-pointer font-semibold">Status history ({{ history().length }})</summary>
+            <ol class="mt-3 space-y-2">
+              @for (change of history(); track $index) {
+                <li class="flex flex-wrap justify-between gap-x-4 gap-y-0.5 rounded-lg bg-section px-3 py-2">
+                  <span><strong>{{ change.status }}</strong>@if (change.note) { <span class="text-muted"> · {{ change.note }}</span> }</span>
+                  <span class="text-muted">{{ change.at | date: 'd MMM y, h:mm a' }}</span>
+                </li>
+              }
+            </ol>
+          </details>
+        }
       </section>
 
-      <div class="grid items-start gap-5 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
-        <app-shipment-details [order]="o" [cancellable]="cancellable()" [cancelled]="cancelled()" (cancelRequested)="confirmingCancel.set(true)" />
+      <div class="grid items-start gap-5 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] [&>*]:min-w-0">
+        <app-shipment-details [order]="o" [own]="own()" [cancellable]="cancellable()" [cancelled]="cancelled()" (cancelRequested)="confirmingCancel.set(true)" />
         <app-delivery-address [address]="o.address" />
       </div>
 
-      <app-order-support [order]="o" />
+      @if (own()) { <app-order-support [order]="o" /> }
     </div>
 
     @if (confirmingCancel()) {

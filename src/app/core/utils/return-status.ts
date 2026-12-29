@@ -42,8 +42,9 @@ const startOfDay = (value: Date) => new Date(value).setHours(0, 0, 0, 0);
  * The server decides when a request is submitted; this only chooses which buttons to show.
  */
 export function returnWindow(order: Order, now = new Date()): ReturnWindow {
-  if (order.cancelledAt) return { state: 'cancelled' };
-  if (orderStatus(order) !== 'Delivered') return { state: 'not-delivered' };
+  const status = orderStatus(order);
+  if (status === 'Cancelled') return { state: 'cancelled' };
+  if (status !== 'Delivered') return { state: 'not-delivered' };
   const deliveredOn = orderProgress(order).at(-1)!.date;
   const deadline = new Date(deliveredOn);
   deadline.setDate(deadline.getDate() + RETURN_WINDOW_DAYS);

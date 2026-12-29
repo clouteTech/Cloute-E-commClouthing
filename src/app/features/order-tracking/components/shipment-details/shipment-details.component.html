@@ -25,10 +25,12 @@
   </dl>
 
   <div class="mt-4 flex flex-wrap items-center gap-3">
-    <a routerLink="/orders" [queryParams]="{ open: order().id }" class="btn-primary min-h-11"><svg lucideArrowRight [size]="14"></svg>View Order Details</a>
+    @if (own()) { <a routerLink="/orders" [queryParams]="{ open: order().id }" class="btn-primary min-h-11"><svg lucideArrowRight [size]="14"></svg>View Order Details</a> }
     <button type="button" class="btn-light min-h-11 border border-line disabled:cursor-not-allowed disabled:opacity-50" [disabled]="!cancellable()" (click)="cancelRequested.emit()">Cancel Order</button>
     @if (cancelled()) {
       <span class="text-xs text-muted">This order was cancelled.</span>
+    } @else if (!own()) {
+      <span class="text-xs text-muted">Only the customer who placed this order can cancel it.</span>
     } @else if (!cancellable()) {
       <span class="text-xs text-muted">Cancellation closed after shipping.</span>
     }

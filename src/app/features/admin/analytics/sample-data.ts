@@ -198,7 +198,7 @@ const ITEMS: readonly { name: string; price: number }[] = [
   { name: 'Everyday Casual Outfit', price: 2199 },
 ];
 
-const PAYMENTS = ['UPI', 'Credit / Debit Card', 'Cash on Delivery'];
+const PAYMENTS = ['UPI', 'Credit/Debit Card', 'Net Banking'];
 
 function sampleProduct(name: string, price: number): Product {
   return { id: `sample-${name}`, name, category: 'dresses-gowns', image: '', description: '', price, originalPrice: price, rating: 0, reviews: 0, trending: false };

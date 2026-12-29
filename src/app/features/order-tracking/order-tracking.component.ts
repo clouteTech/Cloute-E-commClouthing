@@ -1,10 +1,11 @@
 import { DatePipe } from '@angular/common';
 import { Component, computed, inject, input, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
-import { LucideCheck, LucideClock } from '@lucide/angular';
+import { LucideCheck, LucideCircleX, LucideClock } from '@lucide/angular';
 import { OrderService } from '../../core/services/order.service';
 import { ToastService } from '../../core/services/toast.service';
-import { canCancel, orderProgress, orderStatus, statusBadgeClass, statusMessage } from '../../core/utils/order-status';
+import { findSampleOrder } from '../../core/delivery/sample-orders';
+import { canCancel, deliveryOf, orderProgress, statusBadgeClass, statusMessage } from '../../core/utils/order-status';
 import { ConfirmDialogComponent } from '../../shared/components/confirm-dialog/confirm-dialog.component';
 import { DeliveryAddressComponent } from './components/delivery-address/delivery-address.component';
 import { OrderProgressComponent } from './components/order-progress/order-progress.component';
@@ -15,7 +16,7 @@ import { ShipmentDetailsComponent } from './components/shipment-details/shipment
   selector: 'app-order-tracking',
   imports: [
     DatePipe, RouterLink, ConfirmDialogComponent, DeliveryAddressComponent, OrderProgressComponent,
-    OrderSupportComponent, ShipmentDetailsComponent, LucideCheck, LucideClock,
+    OrderSupportComponent, ShipmentDetailsComponent, LucideCheck, LucideCircleX, LucideClock,
   ],
   templateUrl: './order-tracking.component.html',
 })
@@ -29,24 +30,31 @@ export class OrderTrackingComponent {
 
   protected readonly confirmingCancel = signal(false);
 
+  /** The customer's own order, or one of the sample orders looked up by its ID. */
   protected readonly order = computed(() => {
     const id = this.id();
-    return id ? this.orders.getById(id) : this.orders.orders()[0];
+    return id ? (this.orders.getById(id) ?? findSampleOrder(id)) : this.orders.orders()[0];
+  });
+  protected readonly own = computed(() => !!this.order() && this.orders.orders().includes(this.order()!));
+  /** Saved by Order Management in localStorage: follows every change, also from another tab. */
+  protected readonly record = computed(() => {
+    const order = this.order();
+    return order ? deliveryOf(order) : null;
   });
   protected readonly steps = computed(() => {
     const order = this.order();
+    this.record(); // recompute when the status changes
     return order ? orderProgress(order) : [];
   });
-  protected readonly status = computed(() => {
-    const order = this.order();
-    return order ? orderStatus(order) : '';
-  });
+  protected readonly status = computed(() => this.record()?.status ?? '');
+  /** Newest change first. */
+  protected readonly history = computed(() => [...(this.record()?.history ?? [])].reverse());
   protected readonly badge = computed(() => statusBadgeClass(this.status()));
   protected readonly message = computed(() => statusMessage(this.status()));
   protected readonly cancelled = computed(() => this.status() === 'Cancelled');
   protected readonly cancellable = computed(() => {
     const order = this.order();
-    return !!order && canCancel(order);
+    return !!order && this.own() && canCancel(order);
   });
 
   constructor() {

@@ -31,7 +31,7 @@ const CONTENT: Record<Topic, { title: string; items: { heading: string; text: st
   terms: {
     title: 'Terms & Conditions',
     items: [
-      { heading: 'Orders', text: 'An order is confirmed once payment or Cash on Delivery is accepted and stock is available. Prices include applicable taxes.' },
+      { heading: 'Orders', text: 'An order is confirmed once online payment (UPI, card or net banking) is accepted and stock is available. Prices include applicable taxes.' },
       { heading: 'Returns', text: 'Returns and exchanges follow the Return & Exchange Policy: 5 days from delivery, unused and with tags.' },
       { heading: 'Accounts', text: 'Keep your sign-in details private. You are responsible for activity on your account.' },
       { heading: 'Product images', text: 'Colours may look slightly different on different screens.' },

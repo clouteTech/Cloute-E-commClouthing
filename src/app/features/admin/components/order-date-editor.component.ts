@@ -2,6 +2,7 @@ import { DatePipe } from '@angular/common';
 import { Component, computed, effect, inject, input, output, signal, untracked } from '@angular/core';
 import { Order, OrderDateChange } from '../../../core/models/order.model';
 import { ToastService } from '../../../core/services/toast.service';
+import { isCancelled } from '../../../core/utils/order-status';
 import { AdminOrdersStore } from '../data/admin-orders.store';
 
 const toDay = (value: Date | string) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(new Date(value));
@@ -13,7 +14,7 @@ const toDay = (value: Date | string) => new Intl.DateTimeFormat('en-CA', { timeZ
   template: `
     <section class="mt-4 border-t border-line pt-3 text-sm" aria-label="Change order date">
       <h3 class="font-semibold">Change order date</h3>
-      @if (order().cancelledAt) {
+      @if (cancelled()) {
         <p class="mt-1 text-muted">The date of a cancelled order cannot be changed.</p>
       } @else {
         <form class="mt-2 grid gap-2 sm:grid-cols-[auto_1fr_auto] sm:items-end" (submit)="save($event)">
@@ -42,6 +43,7 @@ export class OrderDateEditorComponent {
   private readonly toast = inject(ToastService);
 
   readonly order = input.required<Order>();
+  protected readonly cancelled = computed(() => isCancelled(this.order()));
   readonly changed = output<Order>();
 
   protected readonly today = toDay(new Date());

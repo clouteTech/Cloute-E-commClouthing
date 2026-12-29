@@ -3,6 +3,7 @@ import invoiceSettings from '../../../../server/config/invoice.json';
 import deliverySettings from '../../../../server/config/delivery.json';
 import { AuthUser } from '../models/auth.model';
 import { Order, OrderDateChange } from '../models/order.model';
+import { isCancelled } from '../utils/order-status';
 import { toInvoice } from './demo-invoice';
 import { ReturnError, ReturnsData, handleReturns } from './demo-returns';
 
@@ -153,7 +154,7 @@ export async function handleAdmin(
     const found = order(date[1]);
     const next = String(body['date'] ?? '');
     const reason = String(body['reason'] ?? '').trim();
-    if (found.cancelledAt) fail('The date of a cancelled order cannot be changed.', 409);
+    if (isCancelled(found)) fail('The date of a cancelled order cannot be changed.', 409);
     if (!reason) fail('Enter a reason.');
     if (!/^\d{4}-\d{2}-\d{2}$/.test(next) || next > day(new Date().toISOString())) fail('Enter a date that is not in the future.');
     if (next === day(found.placedAt)) fail('Choose a date different from the current one.');
@@ -167,7 +168,7 @@ export async function handleAdmin(
   if (path === '/admin/invoices') {
     return {
       result: orders().filter((o) => o.invoice).map((o) => ({
-        orderId: o.id, invoiceNumber: o.invoice!.invoiceNumber, generatedAt: o.invoice!.generatedAt, status: o.cancelledAt ? 'Cancelled' : 'Issued',
+        orderId: o.id, invoiceNumber: o.invoice!.invoiceNumber, generatedAt: o.invoice!.generatedAt, status: isCancelled(o) ? 'Cancelled' : 'Issued',
       })),
     };
   }

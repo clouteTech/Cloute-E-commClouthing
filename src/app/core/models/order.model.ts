@@ -47,6 +47,8 @@ export interface Order {
   shipment?: Shipment;
   returnRequest?: ReturnRequest;
   delivery?: { pincode: string; distanceKm: number; days: number };
+  /** Sample orders: their delivery status before an administrator changes it. Real orders start from their order date. */
+  tracking?: import('../delivery/delivery-status').DeliveryRecord;
   /** Demo mode: the invoice as issued, kept with the order so later edits never change it. */
   invoice?: import('../demo/demo-invoice').InvoiceSnapshot;
 }
