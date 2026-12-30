@@ -1,13 +1,66 @@
 <form role="search" class="relative" (submit)="submit($event)">
-  <button type="submit" aria-label="Search" class="absolute left-1.5 top-1.5 grid size-8 place-items-center rounded-full text-neutral-700 hover:bg-neutral-100">
+  <button type="submit" aria-label="Search" class="absolute left-1.5 top-1/2 grid size-8 -translate-y-1/2 place-items-center rounded-full text-neutral-700 transition-colors hover:bg-neutral-100">
     <svg lucideSearch [size]="19"></svg>
   </button>
   <input
+    #box
     type="search"
+    role="combobox"
     aria-label="Search the store"
+    aria-autocomplete="list"
+    aria-controls="search-suggestions"
+    [attr.aria-expanded]="open()"
+    [attr.aria-activedescendant]="active() >= 0 ? 'search-option-' + active() : null"
+    autocomplete="off"
     placeholder="Search products..."
-    class="h-11 w-full rounded-full border-0 bg-white pl-12 pr-4 text-sm text-neutral-800 placeholder:text-neutral-500"
-    [value]="products.searchTerm()"
-    (input)="onInput($event)"
+    data-testid="search-input"
+    class="h-11 w-full rounded-full border-0 bg-white pl-12 pr-11 text-sm text-neutral-800 shadow-sm outline-none transition-shadow placeholder:text-neutral-500 focus:ring-2 focus:ring-header-accent [&::-webkit-search-cancel-button]:hidden"
+    [value]="query()"
+    (input)="onInput(box.value)"
+    (focus)="onFocus()"
+    (keydown)="onKeydown($event)"
   />
+  @if (hasQuery()) {
+    <button type="button" aria-label="Clear search" data-testid="search-clear" class="absolute right-1.5 top-1/2 grid size-8 -translate-y-1/2 place-items-center rounded-full text-neutral-500 transition-colors hover:bg-neutral-100 hover:text-neutral-800" (click)="clear()">
+      <svg lucideX [size]="17"></svg>
+    </button>
+  }
+
+  @if (open() && hasQuery()) {
+    <div class="absolute inset-x-0 top-full z-50 mt-2 overflow-hidden rounded-2xl bg-white text-ink shadow-2xl ring-1 ring-black/5 md:min-w-[360px]" data-testid="search-panel">
+      @if (shown().length) {
+        <ul id="search-suggestions" role="listbox" aria-label="Matching products" class="max-h-[60vh] overflow-y-auto py-1.5">
+          @for (product of shown(); track product.id; let i = $index) {
+            <li
+              [id]="'search-option-' + i"
+              role="option"
+              [attr.aria-selected]="i === active()"
+              class="flex cursor-pointer items-center gap-3 px-3 py-2 transition-colors"
+              [class]="i === active() ? 'bg-section' : 'hover:bg-section'"
+              data-testid="search-result"
+              [attr.data-product]="product.id"
+              (mouseenter)="active.set(i)"
+              (mousedown)="$event.preventDefault()"
+              (click)="go(product)"
+            >
+              <img [src]="product.image" alt="" class="size-12 shrink-0 rounded-lg bg-section object-cover object-top" loading="lazy" />
+              <span class="min-w-0 flex-1">
+                <span class="block truncate text-sm font-semibold">{{ product.name }}</span>
+                <span class="block truncate text-xs text-muted">{{ categoryOf(product) }}</span>
+              </span>
+              <span class="shrink-0 text-sm font-semibold">{{ price(product.price) }}</span>
+            </li>
+          }
+        </ul>
+        <button type="submit" class="block w-full border-t border-line px-4 py-2.5 text-left text-sm font-semibold text-primary transition-colors hover:bg-section" data-testid="search-all">
+          See all {{ matches().length }} {{ matches().length === 1 ? 'result' : 'results' }} for “{{ query().trim() }}”
+        </button>
+      } @else {
+        <p id="search-suggestions" role="status" class="px-4 py-5 text-center text-sm" data-testid="search-empty">
+          <span class="block font-semibold">No products found</span>
+          <span class="mt-1 block text-muted">Nothing matches “{{ query().trim() }}”. Try a product name, a collection such as “sarees”, or a colour.</span>
+        </p>
+      }
+    </div>
+  }
 </form>

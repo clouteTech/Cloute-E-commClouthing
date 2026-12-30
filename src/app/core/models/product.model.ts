@@ -27,6 +27,10 @@ export interface Product {
   status?: ProductStatus;
   /** Units sold. */
   sold?: number;
+  /** GST rate in per cent. Absent: the category's default for the price (core/tax/gst-config.ts). */
+  gstRate?: number | null;
+  /** HSN code for the invoice. Absent: the category's default. */
+  hsn?: string;
   /** Everything below is shown on the product details page only. */
   details?: ProductDetails;
 }
@@ -49,6 +53,8 @@ export interface CartItem {
   quantity: number;
   size?: string;
   color?: string;
+  /** Ticked in the bag for this order. Absent means ticked: new items and bags saved before selection existed. */
+  selected?: boolean;
 }
 
 export interface CartLine {
@@ -58,7 +64,10 @@ export interface CartLine {
   quantity: number;
   size?: string;
   color?: string;
+  /** Price after discount × quantity, before GST. */
   total: number;
+  /** GST rate and HSN code, fixed when the order is placed. */
+  gst?: import('../tax/gst').TaxProfile;
 }
 
 export function discountPercent(product: Product): number {

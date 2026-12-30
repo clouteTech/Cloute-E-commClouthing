@@ -1,6 +1,6 @@
 import { Component, HostListener, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { LucideChevronDown, LucideHeart, LucideMenu, LucideShoppingCart, LucideUser, LucideX } from '@lucide/angular';
+import { LucideHeart, LucideMenu, LucideShoppingCart, LucideUser, LucideX } from '@lucide/angular';
 import { AuthService } from '../../../core/services/auth.service';
 import { CartService } from '../../../core/services/cart.service';
 import { NavigationService } from '../../../core/services/navigation.service';
@@ -13,7 +13,7 @@ import { ThemeSwitcherComponent } from '../theme-switcher/theme-switcher.compone
   selector: 'app-header',
   imports: [
     RouterLink, NavbarComponent, SearchBarComponent, ThemeSwitcherComponent,
-    LucideChevronDown, LucideHeart, LucideMenu, LucideShoppingCart, LucideUser, LucideX,
+    LucideHeart, LucideMenu, LucideShoppingCart, LucideUser, LucideX,
   ],
   templateUrl: './header.component.html',
   host: { class: 'sticky top-0 z-40 block' },
@@ -24,6 +24,16 @@ export class HeaderComponent {
   protected readonly cart = inject(CartService);
   protected readonly wishlist = inject(WishlistService);
   protected readonly menuOpen = signal(false);
+
+  protected isActive(path: string): boolean {
+    const current = this.navigation.activePath();
+    return current === path || current.startsWith(`${path}/`);
+  }
+
+  /** Profile is highlighted on the account pages, or on login while signed out. */
+  protected profileActive(): boolean {
+    return this.isActive(this.auth.user() ? '/account' : '/login') || (!this.auth.user() && this.isActive('/register'));
+  }
 
   protected logout(): void {
     this.menuOpen.set(false);

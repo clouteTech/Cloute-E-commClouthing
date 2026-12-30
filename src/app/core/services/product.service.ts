@@ -5,7 +5,7 @@ import { filter, firstValueFrom } from 'rxjs';
 import { CATEGORIES } from '../data/categories.data';
 import { PRODUCT_DETAILS } from '../data/product-details.data';
 import { PRODUCTS } from '../data/products.data';
-import { CategoryId } from '../models/category.model';
+import { Category, CategoryEdit, CategoryId } from '../models/category.model';
 import { Product, ProductStatus } from '../models/product.model';
 
 /** What the API stores and returns for a product: details are flattened onto the product. */
@@ -27,6 +27,10 @@ export interface ProductEdit {
   price: number;
   /** Actual price (MRP). */
   originalPrice: number;
+  /** GST rate in per cent; null uses the category's default. */
+  gstRate: number | null;
+  /** HSN code; blank uses the category's default. */
+  hsn: string;
   stock: number;
   sold: number;
   /** 1 to 5 stars. */
@@ -50,6 +54,11 @@ const fromRecord = ({ gallery, sizes, colors, specs, badge, variant, ...product 
   details: { ...PRODUCT_DETAILS[product.id], gallery, sizes, colors, specs: specs ?? [], badge, variant },
 });
 
+/** Lower-case words of a search, without a plural "s", so "kurtas" finds "Kurta Set". */
+function searchWords(term: string): string[] {
+  return term.toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(Boolean).map((w) => (w.length > 3 && w.endsWith('s') && !w.endsWith('ss') ? w.slice(0, -1) : w));
+}
+
 /**
  * Single source of truth for the catalogue. The built-in data is shown straight away (and is all
  * there is if the API is unreachable); the API's copy, with live price and stock, replaces it as soon as it arrives.
@@ -65,7 +74,8 @@ export class ProductService {
   readonly products = signal<readonly Product[]>(
     PRODUCTS.map((product) => ({ ...product, details: PRODUCT_DETAILS[product.id] })),
   );
-  readonly categories = signal(CATEGORIES);
+  /** Built-in until the stored list arrives; then whatever Category Management holds. */
+  readonly categories = signal<readonly Category[]>(CATEGORIES);
   /** True once the live catalogue has been loaded (or the attempt failed). */
   readonly loaded = signal(false);
   readonly failed = signal(false);
@@ -91,8 +101,13 @@ export class ProductService {
   async refresh(quiet = false): Promise<void> {
     this.last = Date.now();
     try {
-      const records = await firstValueFrom(this.http.get<ProductRecord[]>('/api/products'));
+      const [records, categories] = await Promise.all([
+        firstValueFrom(this.http.get<ProductRecord[]>('/api/products')),
+        // A server without stored categories keeps the built-in six.
+        firstValueFrom(this.http.get<Category[]>('/api/categories')).catch(() => null),
+      ]);
       this.products.set(records.map(fromRecord));
+      if (Array.isArray(categories) && categories.length) this.categories.set(categories);
       this.failed.set(false);
     } catch {
       if (!quiet) this.failed.set(true); // keep the data already shown
@@ -124,10 +139,66 @@ export class ProductService {
     this.channel?.postMessage('changed');
   }
 
+  /** Administrator: adds a category; its id is made from the name. */
+  async createCategory(edit: CategoryEdit): Promise<Category> {
+    const saved = await firstValueFrom(this.http.post<Category>('/api/admin/categories', edit));
+    this.categories.update((all) => [...all, saved]);
+    this.channel?.postMessage('changed');
+    return saved;
+  }
+
+  /** Administrator: saves a category. Its id, and so its products and links, stay the same. */
+  async saveCategory(id: string, edit: CategoryEdit): Promise<Category> {
+    const saved = await firstValueFrom(this.http.put<Category>(`/api/admin/categories/${id}`, edit));
+    this.categories.update((all) => all.map((c) => (c.id === id ? saved : c)));
+    this.channel?.postMessage('changed');
+    return saved;
+  }
+
+  /** Administrator: removes a category. Refused while it still has products. */
+  async removeCategory(id: string): Promise<void> {
+    await firstValueFrom(this.http.delete(`/api/admin/categories/${id}`));
+    this.categories.update((all) => all.filter((c) => c.id !== id));
+    this.channel?.postMessage('changed');
+  }
+
   getById(id: string): Product | undefined {
     return this.products().find((p) => p.id === id);
   }
 
+
+  /**
+   * Store search, shared by the header's suggestions and the Shop page: products matching every word typed, in the
+   * name, category, subcategory, type, colours or description. Best first: names that start with the words, then
+   * names that contain them, then the rest.
+   */
+  search(term: string): Product[] {
+    const words = searchWords(term);
+    if (!words.length) return [];
+    const phrase = words.join(' ');
+    const scored: [number, Product][] = [];
+    for (const product of this.products()) {
+      if (!this.matchesWords(product, words)) continue;
+      const name = product.name.toLowerCase();
+      scored.push([name.startsWith(phrase) ? 0 : name.includes(phrase) ? 1 : words.every((w) => name.includes(w)) ? 2 : 3, product]);
+    }
+    return scored.sort((a, b) => a[0] - b[0] || a[1].name.localeCompare(b[1].name)).map(([, product]) => product);
+  }
+
+  /** Whether the product matches the search term. An empty term matches everything. */
+  matchesSearch(product: Product, term: string): boolean {
+    const words = searchWords(term);
+    return !words.length || this.matchesWords(product, words);
+  }
+
+  private matchesWords(product: Product, words: string[]): boolean {
+    const category = this.categories().find((c) => c.id === product.category);
+    const text = [
+      product.name, category?.name, category?.navLabel, product.subcategory, product.type,
+      ...(product.details?.colors ?? []), product.description,
+    ].join(' ').toLowerCase();
+    return words.every((word) => text.includes(word));
+  }
 
   categoryName(id: CategoryId): string {
     return this.categories().find((c) => c.id === id)?.name ?? id;
@@ -147,6 +218,8 @@ export function toEdit(product: Product): ProductEdit {
     description: product.description,
     price: product.price,
     originalPrice: product.originalPrice,
+    gstRate: product.gstRate ?? null,
+    hsn: product.hsn ?? '',
     stock: product.stock ?? 0,
     sold: product.sold ?? 0,
     rating: product.rating,
@@ -164,7 +237,7 @@ export function toEdit(product: Product): ProductEdit {
 
 /** A blank form for a new product. */
 export const emptyEdit = (): ProductEdit => ({
-  name: '', category: 'dresses-gowns', description: '', price: 0, originalPrice: 0, stock: 10, sold: 0, rating: 4,
+  name: '', category: 'dresses-gowns', description: '', price: 0, originalPrice: 0, gstRate: null, hsn: '', stock: 10, sold: 0, rating: 4,
   status: 'active', badge: '', type: '',
   trending: false, isNew: true, sizes: ['XS', 'S', 'M', 'L', 'XL', 'XXL'], colors: [], specs: [], gallery: [],
 });

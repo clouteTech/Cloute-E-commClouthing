@@ -19,7 +19,11 @@ export const SAMPLE_PREFIX = 'SO';
 export type PaymentResult = 'Paid' | 'Pending' | 'Failed';
 const PAYMENT_RESULTS: readonly PaymentResult[] = ['Paid', 'Pending', 'Failed'];
 
-/** id, first name, last name, city, product id, quantity, minutes since 1970, payment method, payment result, status (5 = Cancelled). */
+/**
+ * id, first name, last name, city, product id, quantity, minutes since 1970, payment method, payment result, status.
+ * The status is 0 placed, 1 packing, 2 shipped, 3 out for delivery, 4 delivered, 5 cancelled: the numbers saved
+ * since the first version, mapped onto today's stages by stageOf().
+ */
 type Row = [string, number, number, number, string, number, number, number, number, number];
 
 interface Saved {
@@ -64,7 +68,7 @@ function pick(rand: () => number, weights: readonly number[]): number {
   return weights.length - 1;
 }
 
-/** Weights for Order Placed, Packed, Shipped, Out for Delivery, Delivered, Cancelled by the order's age in hours. */
+/** Weights for saved statuses 0–5 (see Row) by the order's age in hours. */
 function statusWeights(hours: number): number[] {
   if (hours < 4) return [85, 12, 0, 0, 0, 3];
   if (hours < 24) return [30, 45, 20, 0, 0, 5];
@@ -121,21 +125,26 @@ function load(): Saved {
   return fresh;
 }
 
-/** The hours after the order at which each stage is normally reached. */
-const STAGE_HOURS = [0, 6, 20, 40, 60];
+/** The hours after the order at which each of DELIVERY_STAGES is normally reached. */
+const STAGE_HOURS = [0, 1, 6, 20, 60];
 const STAFF = 'Warehouse team';
+
+/** Index in DELIVERY_STAGES of a saved status 0–4. Status 1 (packing) is Confirmed or Processing, half each. */
+function stageOf(saved: number, id: string): number {
+  if (saved === 1) return id.charCodeAt(id.length - 1) % 2 ? 1 : 2;
+  return [0, 1, 3, 3, 4][saved] ?? 0; // out for delivery counts as Shipped
+}
 
 /** The delivery record a sample order starts with: every stage up to its status, at plausible times. */
 function startingRecord(row: Row, placed: number, now: number): DeliveryRecord {
-  const status = row[9];
-  const cancelled = status === 5;
-  // A cancelled order was cancelled while it was still at Order Placed or Packed.
-  const reached = cancelled ? (row[0].charCodeAt(row[0].length - 1) % 3 === 0 ? 1 : 0) : status;
+  const cancelled = row[9] === 5;
+  // A cancelled order was cancelled before it shipped.
+  const reached = cancelled ? stageOf(row[0].charCodeAt(row[0].length - 1) % 3 === 0 ? 1 : 0, row[0]) : stageOf(row[9], row[0]);
   const age = Math.max(1, (now - placed) / 3_600_000);
   const scale = Math.min(1, (age * 0.9) / Math.max(1, STAGE_HOURS[reached] + (cancelled ? 2 : 0)));
   const at = (hours: number) => new Date(placed + hours * scale * 3_600_000).toISOString();
   const history: StatusChange[] = DELIVERY_STAGES.slice(0, reached + 1).map((stage, i) => ({ status: stage, at: at(STAGE_HOURS[i]), by: i === 0 ? 'Customer' : STAFF }));
-  if (!cancelled) return { status: DELIVERY_STAGES[status], updatedAt: history.at(-1)!.at, history };
+  if (!cancelled) return { status: DELIVERY_STAGES[reached], updatedAt: history.at(-1)!.at, history };
   const failed = row[8] === 2;
   const reason = failed ? 'Payment not received' : CANCEL_REASONS[row[1] % (CANCEL_REASONS.length - 1)];
   const cancelledAt = at(STAGE_HOURS[reached] + 2);

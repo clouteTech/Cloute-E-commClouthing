@@ -1,7 +1,10 @@
 import { CurrencyPipe, DatePipe } from '@angular/common';
-import { Component, effect, inject, signal, untracked } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { Component, computed, effect, inject, signal, untracked } from '@angular/core';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
+import { AbstractControl, FormBuilder, ReactiveFormsModule, ValidationErrors, Validators } from '@angular/forms';
+import invoiceSettings from '../../../../server/config/invoice.json';
+import { GST_STATES, GSTIN_PATTERN, findState, supplyTypeFor } from '../../core/tax/gst-states';
+import { taxLines } from '../../core/utils/pricing';
 import { Router, RouterLink } from '@angular/router';
 import { Address } from '../../core/models/order.model';
 import { DEMO_MODE } from '../../core/demo/demo-mode';
@@ -14,9 +17,14 @@ import { OrderService } from '../../core/services/order.service';
 import { ProductService } from '../../core/services/product.service';
 import { ToastService } from '../../core/services/toast.service';
 import { EMAIL_PATTERN } from '../../core/utils/validators';
-import { PriceSummaryComponent } from '../../shared/components/price-summary/price-summary.component';
+import { GstSplit, PriceSummaryComponent } from '../../shared/components/price-summary/price-summary.component';
 
 const required = [Validators.required, Validators.pattern(/\S/)];
+/** The state decides whether CGST + SGST or IGST is charged, so it must be one we recognise. */
+const knownState = (c: AbstractControl): ValidationErrors | null => (!c.value?.trim() || findState(c.value) ? null : { state: true });
+/** Optional; when given it must be a well-formed GSTIN. */
+const gstin = (c: AbstractControl): ValidationErrors | null =>
+  !c.value?.trim() || GSTIN_PATTERN.test(c.value.trim().toUpperCase()) ? null : { gstin: true };
 
 @Component({
   selector: 'app-checkout',
@@ -49,8 +57,19 @@ export class CheckoutComponent {
     label: ['Home', required],
     line: ['', required],
     city: ['', required],
-    state: ['', required],
+    state: ['', [...required, knownState]],
     pincode: ['', [Validators.required, Validators.pattern(/^[1-9]\d{5}$/)]],
+    gstin: ['', gstin],
+  });
+  protected readonly states = GST_STATES;
+  protected readonly sellerState = invoiceSettings.company.state;
+  private readonly state = toSignal(this.form.controls.state.valueChanges, { initialValue: this.form.controls.state.value });
+  /** CGST + SGST for a Karnataka address, IGST for any other state. Null until a valid state is entered. */
+  protected readonly gstSplit = computed<GstSplit | null>(() => {
+    if (!findState(this.state())) return null;
+    const supply = supplyTypeFor(invoiceSettings.company.state, this.state());
+    const { cgst, sgst, igst } = taxLines(this.cart.payable(), supply);
+    return { supply, cgst, sgst, igst };
   });
   protected readonly fields = [
     { key: 'name', label: 'Full name', type: 'text', complete: 'name' },
@@ -59,8 +78,9 @@ export class CheckoutComponent {
     { key: 'label', label: 'Address type', type: 'text', complete: 'off' },
     { key: 'line', label: 'Delivery address', type: 'text', complete: 'street-address' },
     { key: 'city', label: 'City', type: 'text', complete: 'address-level2' },
-    { key: 'state', label: 'State', type: 'text', complete: 'address-level1' },
+    { key: 'state', label: 'State', type: 'text', complete: 'address-level1', list: 'gst-states', error: 'Choose your state from the list.' },
     { key: 'pincode', label: 'Pincode', type: 'text', complete: 'postal-code' },
+    { key: 'gstin', label: 'GSTIN (optional, for business purchases)', type: 'text', complete: 'off', error: 'Enter a valid 15-character GSTIN, or leave it blank.' },
   ] as const;
 
   constructor() {
@@ -92,7 +112,7 @@ export class CheckoutComponent {
 
   protected select(address: Address): void {
     this.addressId.set(address.id);
-    this.form.reset({ ...address, email: address.email || this.auth.user()?.email || '', state: address.state ?? '' });
+    this.form.reset({ ...address, email: address.email || this.auth.user()?.email || '', state: address.state ?? '', gstin: address.gstin ?? '' });
   }
 
   /** The name shown above the order: the account's, or the one being typed by a guest. */
@@ -114,20 +134,27 @@ export class CheckoutComponent {
 
   protected async placeOrder(): Promise<void> {
     this.attempted.set(true);
-    if (this.placing() || !this.cart.lines().length) return;
+    if (this.placing() || !this.cart.payable().length) return;
     if (this.form.invalid) {
       this.toast.info('Please complete your delivery details');
+      return;
+    }
+    const taxError = this.cart.summary().taxError;
+    if (taxError) {
+      this.toast.error(taxError);
       return;
     }
     this.placing.set(true);
     try {
       // Availability may have changed since the page opened (an administrator can make a product Inactive at any time).
+      const chosen = this.cart.payable().map((l) => l.key);
       await this.catalogue.refresh(true);
-      if (this.cart.hasUnavailable()) {
-        this.toast.error('Some items in your bag are out of stock. Remove them to continue.');
+      if (chosen.some((key) => !this.cart.selectedKeys().has(key))) {
+        this.toast.error('A product you selected has just gone out of stock. Check your order and try again.');
         return;
       }
-      const value = this.form.getRawValue();
+      const raw = this.form.getRawValue();
+      const value = { ...raw, state: findState(raw.state)!.name, gstin: raw.gstin.trim().toUpperCase() };
       // Always asked again, so the date shown is the one the Masters give right now.
       const quote = await this.delivery.check(value.pincode);
       if (!quote?.serviceable) {

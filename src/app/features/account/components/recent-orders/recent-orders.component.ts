@@ -18,4 +18,8 @@ export class RecentOrdersComponent {
   protected readonly recent = computed(() => this.service.orders().slice(0, SHOWN));
   protected readonly status = orderStatus;
   protected readonly badge = statusBadgeClass;
+
+  constructor() {
+    void this.service.reload(); // the latest orders whenever My Account opens
+  }
 }

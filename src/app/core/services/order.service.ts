@@ -5,13 +5,17 @@ import { Address, Order, ReturnRequest } from '../models/order.model';
 import { errorMessage } from '../utils/http-error';
 import { saveDeliveries, startDelivery } from '../delivery/delivery-status';
 import { deliveryOf } from '../utils/order-status';
-import { DEMO_MODE } from '../demo/demo-mode';
+import { DEMO_DB_KEY, DEMO_MODE } from '../demo/demo-mode';
 import { MobileVerificationService } from './mobile-verification.service';
 import { AuthService } from './auth.service';
 import { CartService } from './cart.service';
 import { ToastService } from './toast.service';
 
-/** The signed-in user's orders and addresses, held in memory only and reloaded whenever the user changes. */
+/**
+ * The signed-in user's orders and addresses, held in memory only and reloaded whenever the user changes. In demo
+ * mode they come from this browser's store (core/demo), which Order Management reads too; their delivery status
+ * comes from core/delivery/delivery-status.ts, so a status saved there shows here at once.
+ */
 @Injectable({ providedIn: 'root' })
 export class OrderService {
   private readonly http = inject(HttpClient);
@@ -31,6 +35,15 @@ export class OrderService {
   readonly loaded = signal(false);
 
   constructor() {
+    if (DEMO_MODE && typeof window !== 'undefined') {
+      // Another tab placed or changed an order: read the list again, once the burst of writes is over.
+      let timer: ReturnType<typeof setTimeout> | undefined;
+      window.addEventListener('storage', (event) => {
+        if (event.key !== DEMO_DB_KEY && event.key !== null) return;
+        clearTimeout(timer);
+        timer = setTimeout(() => void this.reload(), 300);
+      });
+    }
     effect(() => {
       const id = this.userId();
       untracked(() => {
@@ -101,13 +114,15 @@ export class OrderService {
   async place(address: Address, payment: string): Promise<Order | null> {
     let placed: Order | null = null;
     await this.run(async (current) => {
-      const lines = this.cart.items().map(({ productId, quantity, size, color }) => ({ productId, quantity, size, color }));
+      // Only the lines ticked in the bag are ordered; the rest stay in it.
+      const chosen = this.cart.payable();
+      const lines = chosen.map(({ product, quantity, size, color }) => ({ productId: product.id, quantity, size, color }));
       const order = await firstValueFrom(this.http.post<Order>('/api/orders', { lines, address, payment }));
       if (!current()) return;
       placed = order;
-      startDelivery(order.id, order.placedAt); // tracked from Order Placed until Order Management moves it on
-      this.orders.update((list) => [order, ...list]);
-      this.cart.clear();
+      startDelivery(order.id, order.placedAt); // tracked from Pending until Order Management moves it on
+      this.orders.update((list) => [order, ...list.filter((o) => o.id !== order.id)]);
+      this.cart.removeKeys(new Set(chosen.map((l) => l.key)));
       void this.reload(); // picks up the address saved with the order
     });
     return placed;

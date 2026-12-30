@@ -1,4 +1,4 @@
-<div class="container-page pt-6">
+<div class="container-page pb-10 pt-6 sm:pb-12">
   <nav aria-label="Breadcrumb" class="mb-4 text-sm text-muted">
     <a routerLink="/" class="hover:underline">Home</a> / Cart
   </nav>
@@ -21,7 +21,7 @@
       <div class="space-y-4">
         @if (cart.hasUnavailable()) {
           <div role="alert" class="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-red-50 p-4 text-sm text-red-800" data-testid="cart-unavailable">
-            <p>Some items in your bag are now Out of Stock. Remove them to continue to checkout.</p>
+            <p>Some items in your bag are now Out of Stock. They are left out of your order.</p>
             <button type="button" class="btn-outline !py-1.5" data-testid="remove-unavailable" (click)="cart.removeUnavailable()">Remove unavailable items</button>
           </div>
         }
@@ -30,13 +30,39 @@
           <app-pincode-check [amount]="cart.totalAmount()" />
         </div>
 
+        <label class="flex cursor-pointer items-center gap-3 rounded-2xl bg-section px-4 py-3 text-sm font-semibold" data-testid="select-all-row">
+          <input
+            type="checkbox"
+            class="size-5 shrink-0 cursor-pointer accent-[var(--primary)]"
+            data-testid="select-all"
+            [checked]="cart.allSelected()"
+            [indeterminate]="!cart.allSelected() && cart.payable().length > 0"
+            [disabled]="!cart.selectable().length"
+            (change)="cart.selectAll($any($event.target).checked)"
+          />
+          Select all
+          <span class="ml-auto font-normal text-muted" data-testid="selected-count">{{ cart.payable().length }} of {{ cart.lines().length }} selected</span>
+        </label>
+
         <ul class="space-y-4">
           @for (line of cart.lines(); track line.key) {
+            @let unavailable = cart.unavailableKeys().has(line.key);
             <li
               data-testid="cart-line"
-              class="flex flex-col gap-4 rounded-2xl bg-section p-4 sm:flex-row"
-              [class.opacity-70]="cart.unavailableKeys().has(line.key)"
+              [attr.data-key]="line.key"
+              class="relative flex flex-col gap-4 rounded-2xl border-2 bg-section p-4 transition-colors sm:flex-row"
+              [class]="cart.selectedKeys().has(line.key) ? 'border-primary/40' : 'border-transparent'"
+              [class.opacity-70]="unavailable"
             >
+              <input
+                type="checkbox"
+                class="absolute left-6 top-6 z-10 size-5 cursor-pointer accent-[var(--primary)] sm:static sm:mt-1 sm:shrink-0"
+                data-testid="line-select"
+                [attr.aria-label]="'Include ' + line.product.name + ' in this order'"
+                [checked]="cart.selectedKeys().has(line.key)"
+                [disabled]="unavailable"
+                (change)="cart.setSelected(line.key, $any($event.target).checked)"
+              />
               <a [routerLink]="['/product', line.product.id]" class="shrink-0">
                 <img
                   [src]="line.product.image"
@@ -74,7 +100,7 @@
                   </s>
                 </p>
 
-                @if (cart.unavailableKeys().has(line.key)) {
+                @if (unavailable) {
                   <p class="mt-1 text-sm font-semibold text-red-700" data-testid="line-out-of-stock">Out of Stock</p>
                 } @else if (delivery.quote()?.serviceable && delivery.quote()?.estimatedDate; as eta) {
                   <p class="mt-1 text-xs text-primary" data-testid="line-eta">Estimated delivery by {{ eta | date: 'EEE, d MMM' }}</p>
@@ -106,15 +132,17 @@
         <a routerLink="/shop" class="btn-light bg-section"> ← Continue Shopping </a>
       </div>
 
-      <aside class="rounded-2xl bg-section p-5">
+      <aside class="rounded-2xl bg-section p-5 lg:sticky lg:top-[100px]">
         <h2 class="mb-4 font-display text-2xl font-bold">Order summary</h2>
 
+        <p class="-mt-2 mb-3 text-xs text-muted" data-testid="summary-count">For {{ cart.selectedQuantity() }} {{ cart.selectedQuantity() === 1 ? 'item' : 'items' }} selected</p>
         <app-price-summary [totals]="cart.summary()" />
 
-        <p class="mt-3 text-xs text-muted">Inclusive of all taxes</p>
+        <p class="mt-3 text-xs text-muted">GST is added to the price after discount. It is split into CGST + SGST or IGST at checkout, from your delivery state.</p>
 
-        @if (cart.hasUnavailable()) {
-          <button type="button" class="btn-primary mt-4 w-full !py-3" disabled data-testid="checkout-blocked">Proceed to Checkout</button>
+        @if (!cart.payable().length) {
+          <button type="button" class="btn-primary mt-4 w-full !py-3 disabled:cursor-not-allowed disabled:opacity-50" disabled data-testid="checkout-blocked">Proceed to Checkout</button>
+          <p class="mt-2 text-xs text-red-700" data-testid="checkout-hint">Select at least one product to check out.</p>
         } @else {
           <a routerLink="/checkout" class="btn-primary mt-4 w-full !py-3" data-testid="checkout-link"> Proceed to Checkout </a>
         }

@@ -11,6 +11,8 @@ import { ProductEdit, ProductService, emptyEdit, toEdit } from '../../../core/se
 import { errorMessage } from '../../../core/utils/http-error';
 import { compressImage } from '../../../core/utils/image-upload';
 import { FlashService } from '../data/flash.service';
+import { CATEGORY_TAX, GST_SLABS } from '../../../core/tax/gst-config';
+import { GstError, taxProfile } from '../../../core/tax/gst';
 
 const whole = (control: AbstractControl): ValidationErrors | null =>
   control.value === null || control.value === '' || Number.isInteger(control.value) ? null : { whole: true };
@@ -58,6 +60,9 @@ export class ProductFormComponent {
       category: new FormControl<CategoryId>('dresses-gowns', { nonNullable: true, validators: [Validators.required] }),
       originalPrice: new FormControl<number | null>(null, [Validators.required, Validators.min(1), Validators.max(10_000_000), whole]),
       price: new FormControl<number | null>(null, [Validators.required, Validators.min(1), Validators.max(10_000_000), whole]),
+      /** null: the category's default rate for the price. */
+      gstRate: new FormControl<number | null>(null),
+      hsn: new FormControl('', { nonNullable: true, validators: [Validators.pattern(/^\s*(\d{4}|\d{6}|\d{8})\s*$/)] }),
       rating: new FormControl<number | null>(null, [Validators.required, Validators.min(1), Validators.max(5), oneDecimal]),
       stock: new FormControl<number | null>(null, [Validators.required, Validators.min(0), Validators.max(1_000_000), whole]),
       sold: new FormControl<number | null>(null, [Validators.required, Validators.min(0), Validators.max(100_000_000), whole]),
@@ -75,6 +80,25 @@ export class ProductFormComponent {
   /** Calculated from the two prices, never typed. */
   protected readonly discount = computed(() => discountOf(Number(this.values().price), Number(this.values().originalPrice)));
   protected readonly rating = computed(() => Number(this.values().rating) || 0);
+  protected readonly gstSlabs = GST_SLABS;
+  /** The GST rate and HSN code customers are charged at the current offer price, and where they come from. */
+  protected readonly gst = computed(() => {
+    const v = this.values();
+    const category = (v.category ?? 'dresses-gowns') as CategoryId;
+    try {
+      const profile = taxProfile({ name: v.name, category, gstRate: v.gstRate, hsn: v.hsn }, Number(v.price) || 0);
+      const bands = CATEGORY_TAX[category]?.bands ?? [];
+      const rule = bands.length > 1 ? bands.map((b) => (b.upTo === null ? `${b.rate}% above` : `${b.rate}% up to ₹${b.upTo.toLocaleString('en-IN')}`)).join(', ') : '';
+      return {
+        ...profile,
+        text: `${profile.rate}%${v.gstRate === null || v.gstRate === undefined ? ' (category default' + (rule ? `: ${rule}` : '') + ')' : ''}`,
+        hsnText: `${profile.hsn}${v.hsn?.trim() ? '' : ' (category default)'}`,
+        error: '',
+      };
+    } catch (error) {
+      return { rate: null, hsn: '', text: '', hsnText: '', error: error instanceof GstError ? error.message : 'GST could not be worked out.' };
+    }
+  });
   protected readonly available = computed(() => this.values().status === 'active' && (Number(this.values().stock) || 0) > 0);
 
   private product = computed(() => this.catalogue.getById(this.id() ?? ''));
@@ -104,7 +128,7 @@ export class ProductFormComponent {
   }
 
   private fill(edit: ProductEdit): void {
-    this.form.reset({ ...edit, originalPrice: edit.originalPrice || null, price: edit.price || null, rating: edit.rating || null });
+    this.form.reset({ ...edit, gstRate: edit.gstRate ?? null, hsn: edit.hsn ?? '', originalPrice: edit.originalPrice || null, price: edit.price || null, rating: edit.rating || null });
     this.gallery.set(edit.gallery.map((g) => ({ ...g })));
     this.specs.set(edit.specs.map((s) => ({ ...s })));
     this.sizesText.set(edit.sizes.join(', '));
@@ -183,6 +207,10 @@ export class ProductFormComponent {
       this.message.set(!this.gallery().length && this.form.valid ? 'Add at least one product image.' : 'Please correct the highlighted fields.');
       return;
     }
+    if (this.gst().error) {
+      this.message.set(`${this.gst().error} Choose a GST rate and enter the HSN code in Tax (GST).`);
+      return;
+    }
     const v = this.form.getRawValue();
     const jewellery = v.category === 'jewellery';
     const edit: ProductEdit = {
@@ -191,6 +219,8 @@ export class ProductFormComponent {
       category: v.category,
       originalPrice: Number(v.originalPrice),
       price: Number(v.price),
+      gstRate: v.gstRate ?? null,
+      hsn: v.hsn.trim(),
       rating: Number(v.rating),
       stock: Number(v.stock),
       sold: Number(v.sold),

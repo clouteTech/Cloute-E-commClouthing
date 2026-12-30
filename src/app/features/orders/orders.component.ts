@@ -6,7 +6,7 @@ import { Order } from '../../core/models/order.model';
 import { InvoiceService } from '../../core/services/invoice.service';
 import { OrderService } from '../../core/services/order.service';
 import { ReturnService } from '../../core/services/return.service';
-import { isCancelled, orderStatus } from '../../core/utils/order-status';
+import { expectedDelivery, isCancelled, orderStatus, paymentState } from '../../core/utils/order-status';
 import { daysLeftText, returnBadge, returnWindow, trackLabel } from '../../core/utils/return-status';
 
 @Component({
@@ -23,6 +23,12 @@ export class OrdersComponent {
   private readonly invoices = inject(InvoiceService);
 
   protected readonly status = orderStatus;
+  protected readonly payment = paymentState;
+  protected readonly expected = expectedDelivery;
+
+  protected delivered(order: Order): boolean {
+    return orderStatus(order) === 'Delivered';
+  }
   protected readonly badge = returnBadge;
   protected readonly trackLabel = trackLabel;
   protected readonly daysLeftText = daysLeftText;

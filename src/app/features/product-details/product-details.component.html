@@ -45,7 +45,7 @@
           <s class="text-muted">{{ item.originalPrice | currency: 'INR' : 'symbol' : '1.0-0' }}</s>
           <span class="rounded-full bg-section px-3 py-1.5 text-xs font-bold text-primary" data-testid="product-discount">{{ discount() }}% OFF</span>
         </p>
-        <p class="mt-1 text-xs text-muted">Inclusive of all taxes</p>
+        <p class="mt-1 text-xs text-muted" data-testid="product-gst-note">+ GST, added at checkout</p>
         <p class="mt-4 text-[15px] leading-7">{{ item.description }}</p>
 
         <p class="mt-4 inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-sm font-semibold" data-testid="stock-status" [class]="!inStock() ? 'bg-red-100 text-red-800' : stock() <= 10 ? 'bg-amber-100 text-amber-900' : 'bg-section text-primary'">

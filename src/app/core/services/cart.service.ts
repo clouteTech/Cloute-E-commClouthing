@@ -33,8 +33,18 @@ export class CartService {
   /** Lines whose product has been made Inactive (or has run out) since it was added. They are not counted in the totals. */
   readonly unavailableKeys = computed(() => new Set(this.lines().filter((l) => !isAvailable(l.product)).map((l) => l.key)));
   readonly hasUnavailable = computed(() => this.unavailableKeys().size > 0);
-  private readonly payable = computed(() => this.lines().filter((l) => !this.unavailableKeys().has(l.key)));
+  /** Lines the customer has ticked for this order (an unavailable line counts as unticked). */
+  readonly selectedKeys = computed(() => {
+    const ticked = new Set(this.items().filter((i) => i.selected !== false).map(lineKey));
+    return new Set(this.lines().filter((l) => ticked.has(l.key) && !this.unavailableKeys().has(l.key)).map((l) => l.key));
+  });
+  /** Lines that can be ticked: every line that is still available. */
+  readonly selectable = computed(() => this.lines().filter((l) => !this.unavailableKeys().has(l.key)));
+  readonly allSelected = computed(() => this.selectable().length > 0 && this.selectable().every((l) => this.selectedKeys().has(l.key)));
+  /** The lines that are charged and ordered: the ticked ones. The summary, checkout and the order use only these. */
+  readonly payable = computed(() => this.lines().filter((l) => this.selectedKeys().has(l.key)));
   readonly totalQuantity = computed(() => this.lines().reduce((sum, line) => sum + line.quantity, 0));
+  readonly selectedQuantity = computed(() => this.payable().reduce((sum, line) => sum + line.quantity, 0));
   readonly totalAmount = computed(() => this.payable().reduce((sum, line) => sum + line.total, 0));
   readonly summary = computed(() => summarize(this.payable(), this.delivery.chargeFor(this.totalAmount())));
 
@@ -72,10 +82,11 @@ export class CartService {
       return null;
     }
     const next = Math.min(current + quantity, MAX_QUANTITY);
+    // Adding it again ticks it again.
     this.items.update((items) =>
       current
-        ? items.map((i) => (lineKey(i) === key ? { ...i, quantity: next } : i))
-        : [...items, { ...item, quantity: next }],
+        ? items.map((i) => (lineKey(i) === key ? { ...i, quantity: next, selected: true } : i))
+        : [...items, { ...item, quantity: next, selected: true }],
     );
     this.toast.success(`${product.name} added to cart`);
     return key;
@@ -90,6 +101,21 @@ export class CartService {
 
   remove(key: string): void {
     this.items.update((items) => items.filter((i) => lineKey(i) !== key));
+  }
+
+  /** Ticks or unticks one line for this order. */
+  setSelected(key: string, selected: boolean): void {
+    this.items.update((items) => items.map((i) => (lineKey(i) === key ? { ...i, selected } : i)));
+  }
+
+  /** Ticks or unticks every line. */
+  selectAll(selected: boolean): void {
+    this.items.update((items) => items.map((i) => ({ ...i, selected })));
+  }
+
+  /** Takes these lines out of the bag: the ones just ordered. The rest stay for later. */
+  removeKeys(keys: ReadonlySet<string>): void {
+    this.items.update((items) => items.filter((i) => !keys.has(lineKey(i))));
   }
 
   clear(): void {

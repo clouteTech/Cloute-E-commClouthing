@@ -25,7 +25,7 @@
             <div class="flex items-center gap-3 rounded-xl bg-section px-4 py-3">
               <svg lucideClock [size]="18" class="shrink-0 text-primary"></svg>
               <div>
-                <p class="text-[10px] font-bold uppercase tracking-wide text-primary">Estimated delivery</p>
+                <p class="text-[10px] font-bold uppercase tracking-wide text-primary">{{ delivered() ? 'Delivered on' : 'Estimated delivery' }}</p>
                 <p class="font-semibold">{{ steps().at(-1)?.date | date: 'EEEE, d MMM y' }}</p>
               </div>
             </div>

@@ -5,6 +5,13 @@ export interface OrderSummary {
   subtotal: number;
   discount: number;
   delivery: number;
+  /** Price after discount, before GST. Absent on orders placed while prices included GST. */
+  taxable?: number;
+  /** GST added to the taxable amount. Absent on orders placed while prices included GST. */
+  tax?: number;
+  /** Set when GST could not be worked out for some product: the order cannot be placed. */
+  taxError?: string;
+  /** Goods + GST + delivery. */
   total: number;
   /** True while no pincode has been checked, so delivery is not in the total yet. */
   deliveryPending?: boolean;
@@ -20,6 +27,8 @@ export interface Address {
   pincode: string;
   phone: string;
   email?: string;
+  /** The customer's GSTIN, for business purchases. Optional. */
+  gstin?: string;
 }
 
 export interface ReturnRequest {
@@ -34,9 +43,23 @@ export interface Shipment {
   trackingNumber: string;
 }
 
+/** Who placed an order, as it was when they placed it. */
+export interface OrderCustomer {
+  name: string;
+  /** 10 digits. */
+  mobile: string;
+  email?: string;
+}
+
 export interface Order {
   id: string;
   placedAt: string;
+  /**
+   * The customer's account id: the one owner whose My Orders lists it. "guest:<mobile>" for a guest whose number
+   * has no account yet. Absent on orders placed before it was recorded.
+   */
+  customerId?: string;
+  customer?: OrderCustomer;
   lines: CartLine[];
   summary: OrderSummary;
   address: Address;

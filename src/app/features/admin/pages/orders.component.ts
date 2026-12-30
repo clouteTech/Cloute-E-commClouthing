@@ -31,6 +31,10 @@ interface Row {
   day: string;
   product: string;
   quantity: number;
+  customer: string;
+  email: string;
+  /** One line: street, city, state and pincode. */
+  address: string;
   record: DeliveryRecord;
   payment: OrderPayment;
   sample: boolean;
@@ -77,7 +81,7 @@ function paymentOf(order: Order, status: DeliveryStatus): OrderPayment {
 
       <div class="mb-3 grid grid-cols-2 items-end gap-2 sm:flex sm:flex-wrap">
         <label class="col-span-2 grid gap-1 text-xs font-semibold">Search
-          <input #box type="search" class="field !w-full sm:!w-64" placeholder="Order ID or customer name" [value]="term()" (input)="term.set(box.value)" data-testid="orders-search" />
+          <input #box type="search" class="field !w-full sm:!w-64" placeholder="Order ID, customer or email" [value]="term()" (input)="term.set(box.value)" data-testid="orders-search" />
         </label>
         <label class="col-span-2 grid gap-1 text-xs font-semibold sm:col-span-1">Order date
           <input #day type="date" class="field !w-full sm:!w-auto" [value]="date()" [max]="today" (change)="date.set(day.value)" data-testid="orders-date" />
@@ -138,13 +142,13 @@ function paymentOf(order: Order, status: DeliveryStatus): OrderPayment {
       }
 
       <div class="hidden overflow-x-auto @min-[960px]:block">
-        <table class="admin-table min-w-[960px]" data-testid="orders-table">
+        <table class="admin-table min-w-[1120px]" data-testid="orders-table">
           <thead>
             <tr>
               @if (canEdit()) {
                 <th class="w-8"><input type="checkbox" class="size-4 accent-[var(--primary)]" aria-label="Select all orders on this page" [checked]="pageAllSelected()" [indeterminate]="pageSomeSelected()" (change)="togglePage()" data-testid="select-page" /></th>
               }
-              <th>Order ID</th><th>Customer Name</th><th>Order Date</th><th>Product Name</th><th class="text-right">Qty</th>
+              <th>Order ID</th><th>Customer</th><th>Order Date</th><th>Product Name</th><th class="text-right">Qty</th><th>Delivery Address</th>
               <th class="text-right">Total Amount</th><th>Payment Status</th><th>Delivery Status</th><th class="sticky right-0 text-right shadow-[-6px_0_6px_-6px_rgb(0_0_0/0.15)]">Actions</th>
             </tr>
           </thead>
@@ -158,10 +162,14 @@ function paymentOf(order: Order, status: DeliveryStatus): OrderPayment {
                   #{{ row.order.id }}
                   @if (!row.sample) { <span class="block w-fit rounded bg-primary/10 px-1.5 py-0.5 text-[10px] font-bold text-primary">Customer order</span> }
                 </td>
-                <td class="whitespace-nowrap">{{ row.order.address.name }}</td>
+                <td class="max-w-[190px]">
+                  <span class="block truncate font-medium" data-testid="row-customer">{{ row.customer }}</span>
+                  <span class="block truncate text-[11px] text-muted" data-testid="row-email" [title]="row.email">{{ row.email || '—' }}</span>
+                </td>
                 <td class="whitespace-nowrap">{{ row.order.placedAt | date: 'dd MMM yyyy' }}<span class="block text-[11px] text-muted">{{ row.order.placedAt | date: 'h:mm a' }}</span></td>
                 <td class="max-w-[140px] truncate" [title]="row.product">{{ row.product }}</td>
                 <td class="text-right">{{ row.quantity }}</td>
+                <td class="max-w-[180px] text-[12px]" data-testid="row-address" [title]="row.address"><span class="line-clamp-2">{{ row.address }}</span></td>
                 <td class="text-right">{{ row.order.summary.total | rupees }}</td>
                 <td><span class="inline-block whitespace-nowrap rounded-md px-2 py-1 text-xs font-semibold" [class]="paymentBadges[row.payment]">{{ row.payment }}</span></td>
                 <td class="whitespace-nowrap">
@@ -173,7 +181,7 @@ function paymentOf(order: Order, status: DeliveryStatus): OrderPayment {
                 </td>
               </tr>
             } @empty {
-              <tr><td [attr.colspan]="canEdit() ? 10 : 9" class="py-8 text-center text-muted">No orders match.</td></tr>
+              <tr><td [attr.colspan]="canEdit() ? 11 : 10" class="py-8 text-center text-muted">No orders match.</td></tr>
             }
           </tbody>
         </table>
@@ -203,7 +211,8 @@ function paymentOf(order: Order, status: DeliveryStatus): OrderPayment {
               </div>
               <span class="shrink-0 rounded-md px-2 py-1 text-xs font-semibold" [class]="paymentBadges[row.payment]">{{ row.payment }}</span>
             </div>
-            <p class="mt-2 font-semibold">{{ row.order.address.name }}</p>
+            <p class="mt-2 font-semibold">{{ row.customer }}@if (row.email) { <span class="font-normal text-muted"> · {{ row.email }}</span> }</p>
+            <p class="truncate text-[12px] text-muted" [title]="row.address">{{ row.address }}</p>
             <p class="flex justify-between gap-3 text-muted"><span class="truncate" [title]="row.product">{{ row.product }} × {{ row.quantity }}</span><span class="shrink-0 font-bold text-ink">{{ row.order.summary.total | rupees }}</span></p>
             <div class="mt-3 flex flex-wrap items-end justify-between gap-2 border-t border-line pt-3">
               <div>
@@ -220,7 +229,7 @@ function paymentOf(order: Order, status: DeliveryStatus): OrderPayment {
 
       <ng-template #statusControl let-item>
         @let row = asRow(item);
-        @if (canEdit() && row.record.status !== 'Cancelled' && row.record.status !== 'Delivered') {
+        @if (canEdit() && nextOf(row.record.status)) {
                     <select class="rounded-md border-0 px-2 py-1 text-xs font-semibold focus:outline-2 focus:outline-primary" [class]="badges[row.record.status]" [attr.aria-label]="'Delivery status of order ' + row.order.id" (change)="pickStatus(row, $event)" data-testid="row-status">
                       @for (name of statuses; track name) {
                         <option [value]="name" [selected]="name === row.record.status" [disabled]="name !== row.record.status && !canMove(row.record.status, name) || (name === 'Cancelled' && !canCancel())">{{ name }}</option>
@@ -277,7 +286,7 @@ function paymentOf(order: Order, status: DeliveryStatus): OrderPayment {
           <label class="font-semibold">Note (optional)
             <input #editNote class="field mt-1" maxlength="160" placeholder="For example: handed to courier" />
           </label>
-          <p class="text-xs text-muted">Orders move forward one stage at a time. Use Cancel to cancel an order.</p>
+          <p class="text-xs text-muted">Orders move forward and may skip stages, never back. Delivered is final. Use Cancel to cancel an order before it is delivered.</p>
           <div class="flex justify-end gap-2">
             <button type="button" class="btn-cancel" (click)="editing.set(null)">Close</button>
             <button type="submit" class="btn-primary" data-testid="edit-save">Save status</button>
@@ -289,7 +298,7 @@ function paymentOf(order: Order, status: DeliveryStatus): OrderPayment {
     @if (cancelling(); as row) {
       <app-modal [heading]="'Cancel order ' + row.order.id + '?'" (closed)="cancelling.set(null)">
         <form class="grid gap-3 text-sm" novalidate (submit)="confirmCancel($event, row)">
-          <p class="text-muted">{{ row.order.address.name }} · {{ row.product }} · {{ row.order.summary.total | rupees }}. The customer sees the cancellation and its reason in Track Order. This cannot be undone.</p>
+          <p class="text-muted">{{ row.customer }} · {{ row.product }} · {{ row.order.summary.total | rupees }}. The customer sees the cancellation and its reason in Track Order. This cannot be undone.</p>
           <label class="font-semibold">Cancellation reason
             <select #reason class="field mt-1" (change)="cancelReason.set(reason.value); cancelError.set('')" data-testid="cancel-reason" required>
               <option value="" [selected]="!cancelReason()">Choose a reason</option>
@@ -315,7 +324,7 @@ function paymentOf(order: Order, status: DeliveryStatus): OrderPayment {
           <ul class="mt-3 grid gap-1 rounded-lg bg-section p-3" data-testid="bulk-preview">
             <li><strong>{{ bulkPreview().eligible | number }}</strong> will be updated</li>
             @if (bulkPreview().skipped) {
-              <li class="text-red-700"><strong>{{ bulkPreview().skipped | number }}</strong> will be skipped (cancelled, delivered, or not at {{ previousOf(bulkStatus()) }})</li>
+              <li class="text-red-700"><strong>{{ bulkPreview().skipped | number }}</strong> will be skipped (cancelled, delivered, or already at or past {{ bulkStatus() }})</li>
             }
           </ul>
           <div class="mt-5 flex justify-end gap-2">
@@ -382,6 +391,10 @@ export class AdminOrdersComponent {
         day: toKey(new Date(order.placedAt)),
         product: first ? `${first.product.name}${more.length ? ` +${more.length} more` : ''}` : '—',
         quantity: order.lines.reduce((sum, line) => sum + line.quantity, 0),
+        /** The account holder; older orders only have the delivery name. */
+        customer: order.customer?.name || order.address.name,
+        email: order.customer?.email || order.address.email || '',
+        address: [order.address.line, order.address.city, `${order.address.state} ${order.address.pincode}`.trim()].filter(Boolean).join(', '),
         sample: isSampleOrder(order.id),
       };
     });
@@ -405,7 +418,7 @@ export class AdminOrdersComponent {
       (row) =>
         (!date || row.day === date) &&
         (!source || (source === 'sample') === row.sample) &&
-        (!term || row.order.id.toLowerCase().includes(term) || row.order.address.name.toLowerCase().includes(term)),
+        (!term || row.order.id.toLowerCase().includes(term) || row.customer.toLowerCase().includes(term) || row.email.toLowerCase().includes(term) || row.order.address.name.toLowerCase().includes(term)),
     );
   });
 
@@ -469,11 +482,6 @@ export class AdminOrdersComponent {
 
   private get adminName(): string {
     return this.auth.user()?.name || 'Admin';
-  }
-
-  protected previousOf(status: DeliveryStatus | ''): string {
-    const index = DELIVERY_STATUSES.indexOf(status as DeliveryStatus);
-    return index > 0 ? DELIVERY_STATUSES[index - 1] : '';
   }
 
   protected clearFilters(): void {

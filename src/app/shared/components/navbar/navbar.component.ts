@@ -10,7 +10,7 @@ import { ProductService } from '../../../core/services/product.service';
   selector: 'app-navbar',
   imports: [RouterLink, LucideChevronDown],
   templateUrl: './navbar.component.html',
-  host: { class: 'contents lg:block' },
+  host: { class: 'contents xl:block' },
 })
 export class NavbarComponent {
   protected readonly navigation = inject(NavigationService);
@@ -30,7 +30,7 @@ export class NavbarComponent {
 
   /** True on desktop with a mouse: the dropdown opens on hover there, and only on tap elsewhere. */
   private hoverMenu(): boolean {
-    return window.matchMedia('(min-width: 1024px) and (hover: hover)').matches;
+    return window.matchMedia('(min-width: 1280px) and (hover: hover)').matches;
   }
 
   protected hoverOpen(open: boolean): void {

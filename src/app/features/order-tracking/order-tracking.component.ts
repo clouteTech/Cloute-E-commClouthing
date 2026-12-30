@@ -52,6 +52,7 @@ export class OrderTrackingComponent {
   protected readonly badge = computed(() => statusBadgeClass(this.status()));
   protected readonly message = computed(() => statusMessage(this.status()));
   protected readonly cancelled = computed(() => this.status() === 'Cancelled');
+  protected readonly delivered = computed(() => this.status() === 'Delivered');
   protected readonly cancellable = computed(() => {
     const order = this.order();
     return !!order && this.own() && canCancel(order);

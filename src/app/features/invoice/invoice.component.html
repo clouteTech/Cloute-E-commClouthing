@@ -17,6 +17,11 @@
 
   @if (invoice(); as inv) {
       @let t = inv.totals;
+      @let gst = hasGst(inv);
+      @let intra = isIntraState(inv);
+      @let exclusive = inv.taxMode === 'exclusive';
+      @let columns = taxColumns(inv);
+      @let taxRows = taxSummaryRows(inv);
       <article
         class="mx-auto max-w-[900px] rounded-2xl border border-gray-200 bg-white p-5 text-[13px] leading-relaxed text-gray-800 shadow-sm sm:p-8 print:max-w-none print:rounded-none print:border-0 print:p-0 print:shadow-none"
         aria-label="Invoice {{ inv.invoiceNumber }}"
@@ -24,9 +29,12 @@
         <header class="flex flex-wrap items-start justify-between gap-4 border-b-2 border-[#00565f] pb-4">
           <div>
             <img src="/assets/images/logo/cloute-technologies.png" alt="Cloute Technologies Pvt Ltd" width="233" height="45" class="h-11 w-auto" />
-            <p class="mt-2 font-semibold">{{ inv.company.legalName }}</p>
+            <p class="mt-2 font-semibold" data-testid="seller-name">{{ inv.company.legalName }}</p>
             @if (companyAddress()) { <p class="text-gray-500">{{ companyAddress() }}</p> }
-            @if (inv.company.gstin) { <p class="text-gray-500">GSTIN: {{ inv.company.gstin }}</p> }
+            @if (gst) {
+              <p class="text-gray-500" data-testid="seller-state">State: {{ sellerState() }}</p>
+              <p class="text-gray-500" data-testid="seller-gstin">GSTIN: {{ sellerGstin(inv) }}</p>
+            } @else if (inv.company.gstin) { <p class="text-gray-500">GSTIN: {{ inv.company.gstin }}</p> }
             @if (companyContact()) { <p class="text-gray-500">{{ companyContact() }}</p> }
           </div>
           <div class="sm:text-right">
@@ -46,22 +54,27 @@
               <h2 class="mb-2 text-xs font-bold tracking-wider text-[#00565f]">{{ box.title }}</h2>
               <p class="font-semibold">{{ (box.contact ? inv.customer.name : box.a.name) || 'Name not recorded' }}</p>
               @if (box.contact) {
-                @if (inv.customer.email) { <p class="break-all">{{ inv.customer.email }}</p> }
                 @if (inv.customer.mobile) { <p>Mobile: {{ inv.customer.mobile }}</p> }
+                @if (inv.customer.email) { <p class="break-all">{{ inv.customer.email }}</p> }
               }
               @if (box.a.line) { <p>{{ box.a.line }}</p> }
               <p>{{ cityLine(box.a) || (box.a.line ? '' : 'Address not recorded') }}</p>
               @if (!box.contact && box.a.phone) { <p>Phone: {{ box.a.phone }}</p> }
+              @if (box.contact && inv.customer.gstin) { <p data-testid="customer-gstin">GSTIN: {{ inv.customer.gstin }}</p> }
             </div>
           }
           <div class="min-w-0">
             <h2 class="mb-2 text-xs font-bold tracking-wider text-[#00565f]">ORDER DETAILS</h2>
-            <dl class="grid grid-cols-[104px_minmax(0,1fr)] gap-y-1">
+            <dl class="grid grid-cols-[112px_minmax(0,1fr)] gap-y-1">
               <dt class="text-gray-500">Order ID</dt><dd class="font-semibold" data-testid="invoice-order">{{ inv.orderId }}</dd>
               <dt class="text-gray-500">Order date</dt><dd class="font-semibold">{{ inv.orderDate | date: 'dd MMM y' : '+0530' }}</dd>
               <dt class="text-gray-500">Payment</dt><dd class="font-semibold">{{ inv.payment.method }}</dd>
               <dt class="text-gray-500">Pay status</dt><dd class="font-semibold">{{ inv.payment.status }}</dd>
-              @if (t.totalTax) { <dt class="text-gray-500">Place of supply</dt><dd class="font-semibold">{{ inv.placeOfSupply }}</dd> }
+              @if (gst) {
+                <dt class="text-gray-500">Customer state</dt><dd class="font-semibold" data-testid="customer-state">{{ inv.shippingAddress.state }}</dd>
+                <dt class="text-gray-500">Place of supply</dt><dd class="font-semibold" data-testid="place-of-supply">{{ inv.placeOfSupply }}</dd>
+                <dt class="text-gray-500">Tax type</dt><dd class="font-semibold" data-testid="supply-type">{{ intra ? 'Intra-state (CGST + SGST)' : 'Inter-state (IGST)' }}</dd>
+              } @else if (t.totalTax) { <dt class="text-gray-500">Place of supply</dt><dd class="font-semibold">{{ inv.placeOfSupply }}</dd> }
               @if (inv.customer.code) { <dt class="text-gray-500">Customer ID</dt><dd class="font-semibold">{{ inv.customer.code }}</dd> }
               @if (inv.orderStatus) { <dt class="text-gray-500">Order status</dt><dd class="font-semibold">{{ inv.orderStatus }}</dd> }
               @if (inv.deliveryStatus) { <dt class="text-gray-500">Delivery</dt><dd class="font-semibold">{{ inv.deliveryStatus }}</dd> }
@@ -69,88 +82,109 @@
           </div>
         </section>
 
-        <section class="mt-6">
-          <table class="w-full border-collapse text-left text-xs sm:text-[13px]">
+        <section class="mt-6 overflow-x-auto print:overflow-visible">
+          <table class="w-full border-collapse text-left text-xs sm:text-[13px]" [class]="gst ? 'min-w-[720px]' : ''" data-testid="invoice-lines">
             <thead>
               <tr class="bg-[#00565f] text-white [print-color-adjust:exact]">
                 <th class="px-1 py-2 sm:px-2">Product</th>
+                @if (gst) { <th class="px-1 py-2 sm:px-2">HSN</th> }
                 <th class="px-1 py-2 sm:px-2 text-right">Unit Price</th>
-                <th class="px-1 py-2 sm:px-2 text-center"><span class="sm:hidden">Qty</span><span class="hidden sm:inline">Quantity</span></th>
+                <th class="px-1 py-2 sm:px-2 text-center">Qty</th>
+                @if (gst) {
+                  <th class="px-1 py-2 sm:px-2 text-center">GST Rate</th>
+                  <th class="px-1 py-2 sm:px-2 text-right">Taxable Amount</th>
+                  @for (c of columns; track c) { <th class="px-1 py-2 sm:px-2 text-right" [attr.data-testid]="'col-' + c">{{ taxLabel[c] }}</th> }
+                }
                 <th class="px-1 py-2 sm:px-2 text-right">Total</th>
               </tr>
             </thead>
             <tbody>
               @for (line of inv.lines; track line.sno) {
-                <tr class="break-inside-avoid border-b border-gray-200" data-testid="invoice-line">
+                <tr class="break-inside-avoid border-b border-gray-200 align-top" data-testid="invoice-line">
                   <td class="px-1 py-2 sm:px-2">
-                    <div class="flex items-center gap-3">
+                    <div class="flex items-start gap-3">
                       @if (line.image) { <img [src]="line.image" [alt]="line.name" class="hidden size-12 shrink-0 object-contain sm:block" /> }
                       <div class="min-w-0">
                         <p class="font-semibold">{{ line.name }}</p>
                         @if (line.variant) { <p class="text-gray-500">{{ line.variant }}</p> }
-                        <p class="hidden text-xs text-gray-500 sm:block">{{ productMeta(line) }}</p>
-                        @if (t.totalTax) { <p class="text-xs text-gray-500">GST {{ line.gstRate }}%: {{ money(line.tax) }}</p> }
-                        <p class="text-[11px] text-gray-500 sm:hidden">{{ line.category }}</p>
-                        <p class="break-all text-[10px] text-gray-400 sm:hidden">{{ line.productId }}</p>
+                        <p class="text-xs text-gray-500">{{ productMeta(line) }}</p>
+                        @if (!gst && t.totalTax) { <p class="text-xs text-gray-500">GST {{ line.gstRate }}%: {{ money(line.tax) }}</p> }
                       </div>
                     </div>
                   </td>
+                  @if (gst) { <td class="px-1 py-2 sm:px-2 tabular-nums" data-testid="line-hsn">{{ line.hsn }}</td> }
                   <td class="px-1 py-2 sm:px-2 text-right tabular-nums">
                     {{ money(paidPrice(line)) }}
                     @if (line.discount) { <span class="block text-xs text-gray-400 line-through">{{ money(line.unitPrice) }}</span> }
                   </td>
                   <td class="px-1 py-2 sm:px-2 text-center">{{ line.quantity }}</td>
-                  <td class="px-1 py-2 sm:px-2 text-right font-semibold tabular-nums">{{ money(line.total) }}</td>
+                  @if (gst) {
+                    <td class="px-1 py-2 sm:px-2 text-center" data-testid="line-rate">{{ line.gstRate }}%</td>
+                    <td class="px-1 py-2 sm:px-2 text-right tabular-nums" data-testid="line-taxable">{{ money(line.taxableValue) }}</td>
+                    @for (c of columns; track c) {
+                      <td class="px-1 py-2 sm:px-2 text-right tabular-nums" [attr.data-testid]="'line-' + c">
+                        {{ money(line[c]) }}<span class="block text-[11px] text-gray-500">{{ percent(columnRate(line.gstRate, c)) }}</span>
+                      </td>
+                    }
+                  }
+                  <td class="px-1 py-2 sm:px-2 text-right font-semibold tabular-nums" data-testid="line-total">{{ money(line.total) }}</td>
                 </tr>
               }
             </tbody>
           </table>
         </section>
 
-        <section class="mt-5 flex justify-end break-inside-avoid">
-          <dl class="w-full max-w-[340px]">
-            <div class="flex justify-between py-1"><dt>Subtotal (MRP)</dt><dd class="tabular-nums">{{ money(t.subtotal) }}</dd></div>
-            <div class="flex justify-between py-1"><dt>Discount</dt><dd class="tabular-nums">{{ t.discount ? '-' + money(t.discount) : money(0) }}</dd></div>
-            <div class="flex justify-between py-1"><dt>Delivery Charges</dt><dd class="tabular-nums">{{ t.shipping ? money(t.shipping) : 'FREE' }}</dd></div>
-            <div class="mt-1 flex justify-between bg-[#00565f]/10 px-2 py-2 text-base font-bold text-[#00565f]">
+        <section class="mt-5 grid items-start gap-5 break-inside-avoid sm:grid-cols-[minmax(0,1fr)_340px]">
+          <div class="min-w-0 overflow-x-auto">
+            @if (gst && t.gstSummary.length) {
+              <h2 class="mb-2 text-xs font-bold tracking-wider text-[#00565f]">GST SUMMARY</h2>
+              <table class="w-full border-collapse text-right" data-testid="gst-summary">
+                <thead>
+                  <tr class="bg-gray-100 font-semibold [print-color-adjust:exact]">
+                    <th class="px-2 py-1.5 text-center">GST Rate</th><th class="px-2 py-1.5">Taxable Value</th>
+                    @for (c of columns; track c) { <th class="px-2 py-1.5">{{ taxLabel[c] }}</th> }
+                    <th class="px-2 py-1.5">Total GST</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (row of t.gstSummary; track row.rate) {
+                    <tr class="border-b border-gray-200 tabular-nums" data-testid="gst-slab">
+                      <td class="px-2 py-1.5 text-center">{{ row.rate }}%</td><td class="px-2 py-1.5">{{ money(row.taxableValue) }}</td>
+                      @for (c of columns; track c) { <td class="px-2 py-1.5">{{ money(row[c]) }}<span class="block text-[11px] text-gray-500">{{ percent(columnRate(row.rate, c)) }}</span></td> }
+                      <td class="px-2 py-1.5 font-semibold">{{ money(row.tax) }}</td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            }
+          </div>
+
+          <dl class="w-full" data-testid="invoice-totals">
+            <div class="flex justify-between py-1"><dt>Subtotal (MRP)</dt><dd class="tabular-nums" data-testid="total-subtotal">{{ money(t.subtotal) }}</dd></div>
+            <div class="flex justify-between py-1"><dt>Discount</dt><dd class="tabular-nums" data-testid="total-discount">{{ t.discount ? '-' + money(t.discount) : money(0) }}</dd></div>
+            @if (exclusive) {
+              <div class="flex justify-between py-1 font-semibold"><dt>Taxable Amount</dt><dd class="tabular-nums" data-testid="total-taxable">{{ money(t.taxableAmount) }}</dd></div>
+              @for (row of taxRows; track row.label) {
+                <div class="flex justify-between py-1" data-testid="total-tax-row"><dt>{{ row.label }}</dt><dd class="tabular-nums">{{ money(row.amount) }}</dd></div>
+              }
+              <div class="flex justify-between border-t border-gray-200 py-1 font-semibold"><dt>Total GST</dt><dd class="tabular-nums" data-testid="total-gst">{{ money(t.totalTax) }}</dd></div>
+            }
+            <div class="flex justify-between py-1"><dt>Delivery Charges</dt><dd class="tabular-nums" data-testid="total-delivery">{{ t.shipping ? money(t.shipping) : 'FREE' }}</dd></div>
+            <div class="mt-1 flex justify-between bg-[#00565f]/10 px-2 py-2 text-base font-bold text-[#00565f] [print-color-adjust:exact]">
               <dt>Grand Total</dt><dd class="tabular-nums" data-testid="invoice-total">{{ money(t.grandTotal) }}</dd>
             </div>
-            @if (t.totalTax) {
+            @if (!exclusive && t.totalTax) {
               <p class="mt-3 text-xs font-bold tracking-wider text-gray-500">GST INCLUDED IN THE TOTAL</p>
-              <div class="flex justify-between py-1"><dt>Taxable Amount</dt><dd class="tabular-nums">{{ money(t.taxableAmount) }}</dd></div>
-              @if (t.igst) { <div class="flex justify-between py-1"><dt>IGST</dt><dd class="tabular-nums">{{ money(t.igst) }}</dd></div> }
-              @else {
-                <div class="flex justify-between py-1"><dt>CGST</dt><dd class="tabular-nums">{{ money(t.cgst) }}</dd></div>
-                <div class="flex justify-between py-1"><dt>SGST</dt><dd class="tabular-nums">{{ money(t.sgst) }}</dd></div>
+              <div class="flex justify-between py-1"><dt>Taxable Amount</dt><dd class="tabular-nums" data-testid="total-taxable">{{ money(t.taxableAmount) }}</dd></div>
+              @for (row of taxRows; track row.label) {
+                <div class="flex justify-between py-1" data-testid="total-tax-row"><dt>{{ row.label }}</dt><dd class="tabular-nums">{{ money(row.amount) }}</dd></div>
               }
-              <div class="flex justify-between border-t border-gray-200 py-1 font-semibold"><dt>Total GST</dt><dd class="tabular-nums">{{ money(t.totalTax) }}</dd></div>
-            } @else {
+              <div class="flex justify-between border-t border-gray-200 py-1 font-semibold"><dt>Total GST</dt><dd class="tabular-nums" data-testid="total-gst">{{ money(t.totalTax) }}</dd></div>
+            } @else if (!gst) {
               <p class="mt-2 text-right text-xs text-gray-500">Inclusive of all taxes.</p>
             }
           </dl>
         </section>
-
-        @if (t.gstSummary.length) {
-          <section class="mt-5 overflow-x-auto break-inside-avoid">
-            <table class="w-full min-w-[480px] border-collapse text-right">
-              <thead>
-                <tr class="bg-gray-100 font-semibold">
-                  <th class="px-2 py-1.5 text-center">GST Rate</th><th class="px-2 py-1.5">Taxable Value</th><th class="px-2 py-1.5">CGST</th>
-                  <th class="px-2 py-1.5">SGST</th><th class="px-2 py-1.5">IGST</th><th class="px-2 py-1.5">Total GST</th>
-                </tr>
-              </thead>
-              <tbody>
-                @for (row of t.gstSummary; track row.rate) {
-                  <tr class="border-b border-gray-200 tabular-nums">
-                    <td class="px-2 py-1.5 text-center">{{ row.rate }}%</td><td class="px-2 py-1.5">{{ money(row.taxableValue) }}</td>
-                    <td class="px-2 py-1.5">{{ money(row.cgst) }}</td><td class="px-2 py-1.5">{{ money(row.sgst) }}</td>
-                    <td class="px-2 py-1.5">{{ money(row.igst) }}</td><td class="px-2 py-1.5">{{ money(row.tax) }}</td>
-                  </tr>
-                }
-              </tbody>
-            </table>
-          </section>
-        }
 
         <section class="mt-6 break-inside-avoid border-t border-gray-200 pt-4">
           <h2 class="mb-1 text-xs font-bold tracking-wider text-[#00565f]">TERMS AND CONDITIONS</h2>

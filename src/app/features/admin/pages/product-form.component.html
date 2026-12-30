@@ -25,6 +25,8 @@
         <div><dt class="text-muted">Actual Price (MRP)</dt><dd class="font-semibold">{{ form.controls.originalPrice.value | currency: 'INR' : 'symbol' : '1.0-0' }}</dd></div>
         <div><dt class="text-muted">Offer Price</dt><dd class="font-semibold">{{ form.controls.price.value | currency: 'INR' : 'symbol' : '1.0-0' }}</dd></div>
         <div><dt class="text-muted">Discount Percentage</dt><dd class="font-semibold" data-testid="view-discount">{{ discount() }}%</dd></div>
+        <div><dt class="text-muted">GST Rate</dt><dd class="font-semibold" data-testid="view-gst">{{ gst().error || gst().text }}</dd></div>
+        <div><dt class="text-muted">HSN Code</dt><dd class="font-semibold" data-testid="view-hsn">{{ gst().error ? '—' : gst().hsnText }}</dd></div>
         <div>
           <dt class="text-muted">Product Rating</dt>
           <dd class="flex items-center gap-1" [attr.aria-label]="rating() + ' out of 5 stars'">
@@ -138,6 +140,30 @@
           </div>
         </div>
         @if (form.hasError('offerAboveMrp') && !attempted()) { <p class="field-error">The offer price cannot be higher than the MRP.</p> }
+      </section>
+
+      <section class="admin-card space-y-4" aria-labelledby="tax-h">
+        <h2 id="tax-h" class="admin-card-title">Tax (GST)</h2>
+        <div class="grid gap-4 sm:grid-cols-3">
+          <label class="block text-sm font-medium">GST Rate
+            <select class="field mt-1" formControlName="gstRate" data-testid="f-gst-rate">
+              <option [ngValue]="null">Category default</option>
+              @for (rate of gstSlabs; track rate) { <option [ngValue]="rate">{{ rate }}%</option> }
+            </select>
+          </label>
+          <label class="block text-sm font-medium">HSN Code
+            <input class="field mt-1" inputmode="numeric" maxlength="8" placeholder="Category default" data-testid="f-hsn" formControlName="hsn" />
+            @if (show('hsn')) { <span class="field-error block" data-testid="e-hsn">Enter the HSN code as 4, 6 or 8 digits, or leave it blank.</span> }
+          </label>
+          <div class="text-sm font-medium">Charged at this price
+            @if (gst().error) {
+              <p class="field-error mt-1" data-testid="f-gst-error">{{ gst().error }}</p>
+            } @else {
+              <p class="field mt-1 bg-section font-semibold" data-testid="f-gst-applied" aria-live="polite">{{ gst().rate }}% · HSN {{ gst().hsn }}</p>
+              <span class="mt-1 block text-xs font-normal text-muted">GST is added to the offer price at checkout.</span>
+            }
+          </div>
+        </div>
       </section>
 
       <section class="admin-card space-y-4" aria-labelledby="stock-h">

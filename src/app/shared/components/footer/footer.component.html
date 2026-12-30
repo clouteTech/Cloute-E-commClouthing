@@ -20,7 +20,7 @@
     <nav aria-label="Shop">
       <h2 class="mb-4 text-base font-semibold">Shop</h2>
       <ul class="space-y-2.5 text-[15px] opacity-90">
-        @for (link of shopLinks; track link.path) {
+        @for (link of shopLinks(); track link.path) {
           <li><a [routerLink]="link.path" class="hover:underline">{{ link.label }}</a></li>
         }
       </ul>

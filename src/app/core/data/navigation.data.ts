@@ -13,7 +13,7 @@ export const NAV_LINKS: NavLink[] = [
   { label: 'Contact', path: '/contact' },
 ];
 
-/** Footer "Shop" column. */
+/** Footer "Shop" column: the first link, then one per category (built-in until the stored list loads). */
 export const SHOP_LINKS: NavLink[] = [
   { label: "Women's Clothing", path: '/shop' },
   ...CATEGORIES.map((c) => ({ label: c.navLabel, path: `/collections/${c.id}` })),

@@ -9,19 +9,22 @@ import { CartItem, CartLine } from '../models/product.model';
 import { MobileVerificationService } from '../services/mobile-verification.service';
 import { ONLINE_PAYMENTS } from '../delivery/payment-methods';
 import { isCancelled } from '../utils/order-status';
-import { summarize } from '../utils/pricing';
+import { lineProfile, summarize } from '../utils/pricing';
+import { GSTIN_PATTERN, GstError } from '../tax/gst';
 import { readStorage, writeStorage } from '../utils/storage';
 import { normalizeMobile, PINCODE_PATTERN } from '../utils/validators';
-import { buildSnapshot, toInvoice } from './demo-invoice';
-import { DEMO_MODE } from './demo-mode';
-import { AdminData, DemoError, ensureProducts, handleAdmin } from './demo-admin';
+import { DEMO_DB_KEY, DEMO_MODE } from './demo-mode';
+import { AdminData, DemoError, ensureCategories, ensureProducts, handleAdmin } from './demo-admin';
 import { Account, CUSTOMER_ROLE, isAvailable, nextId, permissionsOf, splitName } from '../accounts/account.model';
 import { AccountStore } from '../accounts/account.store';
 import { hashPassword } from '../accounts/password';
 
 interface DemoDb extends AdminData {
   sessions: Record<string, { userId: string; expiresAt: number }>;
-  /** Keyed by user id, or "guest:<mobile>" for a verified guest. */
+  /**
+   * Keyed by user id, or "guest:<mobile>" for a guest with a verified mobile that no account uses yet. When that
+   * number signs in or creates an account, its guest orders and addresses move to the account (claimGuest).
+   */
   wishlist: Record<string, string[]>;
   addresses: Record<string, Address[]>;
   orders: Record<string, Order[]>;
@@ -29,7 +32,7 @@ interface DemoDb extends AdminData {
   invoiceSeq: number;
 }
 
-const DB_KEY = 'cloute.demo.db';
+const DB_KEY = DEMO_DB_KEY;
 const SESSION_DAYS = 7;
 const FREE_DELIVERY_FROM = 500;
 const DELIVERY_CHARGE = 60;
@@ -54,7 +57,37 @@ function rawExists(): boolean {
 const nextInvoiceNumber = (db: DemoDb, placedAt: string) =>
   `INV-${new Date(placedAt).getFullYear() || new Date().getFullYear()}-${String(++db.invoiceSeq).padStart(4, '0')}`;
 
+/** CL + 9 digits of the time; never one already used, even for two orders in the same millisecond. */
+function uniqueOrderId(db: DemoDb): string {
+  const used = new Set(Object.values(db.orders).flat().map((o) => o.id));
+  let stamp = Date.now();
+  while (used.has(`CL${stamp.toString().slice(-9)}`)) stamp++;
+  return `CL${stamp.toString().slice(-9)}`;
+}
+
 const newId = (prefix: string) => `${prefix}-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 7)}`;
+
+/** The key under which a verified guest's orders and addresses are kept. */
+const guestKey = (mobile: string) => `guest:${mobile}`;
+
+/**
+ * Moves the orders and addresses a guest placed with this mobile number into the account, once the number is proven
+ * to be the account's: by OTP at login or sign-up, or by OTP at guest checkout in this browser. Orders keep their ids,
+ * so their delivery status, invoices and tracking stay the same. Returns whether anything moved.
+ */
+function claimGuest(db: DemoDb, accountId: string, mobile: string | null | undefined): boolean {
+  const key = mobile ? guestKey(normalizeMobile(mobile)) : '';
+  if (!key || key === accountId || !(key in db.orders || key in db.addresses)) return false;
+  const mine = db.orders[accountId] ?? [];
+  const known = new Set(mine.map((o) => o.id));
+  const moved = (db.orders[key] ?? []).filter((o) => !known.has(o.id)).map((o) => ({ ...o, customerId: accountId }));
+  db.orders[accountId] = [...moved, ...mine].sort((a, b) => b.placedAt.localeCompare(a.placedAt));
+  const saved = db.addresses[accountId] ?? [];
+  db.addresses[accountId] = [...saved, ...(db.addresses[key] ?? []).filter((a) => !saved.some((s) => s.id === a.id))];
+  delete db.orders[key];
+  delete db.addresses[key];
+  return true;
+}
 
 function startSession(db: DemoDb, user: AuthUser): AuthSession {
   const token = newId('demo');
@@ -89,7 +122,13 @@ function priceLines(items: CartItem[], catalogue: Record<string, any>[]): CartLi
     const { gallery, sizes, colors, specs, badge, variant, ...rest } = found;
     const product = { ...rest, details: { ...PRODUCT_DETAILS[found['id']], gallery, sizes, colors, specs, badge, variant } } as unknown as CartLine['product'];
     const key = [item.productId, item.size ?? '', item.color ?? ''].join('_');
-    return { ...item, key, product, total: product.price * item.quantity };
+    const line: CartLine = { ...item, key, product, total: product.price * item.quantity };
+    try {
+      return { ...line, gst: lineProfile(line) }; // the rate and HSN stay with the order even if the product changes later
+    } catch (error) {
+      if (error instanceof GstError) throw new DemoError(422, 'TAX_NOT_CONFIGURED', `${error.message} Please contact the store.`);
+      throw error;
+    }
   });
 }
 
@@ -134,9 +173,22 @@ async function handle(request: HttpRequest<unknown>, guestMobile: string | null,
     if (!account) throw new DemoError(401, 'UNAUTHENTICATED', 'Please log in again.');
     return account;
   };
-  /** Whose orders and addresses these are: the account, or a guest with a verified mobile. */
-  const owner = (): string => account?.id ?? (guestMobile ? `guest:${guestMobile}` : signedIn().id);
   const byMobile = (mobile: string) => store.accounts().find((a) => !!a.mobile && normalizeMobile(a.mobile) === mobile);
+  /**
+   * Whose orders and addresses these are: the signed-in account; for a guest who verified a mobile by OTP, the account
+   * with that number (the same proof as logging in by OTP), else the guest's own key until an account uses the number.
+   */
+  const owner = (): string => {
+    if (account) return account.id;
+    if (!guestMobile) return signedIn().id;
+    const holder = byMobile(guestMobile);
+    return holder && isAvailable(holder) ? holder.id : guestKey(guestMobile);
+  };
+  /** claimGuest, unless another account uses the number: then its guest orders are that account's. */
+  const claim = (accountId: string, mobile: string | null | undefined): boolean => {
+    const holder = mobile ? byMobile(normalizeMobile(mobile)) : undefined;
+    return (!holder || holder.id === accountId) && claimGuest(db, accountId, mobile);
+  };
   const byEmail = (email: string) => store.accounts().find((a) => !!a.email && a.email.toLowerCase() === email.trim().toLowerCase());
 
   if (path === '/auth/register') {
@@ -146,23 +198,30 @@ async function handle(request: HttpRequest<unknown>, guestMobile: string | null,
     if (mobile && byMobile(mobile)) throw new DemoError(409, 'MOBILE_TAKEN', 'An account with this mobile number already exists. Please log in.');
     const now = new Date().toISOString();
     const created: Account = {
-      ...splitName(String(body['name'])), id: nextId('USR', store.accounts().map((a) => a.id), 1001), email, mobile,
+      // Never an id that still owns orders or addresses, so a new customer can never see someone else's.
+      ...splitName(String(body['name'])), id: nextId('USR', [...store.accounts().map((a) => a.id), ...Object.keys(db.orders), ...Object.keys(db.addresses)], 1001), email, mobile,
       accountType: 'customer', roleId: CUSTOMER_ROLE, status: 'Active', createdAt: now, lastLoginAt: now, deletedAt: null,
       passwordHash, gender: '', dateOfBirth: '',
     };
     store.updateAccounts((list) => [...list, created]);
+    claim(created.id, mobile); // verified by OTP on the sign-up form
+    claim(created.id, guestMobile); // verified by OTP at guest checkout in this browser
     return save(startSession(db, toUser(created)));
   }
   if (path === '/auth/login') {
     const found = byEmail(String(body['email'] ?? ''));
     if (!found?.passwordHash || found.passwordHash !== passwordHash) throw new DemoError(401, 'INVALID_CREDENTIALS', 'Incorrect email or password.');
-    return save(signIn(store, db, found, body['portal']));
+    const started = signIn(store, db, found, body['portal']);
+    if (found.accountType === 'customer') claim(found.id, guestMobile); // verified at guest checkout in this browser
+    return save(started);
   }
   if (path === '/auth/otp-login') {
     const found = byMobile(normalizeMobile(String(body['mobile'] ?? '')));
     // Only when no account has this number. An email account without one can add it under My Account.
     if (!found) throw new DemoError(404, 'NOT_FOUND', 'No account uses this mobile number. If you signed up with email, log in with your email and password, or create an account.');
-    return save(signIn(store, db, found, 'customer'));
+    const started = signIn(store, db, found, 'customer');
+    claim(found.id, found.mobile); // the number was just verified by OTP
+    return save(started);
   }
   if (path === '/auth/me') return { user: toUser(signedIn()), expiresAt: session.expiresAt };
   if (path === '/auth/logout') {
@@ -188,6 +247,7 @@ async function handle(request: HttpRequest<unknown>, guestMobile: string | null,
 
   const adminReply = await handleAdmin(db, method, path, body, () => toUser(signedIn()), permissionsOf(account, store.roles()), url.searchParams);
   if (adminReply) return save(adminReply.result);
+  if (path === '/categories') return ensureCategories(db);
   if (path === '/products') {
     const list = await ensureProducts(db);
     return list;
@@ -218,7 +278,12 @@ async function handle(request: HttpRequest<unknown>, guestMobile: string | null,
     return save(address);
   }
 
-  if (path === '/orders' && method === 'GET') return db.orders[owner()] ?? [];
+  if (path === '/orders' && method === 'GET') {
+    const key = owner();
+    // A verified guest whose number has an account: anything still under the guest key moves to it first.
+    if (!account && guestMobile && key !== guestKey(guestMobile) && claim(key, guestMobile)) save(null);
+    return db.orders[key] ?? [];
+  }
   if (path === '/orders') {
     const key = owner();
     const catalogue = await ensureProducts(db);
@@ -226,20 +291,37 @@ async function handle(request: HttpRequest<unknown>, guestMobile: string | null,
     if (!lines.length) throw new DemoError(400, 'REJECTED', 'Your shopping bag is empty.');
     if (!ONLINE_PAYMENTS.includes(body['payment'])) throw new DemoError(400, 'REJECTED', 'Choose UPI, Credit/Debit Card or Net Banking.');
     const address = body['address'] as Address;
+    const gstin = String(address?.gstin ?? '').trim().toUpperCase();
+    if (gstin && !GSTIN_PATTERN.test(gstin)) throw new DemoError(400, 'REJECTED', 'Enter a valid 15-character GSTIN, or leave it blank.');
+    if (gstin) address.gstin = gstin;
+    else delete address.gstin;
     const net = lines.reduce((sum, l) => sum + l.total, 0);
     const saved = db.addresses[key] ?? [];
     const addressId = saved.some((a) => a.id === address.id) ? address.id : newId('adr');
     db.addresses[key] = [...saved.filter((a) => a.id !== addressId), { ...address, id: addressId }];
+    const holder = account ?? store.accounts().find((a) => a.id === key);
     const order: Order = {
-      id: `CL${Date.now().toString().slice(-9)}`,
+      id: uniqueOrderId(db),
       placedAt: new Date().toISOString(),
+      customerId: key,
+      customer: {
+        name: holder?.name || address.name,
+        mobile: normalizeMobile(holder?.mobile || guestMobile || address.phone || ''),
+        ...(holder?.email || address.email ? { email: holder?.email || address.email } : {}),
+      },
       lines,
       summary: summarize(lines, net >= FREE_DELIVERY_FROM ? 0 : DELIVERY_CHARGE),
       address: { ...address, id: addressId },
       payment: body['payment'],
       delivery: { pincode: address.pincode, distanceKm: 0, days: DELIVERY_DAYS },
     };
-    order.invoice = buildSnapshot(order, nextInvoiceNumber(db, order.placedAt), account && toUser(account));
+    const { buildSnapshot } = await import('./demo-invoice'); // invoice code loads only when needed
+    try {
+      order.invoice = buildSnapshot(order, nextInvoiceNumber(db, order.placedAt), account && toUser(account));
+    } catch (error) {
+      if (error instanceof GstError) throw new DemoError(422, 'REJECTED', error.message);
+      throw error;
+    }
     db.orders[key] = [order, ...(db.orders[key] ?? [])];
     for (const line of lines) {
       const item = catalogue.find((p) => p['id'] === line.product.id)!;
@@ -255,12 +337,18 @@ async function handle(request: HttpRequest<unknown>, guestMobile: string | null,
     const order = (db.orders[owner()] ?? []).find((o) => o.id === invoice[1]);
     if (!order) throw new DemoError(404, 'NOT_FOUND', 'This order was not found in your account.');
     if (!order.lines?.length) throw new DemoError(422, 'REJECTED', 'This order has no products, so there is no invoice.');
+    const { buildSnapshot, toInvoice, upgradeSnapshot } = await import('./demo-invoice');
     if (!order.invoice) {
       // Placed before invoices were saved: issue it once from what the order stored.
       if (isCancelled(order)) throw new DemoError(409, 'REJECTED', 'No invoice is available for a cancelled order.');
-      order.invoice = buildSnapshot(order, nextInvoiceNumber(db, order.placedAt), undefined, account?.email);
+      try {
+        order.invoice = buildSnapshot(order, nextInvoiceNumber(db, order.placedAt), undefined, account?.email);
+      } catch (error) {
+        if (error instanceof GstError) throw new DemoError(422, 'REJECTED', error.message);
+        throw error;
+      }
       save(null);
-    }
+    } else if (upgradeSnapshot(order)) save(null); // saved before GST was shown: recalculated once, same number
     return toInvoice(order.invoice, order);
   }
   const action = path.match(/^\/orders\/([^/]+)\/(cancel|return)$/);
@@ -286,13 +374,27 @@ async function handle(request: HttpRequest<unknown>, guestMobile: string | null,
   throw new DemoError(501, 'DEMO_ONLY', 'This needs the backend, which is switched off in demo mode.');
 }
 
+let queue: Promise<unknown> = Promise.resolve();
+
+/**
+ * Runs one request at a time. Each reads the whole store, may wait, then writes it back: two at once would let the
+ * later write undo the earlier one (an order placed while another request was running could vanish). Across tabs
+ * the browser's Web Locks keep them apart too, where available.
+ */
+function exclusive<T>(work: () => Promise<T>): Promise<T> {
+  const locks = typeof navigator !== 'undefined' ? navigator.locks : undefined;
+  const run: Promise<T> = queue.then(() => (locks ? (locks.request(DB_KEY, work) as Promise<T>) : work()));
+  queue = run.catch(() => undefined);
+  return run;
+}
+
 /** Answers every /api request in the browser. `next` is never called for them, so nothing is sent. */
 export const demoApiInterceptor: HttpInterceptorFn = (request, next) => {
   if (!DEMO_MODE || !request.url.startsWith('/api/')) return next(request);
   const guestMobile = inject(MobileVerificationService).verifiedMobile();
   const store = inject(AccountStore);
   return from(
-    handle(request, guestMobile, store).then(
+    exclusive(() => handle(request, guestMobile, store)).then(
       (body) => new HttpResponse({ status: 200, body: structuredClone(body) }),
       (error) => {
         if (!(error instanceof DemoError)) throw error;

@@ -6,12 +6,14 @@
 import { signal } from '@angular/core';
 import { readStorage, writeStorage } from '../utils/storage';
 
-export const DELIVERY_STAGES = ['Order Placed', 'Packed', 'Shipped', 'Out for Delivery', 'Delivered'] as const;
+/** The way to the customer's door, in order. Track Order shows them as a progress line. */
+export const DELIVERY_STAGES = ['Pending', 'Confirmed', 'Processing', 'Shipped', 'Delivered'] as const;
 export type DeliveryStage = (typeof DELIVERY_STAGES)[number];
 export type DeliveryStatus = DeliveryStage | 'Cancelled';
+/** The six statuses of Order Management. */
 export const DELIVERY_STATUSES: readonly DeliveryStatus[] = [...DELIVERY_STAGES, 'Cancelled'];
 /** The statuses Order Management can apply to many orders at once. */
-export const BULK_STATUSES = ['Packed', 'Shipped', 'Out for Delivery'] as const satisfies readonly DeliveryStage[];
+export const BULK_STATUSES = ['Confirmed', 'Processing', 'Shipped'] as const satisfies readonly DeliveryStage[];
 
 export const CANCEL_REASONS = [
   'Customer requested cancellation',
@@ -57,10 +59,31 @@ function isRecord(value: unknown): value is DeliveryRecord {
   );
 }
 
+/** Statuses saved by earlier versions, as the closest of today's six. */
+const RENAMED: Record<string, DeliveryStatus> = {
+  'Order Placed': 'Pending',
+  Packed: 'Processing',
+  'Out for Delivery': 'Shipped',
+  'Return Requested': 'Delivered',
+  Returned: 'Delivered',
+  Refunded: 'Delivered',
+};
+
+/** A record saved before a status was renamed, with today's names. Repeats that renaming creates are merged. */
+function upgrade(value: unknown): unknown {
+  const record = value as DeliveryRecord;
+  if (!record || typeof record !== 'object' || !Array.isArray(record.history)) return value;
+  const rename = <T extends { status: DeliveryStatus }>(item: T): T => (RENAMED[item?.status] ? { ...item, status: RENAMED[item.status] } : item);
+  const history = record.history.map(rename).filter((change, i, all) => i === 0 || change?.status !== all[i - 1]?.status);
+  return { ...rename(record), history };
+}
+
 function read(): Record<string, DeliveryRecord> {
   const saved = readStorage(KEY);
   if (!saved || typeof saved !== 'object') return {};
-  return Object.fromEntries(Object.entries(saved as Record<string, unknown>).filter(([, record]) => isRecord(record))) as Record<string, DeliveryRecord>;
+  return Object.fromEntries(
+    Object.entries(saved as Record<string, unknown>).map(([id, record]) => [id, upgrade(record)]).filter(([, record]) => isRecord(record)),
+  ) as Record<string, DeliveryRecord>;
 }
 
 const records = signal<Record<string, DeliveryRecord>>(read());
@@ -81,24 +104,23 @@ export function savedDelivery(orderId: string): DeliveryRecord | undefined {
 
 const stageIndex = (status: DeliveryStatus) => DELIVERY_STAGES.indexOf(status as DeliveryStage);
 
-/** The stage that follows, or null for Delivered and Cancelled. */
+/** The next stage, or null for Delivered and Cancelled. */
 export function nextStage(status: DeliveryStatus): DeliveryStage | null {
-  if (status === 'Cancelled') return null;
-  return DELIVERY_STAGES[stageIndex(status) + 1] ?? null;
+  const index = stageIndex(status);
+  return index < 0 ? null : (DELIVERY_STAGES[index + 1] ?? null);
 }
 
 /**
- * Business rule: an order moves forward one stage at a time, and can be cancelled until it is delivered.
- * Delivered and Cancelled are final. Returns why a change is not allowed, or null when it is.
+ * Business rules: an order moves forward, never back, and may skip stages (Pending straight to Shipped).
+ * It can be cancelled until it is delivered. Delivered and Cancelled are final.
+ * Returns why a change is not allowed, or null when it is.
  */
 export function transitionError(from: DeliveryStatus, to: DeliveryStatus): string | null {
   if (from === 'Cancelled') return 'Cancelled orders cannot be updated.';
   if (from === 'Delivered') return 'Delivered orders cannot be changed.';
   if (from === to) return `The order is already ${to}.`;
   if (to === 'Cancelled') return null;
-  const gap = stageIndex(to) - stageIndex(from);
-  if (gap < 0) return `An order cannot go back from ${from} to ${to}.`;
-  if (gap > 1) return `The order must be ${DELIVERY_STAGES[stageIndex(to) - 1]} before it is ${to}.`;
+  if (stageIndex(to) < stageIndex(from)) return `An order cannot go back from ${from} to ${to}.`;
   return null;
 }
 
@@ -132,8 +154,8 @@ export function forgetDeliveries(orderIds: Iterable<string>): void {
   writeStorage(KEY, next);
 }
 
-/** Starts tracking a new order at Order Placed. */
+/** Starts tracking a new order at Pending. */
 export function startDelivery(orderId: string, placedAt: string, by = 'Customer'): void {
   if (records()[orderId]) return;
-  saveDeliveries({ [orderId]: { status: 'Order Placed', updatedAt: placedAt, history: [{ status: 'Order Placed', at: placedAt, by }] } });
+  saveDeliveries({ [orderId]: { status: 'Pending', updatedAt: placedAt, history: [{ status: 'Pending', at: placedAt, by }] } });
 }

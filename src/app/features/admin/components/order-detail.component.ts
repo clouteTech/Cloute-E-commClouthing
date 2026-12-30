@@ -1,5 +1,5 @@
 import { PermissionService } from '../../../core/accounts/permission.service';
-import { DatePipe } from '@angular/common';
+import { CurrencyPipe, DatePipe } from '@angular/common';
 import { Component, computed, inject, input, output, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Order } from '../../../core/models/order.model';
@@ -12,7 +12,7 @@ import { RupeesPipe } from './rupees.pipe';
 
 @Component({
   selector: 'app-order-detail',
-  imports: [DatePipe, ModalComponent, RouterLink, OrderDateEditorComponent, RupeesPipe],
+  imports: [CurrencyPipe, DatePipe, ModalComponent, RouterLink, OrderDateEditorComponent, RupeesPipe],
   template: `
     <app-modal [heading]="'Order ' + order().id" (closed)="closed.emit()">
       <dl class="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-2 text-sm">
@@ -20,7 +20,9 @@ import { RupeesPipe } from './rupees.pipe';
         <dd><span class="rounded-md px-2 py-1 text-xs font-semibold" [class]="badges[delivery().status]" data-testid="detail-status">{{ delivery().status }}</span>
           <span class="ml-2 text-xs text-muted">updated {{ delivery().updatedAt | date: 'd MMM yyyy, h:mm a' }}</span></dd>
         <dt class="text-muted">Order date</dt><dd>{{ order().placedAt | date: 'd MMMM yyyy, h:mm a' }}</dd>
-        <dt class="text-muted">Customer</dt><dd>{{ order().address.name }}</dd>
+        <dt class="text-muted">Customer</dt>
+        <dd data-testid="detail-customer">{{ order().customer?.name || order().address.name }}
+          @if (order().customer; as c) { <span class="block text-xs text-muted">{{ c.mobile }}@if (c.email) { · {{ c.email }} }@if (order().customerId; as id) { · {{ id }} }</span> }</dd>
         <dt class="text-muted">Deliver to</dt><dd>{{ order().address.line }}, {{ order().address.city }} {{ order().address.pincode }}</dd>
         <dt class="text-muted">Payment</dt><dd>{{ order().payment }}</dd>
       </dl>
@@ -31,7 +33,11 @@ import { RupeesPipe } from './rupees.pipe';
           </li>
         }
       </ul>
-      <p class="mt-3 flex justify-between font-bold"><span>Total</span><span>{{ order().summary.total | rupees }}</span></p>
+      @if (order().summary.tax !== undefined) {
+        <p class="mt-3 flex justify-between text-sm"><span class="text-muted">GST</span><span data-testid="detail-gst">{{ order().summary.tax! | currency: 'INR' : 'symbol' : '1.2-2' }}</span></p>
+        <p class="mt-1 flex justify-between text-sm"><span class="text-muted">Delivery</span><span>{{ order().summary.delivery ? (order().summary.delivery | rupees) : 'FREE' }}</span></p>
+      }
+      <p class="mt-3 flex justify-between font-bold"><span>Total</span><span>{{ order().summary.total | currency: 'INR' : 'symbol' : '1.2-2' }}</span></p>
       @if (delivery().cancellation; as c) {
         <p class="mt-4 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-800" data-testid="detail-cancellation">
           Cancelled on {{ c.at | date: 'd MMM yyyy, h:mm a' }} by {{ c.by }}. Reason: <strong>{{ c.reason }}</strong>

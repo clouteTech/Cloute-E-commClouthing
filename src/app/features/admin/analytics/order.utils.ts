@@ -8,7 +8,7 @@ export function orderBucket(order: Order): OrderBucket {
   if (sample) return sample;
   const status = orderStatus(order);
   if (status === 'Cancelled' || status === 'Delivered') return status;
-  return status === 'Shipped' || status === 'Out for Delivery' ? 'Shipped' : 'Processing';
+  return status === 'Shipped' ? 'Shipped' : 'Processing';
 }
 
 /** Cancelled orders are never counted as money received. */

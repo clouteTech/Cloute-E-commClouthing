@@ -60,13 +60,13 @@ export class ShopComponent {
   protected readonly typeOptions = computed(() => this.unique(this.scope().flatMap((p) => (p.category === 'jewellery' && p.type ? [p.type] : []))).sort());
 
   protected readonly results = computed(() => {
-    const term = this.catalogue.searchTerm().trim().toLowerCase();
+    const term = this.catalogue.searchTerm();
     const range = PRICE_RANGES.find((r) => r.id === this.price());
     const sizes = this.sizes();
     const colors = this.colors();
     const types = this.types();
     const list = this.scope().filter((p) => {
-      if (term && !`${p.name} ${p.description} ${this.catalogue.categoryName(p.category)} ${p.type ?? ''} ${(p.details?.colors ?? []).join(' ')}`.toLowerCase().includes(term)) return false;
+      if (!this.catalogue.matchesSearch(p, term)) return false;
       if (range && (p.price < range.min || p.price >= range.max)) return false;
       if (sizes.length && !sizes.some((s) => p.details?.sizes?.includes(s))) return false;
       if (colors.length && !colors.some((c) => p.details?.colors?.includes(c))) return false;

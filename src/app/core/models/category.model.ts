@@ -1,6 +1,7 @@
 import { LucideIconData } from '@lucide/angular';
 
-export type CategoryId = 'dresses-gowns' | 'sarees' | 'kurtas-sets' | 'winter-wear' | 'casual-wear' | 'jewellery';
+/** The six built-in ids, plus any an administrator adds in Category Management. */
+export type CategoryId = string;
 
 export interface Category {
   id: CategoryId;
@@ -9,9 +10,13 @@ export interface Category {
   /** Short name for the navigation bar. */
   navLabel: string;
   description: string;
-  /** Subcategories an administrator can pick for a product. Keep in step with server/src/categories.js. */
+  /** Subcategories an administrator can pick for a product. */
   subcategories: string[];
   /** Real photograph shown on the category card. */
   image: string;
+  /** Plain icon data, so it can be stored with the category. */
   icon: LucideIconData;
 }
+
+/** What an administrator sets when adding or editing a category. The id is made from the name and never changes. */
+export type CategoryEdit = Omit<Category, 'id'>;

@@ -1,6 +1,9 @@
 import type { jsPDF } from 'jspdf';
 import { Invoice } from '../models/invoice.model';
-import { cityLine, paidPrice, productMeta } from './invoice-format';
+import {
+  TAX_LABEL, cityLine, columnRate, hasGst, isIntraState, paidPrice, percent, productMeta, sellerGstin, taxColumns, taxSummaryRows,
+} from './invoice-format';
+import { findState, stateWithCode } from '../tax/gst-states';
 import { formatInr } from './money';
 
 // Loaded on demand (see InvoiceService.download), so the PDF library is not part of the main bundle.
@@ -70,10 +73,12 @@ const date = (iso: string) =>
 
 const companyLines = (invoice: Invoice) => {
   const c = invoice.company;
+  const state = findState(c.state);
   return [
     c.legalName,
     [c.addressLine, c.city, c.state, c.pincode].filter(Boolean).join(', '),
-    c.gstin ? `GSTIN: ${c.gstin}` : '',
+    hasGst(invoice) ? `State: ${state ? stateWithCode(state) : c.state || 'Not configured'}` : '',
+    hasGst(invoice) ? `GSTIN: ${sellerGstin(invoice)}` : c.gstin ? `GSTIN: ${c.gstin}` : '',
     [c.email, c.phone].filter(Boolean).join('  |  '),
   ].filter(Boolean);
 };
@@ -131,6 +136,10 @@ export async function buildInvoicePdf(invoice: Invoice): Promise<jsPDF> {
   let y = block(companyLines(invoice), MARGIN, top + 3, 100, 8.5, MUTED);
 
   const t = invoice.totals;
+  const gst = hasGst(invoice);
+  const intra = isIntraState(invoice);
+  const exclusive = invoice.taxMode === 'exclusive';
+  const columns = taxColumns(invoice);
   text(t.totalTax ? 'TAX INVOICE' : 'INVOICE', right, 18, 17, 'bold', BRAND, 'right');
   text(invoice.invoiceNumber, right, 24.5, 11, 'bold', INK, 'right');
   text(`Date: ${date(invoice.invoiceDate)}`, right, 29.5, 9, 'normal', MUTED, 'right');
@@ -149,7 +158,10 @@ export async function buildInvoicePdf(invoice: Invoice): Promise<jsPDF> {
   text('ORDER DETAILS', colC, y, 8.5, 'bold', BRAND);
   const { customer, billingAddress: bill, shippingAddress: ship } = invoice;
   const billEnd = block(
-    [customer.name || 'Name not recorded', customer.email, customer.mobile ? `Mobile: ${customer.mobile}` : '', bill.line, cityLine(bill)].filter(Boolean),
+    [
+      customer.name || 'Name not recorded', customer.mobile ? `Mobile: ${customer.mobile}` : '', customer.email, bill.line, cityLine(bill),
+      customer.gstin ? `GSTIN: ${customer.gstin}` : '',
+    ].filter(Boolean),
     MARGIN, y + 5, column - 5,
   );
   const shipEnd = block(
@@ -161,7 +173,9 @@ export async function buildInvoicePdf(invoice: Invoice): Promise<jsPDF> {
     `Order date: ${date(invoice.orderDate)}`,
     `Payment: ${invoice.payment.method}`,
     `Pay status: ${invoice.payment.status}`,
-    t.totalTax ? `Place of supply: ${invoice.placeOfSupply}` : '',
+    ...(gst
+      ? [`Customer state: ${ship.state}`, `Place of supply: ${invoice.placeOfSupply}`, `Tax type: ${intra ? 'Intra-state (CGST + SGST)' : 'Inter-state (IGST)'}`]
+      : [t.totalTax ? `Place of supply: ${invoice.placeOfSupply}` : '']),
     customer.code ? `Customer ID: ${customer.code}` : '',
     invoice.orderStatus ? `Order status: ${invoice.orderStatus}` : '',
     invoice.deliveryStatus ? `Delivery: ${invoice.deliveryStatus}` : '',
@@ -169,35 +183,41 @@ export async function buildInvoicePdf(invoice: Invoice): Promise<jsPDF> {
   const detailsEnd = block(details, colC, y + 5, column);
   y = Math.max(billEnd, shipEnd, detailsEnd) + 3;
 
-  // ---- Products
+  // ---- Products: the same columns as the invoice page
   const IMAGE = 12;
+  type Column = { head: string; width: number | 'auto'; align: 'left' | 'right' | 'center'; cell: (l: Invoice['lines'][number]) => string };
+  const productColumns: Column[] = [
+    { head: '', width: IMAGE + 4, align: 'left', cell: () => '' },
+    {
+      head: 'Product', width: 'auto', align: 'left',
+      cell: (l) => [l.name, l.variant, productMeta(l), !gst && t.totalTax ? `GST ${l.gstRate}%: ${formatInr(l.tax)}` : ''].filter(Boolean).join('\n'),
+    },
+    ...(gst ? [{ head: 'HSN', width: 12, align: 'left', cell: (l) => l.hsn ?? '' } as Column] : []),
+    { head: 'Unit Price', width: gst ? 21 : 30, align: 'right', cell: (l) => formatInr(paidPrice(l)) + (l.discount ? `\nMRP ${formatInr(l.unitPrice)}` : '') },
+    { head: 'Qty', width: gst ? 9 : 20, align: 'center', cell: (l) => String(l.quantity) },
+    ...(gst
+      ? [
+          { head: 'GST Rate', width: 12, align: 'center', cell: (l) => `${l.gstRate}%` } as Column,
+          { head: 'Taxable Amount', width: 21, align: 'right', cell: (l) => formatInr(l.taxableValue) } as Column,
+          ...columns.map((c) => ({ head: TAX_LABEL[c], width: 19, align: 'right', cell: (l) => `${formatInr(l[c])}\n${percent(columnRate(l.gstRate, c))}` }) as Column),
+        ]
+      : []),
+    { head: 'Total', width: gst ? 22 : 30, align: 'right', cell: (l) => formatInr(l.total) },
+  ];
   autoTable(doc, {
     startY: y,
     margin: { top: 22, left: MARGIN, right: MARGIN, bottom: 18 },
     theme: 'striped',
     showHead: 'everyPage',
     rowPageBreak: 'avoid',
-    styles: { font: FONT, fontSize: 9, textColor: INK, lineColor: LINE, cellPadding: 2, overflow: 'linebreak', valign: 'middle' },
+    styles: { font: FONT, fontSize: gst ? 8 : 9, textColor: INK, lineColor: LINE, cellPadding: gst ? 1.6 : 2, overflow: 'linebreak', valign: 'middle' },
     headStyles: { fillColor: BRAND, textColor: 255, fontStyle: 'bold' },
-    columnStyles: {
-      0: { cellWidth: IMAGE + 4 },
-      1: { cellWidth: 'auto' },
-      2: { cellWidth: 30, halign: 'right' },
-      3: { cellWidth: 20, halign: 'center' },
-      4: { cellWidth: 30, halign: 'right' },
-    },
-    head: [['', 'Product', 'Unit Price', 'Quantity', 'Total']],
-    body: invoice.lines.map((l) => [
-      '',
-      [l.name, l.variant, productMeta(l), t.totalTax ? `GST ${l.gstRate}%: ${formatInr(l.tax)}` : ''].filter(Boolean).join('\n'),
-      formatInr(paidPrice(l)) + (l.discount ? `\nMRP ${formatInr(l.unitPrice)}` : ''),
-      String(l.quantity),
-      formatInr(l.total),
-    ]),
+    columnStyles: Object.fromEntries(productColumns.map((c, i) => [i, { cellWidth: c.width, halign: c.align }])),
+    head: [productColumns.map((c) => c.head)],
+    body: invoice.lines.map((l) => productColumns.map((c) => c.cell(l))),
     didParseCell: (data) => {
       if (data.section === 'body' && data.column.index === 0) data.cell.styles.minCellHeight = IMAGE + 3;
-      if (data.section === 'head' && (data.column.index === 2 || data.column.index === 4)) data.cell.styles.halign = 'right';
-      if (data.section === 'head' && data.column.index === 3) data.cell.styles.halign = 'center';
+      if (data.section === 'head') data.cell.styles.halign = productColumns[data.column.index].align;
     },
     didDrawCell: (data) => {
       if (data.section !== 'body' || data.column.index !== 0) return;
@@ -210,18 +230,40 @@ export async function buildInvoicePdf(invoice: Invoice): Promise<jsPDF> {
     },
   });
   const afterTable = () => (doc as unknown as { lastAutoTable: { finalY: number } }).lastAutoTable.finalY;
+  const summaryTop = afterTable() + 5;
 
-  // ---- Totals
+  // ---- GST summary on the left, totals on the right, as on the invoice page
   const totalsWidth = 84;
+  let summaryEnd = summaryTop;
+  if (gst && t.gstSummary.length) {
+    text('GST SUMMARY', MARGIN, summaryTop + 3, 8.5, 'bold', BRAND);
+    autoTable(doc, {
+      startY: summaryTop + 5,
+      margin: { top: 22, left: MARGIN, right: MARGIN + totalsWidth + 6, bottom: 18 },
+      theme: 'grid',
+      pageBreak: 'avoid',
+      styles: { font: FONT, fontSize: 8, textColor: INK, lineColor: LINE, lineWidth: 0.2, cellPadding: 1.4, halign: 'right' },
+      headStyles: { fillColor: TINT, textColor: INK, fontStyle: 'bold' },
+      columnStyles: { 0: { halign: 'center' } },
+      head: [['GST Rate', 'Taxable Value', ...columns.map((c) => TAX_LABEL[c]), 'Total GST']],
+      body: t.gstSummary.map((r) => [
+        `${r.rate}%`, formatInr(r.taxableValue), ...columns.map((c) => `${formatInr(r[c])}\n${percent(columnRate(r.rate, c))}`), formatInr(r.tax),
+      ]),
+    });
+    summaryEnd = afterTable();
+  }
+
   const emphasis = { fontStyle: 'bold' as const, fontSize: 11, fillColor: TINT, textColor: BRAND };
-  const taxRows: [string, string][] = !t.totalTax
-    ? []
-    : [
-        ['Taxable Amount (included)', formatInr(t.taxableAmount)],
-        ...(t.igst ? ([['IGST (included)', formatInr(t.igst)]] as [string, string][]) : ([['CGST (included)', formatInr(t.cgst)], ['SGST (included)', formatInr(t.sgst)]] as [string, string][])),
-      ];
+  const strong = { fontStyle: 'bold' as const };
+  type Row = [string | { content: string; styles?: object; colSpan?: number }, ...({ content: string; styles?: object } | string)[]];
+  const taxRows: Row[] = taxSummaryRows(invoice).map((r) => [r.label, formatInr(r.amount)]);
+  const gstBlock: Row[] = [
+    [{ content: 'Taxable Amount', styles: strong }, { content: formatInr(t.taxableAmount), styles: strong }],
+    ...taxRows,
+    [{ content: 'Total GST', styles: strong }, { content: formatInr(t.totalTax), styles: strong }],
+  ];
   autoTable(doc, {
-    startY: afterTable() + 5,
+    startY: summaryTop,
     margin: { top: 22, left: width - MARGIN - totalsWidth, right: MARGIN, bottom: 18 },
     theme: 'plain',
     pageBreak: 'avoid',
@@ -230,25 +272,17 @@ export async function buildInvoicePdf(invoice: Invoice): Promise<jsPDF> {
     body: [
       ['Subtotal (MRP)', formatInr(t.subtotal)],
       ['Discount', t.discount ? `-${formatInr(t.discount)}` : formatInr(0)],
+      ...(exclusive ? gstBlock : []),
       ['Delivery Charges', t.shipping ? formatInr(t.shipping) : 'FREE'],
       [{ content: 'Grand Total', styles: emphasis }, { content: formatInr(t.grandTotal), styles: emphasis }],
-      ...taxRows,
-      ...(t.totalTax ? [] : [[{ content: 'Inclusive of all taxes.', colSpan: 2, styles: { fontSize: 8, textColor: MUTED, halign: 'right' as const } }]]),
+      ...(!exclusive && t.totalTax
+        ? [[{ content: 'GST INCLUDED IN THE TOTAL', colSpan: 2, styles: { fontSize: 8, fontStyle: 'bold' as const, textColor: MUTED } }] as Row, ...gstBlock]
+        : []),
+      ...(!gst ? [[{ content: 'Inclusive of all taxes.', colSpan: 2, styles: { fontSize: 8, textColor: MUTED, halign: 'right' as const } }] as Row] : []),
     ],
   });
-
-  if (t.gstSummary.length) {
-    autoTable(doc, {
-      startY: afterTable() + 5,
-      margin: { top: 22, left: MARGIN, right: MARGIN, bottom: 18 },
-      theme: 'grid',
-      rowPageBreak: 'avoid',
-      styles: { font: FONT, fontSize: 8.5, textColor: INK, lineColor: LINE, lineWidth: 0.2, cellPadding: 1.6, halign: 'right' },
-      headStyles: { fillColor: TINT, textColor: INK, fontStyle: 'bold' },
-      head: [['GST Rate', 'Taxable Value', 'CGST', 'SGST', 'IGST', 'Total GST']],
-      body: t.gstSummary.map((r) => [`${r.rate}%`, formatInr(r.taxableValue), formatInr(r.cgst), formatInr(r.sgst), formatInr(r.igst), formatInr(r.tax)]),
-    });
-  }
+  const totalsEnd = afterTable();
+  (doc as unknown as { lastAutoTable: { finalY: number } }).lastAutoTable.finalY = Math.max(summaryEnd, totalsEnd);
 
   // ---- Payment, terms, thank-you (kept together; moves to a new page if it will not fit)
   let at = afterTable() + 8;

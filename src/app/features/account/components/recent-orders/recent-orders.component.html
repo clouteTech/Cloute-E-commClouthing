@@ -18,7 +18,7 @@
             <p class="truncate font-semibold">{{ first ? first.product.name : 'Order items unavailable' }}@if (order.lines.length > 1) { <span class="font-normal text-muted"> +{{ order.lines.length - 1 }} more</span> }</p>
             <p class="text-xs text-muted">#{{ order.id }} · {{ order.placedAt | date: 'd MMM y' }}</p>
           </div>
-          <p class="font-semibold sm:w-24 sm:text-right">{{ order.summary.total | currency: 'INR' : 'symbol' : '1.0-0' }}</p>
+          <p class="font-semibold sm:w-24 sm:text-right">{{ order.summary.total | currency: 'INR' : 'symbol' : '1.2-2' }}</p>
           <span class="rounded-full px-3 py-1 text-xs font-semibold" [class]="badge(status(order))">{{ status(order) }}</span>
           <a [routerLink]="['/track-order', order.id]" class="btn-outline min-h-11 py-2">Track Order</a>
         </li>

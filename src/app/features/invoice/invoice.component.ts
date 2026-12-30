@@ -2,7 +2,10 @@ import { DatePipe } from '@angular/common';
 import { Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Invoice } from '../../core/models/invoice.model';
-import { cityLine, paidPrice, productMeta } from '../../core/utils/invoice-format';
+import {
+  TAX_LABEL, cityLine, columnRate, hasGst, isIntraState, paidPrice, percent, productMeta, sellerGstin, taxColumns, taxSummaryRows,
+} from '../../core/utils/invoice-format';
+import { findState, stateWithCode } from '../../core/tax/gst-states';
 import { AuthService } from '../../core/services/auth.service';
 import { InvoiceService } from '../../core/services/invoice.service';
 import { ToastService } from '../../core/services/toast.service';
@@ -41,6 +44,20 @@ export class InvoiceComponent {
   protected readonly cityLine = cityLine;
   protected readonly productMeta = productMeta;
   protected readonly paidPrice = paidPrice;
+  protected readonly hasGst = hasGst;
+  protected readonly isIntraState = isIntraState;
+  protected readonly taxColumns = taxColumns;
+  protected readonly taxSummaryRows = taxSummaryRows;
+  protected readonly taxLabel = TAX_LABEL;
+  protected readonly percent = percent;
+  protected readonly columnRate = columnRate;
+  protected readonly sellerGstin = sellerGstin;
+  /** "Karnataka (29)" */
+  protected readonly sellerState = computed(() => {
+    const state = this.invoice()?.company.state ?? '';
+    const found = findState(state);
+    return found ? stateWithCode(found) : state || 'Not configured';
+  });
 
   constructor() {
     effect(() => {

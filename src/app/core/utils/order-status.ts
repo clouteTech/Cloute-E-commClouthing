@@ -8,10 +8,10 @@ import { Order } from '../models/order.model';
 const DEFAULT_DAYS = 4;
 const DAY_MS = 86_400_000;
 
-/** Planned day of each stage, counted from the order date. */
+/** Planned day of each stage (Pending to Delivered), counted from the order date. */
 function plannedDays(order: Order): number[] {
   const days = order.delivery?.days ?? DEFAULT_DAYS;
-  return [0, Math.min(1, days), Math.max(1, Math.round(days / 2)), Math.max(1, days - 1), days];
+  return [0, 0, Math.min(1, days), Math.max(1, Math.round(days / 2)), days];
 }
 
 function plannedDates(order: Order): Date[] {
@@ -54,14 +54,36 @@ export function orderProgress(order: Order, now = new Date()) {
   const last = DELIVERY_STAGES.reduce((latest, stage, i) => (reachedAt.has(stage) ? i : latest), 0);
   // A late order moves its expected dates back by the same delay.
   const delay = Math.max(0, startOfDay(now) - startOfDay(planned[last]));
+  // A stage Order Management skipped counts as done when the next recorded one was reached.
+  const doneBy: Date[] = [];
+  for (let i = last, carry = new Date(planned[last].getTime() + delay); i >= 0; i--) {
+    carry = reachedAt.get(DELIVERY_STAGES[i]) ?? carry;
+    doneBy[i] = carry;
+  }
   return DELIVERY_STAGES.map((label, i) => ({
     label,
     short: label,
-    date: reachedAt.get(label) ?? new Date(planned[i].getTime() + delay),
+    date: i <= last ? doneBy[i] : new Date(planned[i].getTime() + delay),
     done: i <= last,
     /** When the stage was actually reached, or null while it is pending. */
     reachedAt: i <= last ? (reachedAt.get(label) ?? null) : null,
   }));
+}
+
+/** When the order is expected, or was delivered. Null for a cancelled order. */
+export function expectedDelivery(order: Order, now = new Date()): Date | null {
+  return orderStatus(order) === 'Cancelled' ? null : orderProgress(order, now).at(-1)!.date;
+}
+
+export type PaymentState = 'Paid' | 'Pending' | 'Refunded' | 'Cancelled';
+
+/** Online payments are taken at checkout and refunded on cancellation; cash on delivery (older orders) is paid at the door. */
+export function paymentState(order: Order): PaymentState {
+  const status = orderStatus(order);
+  const cod = order.payment === 'Cash on Delivery';
+  if (status === 'Cancelled') return cod ? 'Cancelled' : 'Refunded';
+  if (cod && status !== 'Delivered') return 'Pending';
+  return 'Paid';
 }
 
 export function orderStatus(order: Order): DeliveryStatus {
@@ -70,7 +92,7 @@ export function orderStatus(order: Order): DeliveryStatus {
 
 export const isCancelled = (order: Order) => orderStatus(order) === 'Cancelled';
 
-const CANCELLABLE: readonly DeliveryStatus[] = ['Order Placed', 'Packed'];
+const CANCELLABLE: readonly DeliveryStatus[] = ['Pending', 'Confirmed', 'Processing'];
 
 /** Business rule: a customer can cancel an order until it ships. */
 export function canCancel(order: Order): boolean {
@@ -91,20 +113,20 @@ export function statusBadgeClass(status: string): string {
 
 /** Admin console badge colours, one per delivery status. */
 export const DELIVERY_BADGES: Record<DeliveryStatus, string> = {
-  'Order Placed': 'bg-slate-100 text-slate-700',
-  Packed: 'bg-amber-50 text-amber-800',
+  Pending: 'bg-slate-100 text-slate-700',
+  Confirmed: 'bg-teal-50 text-teal-800',
+  Processing: 'bg-amber-50 text-amber-800',
   Shipped: 'bg-blue-50 text-blue-700',
-  'Out for Delivery': 'bg-indigo-50 text-indigo-700',
   Delivered: 'bg-green-50 text-green-700',
   Cancelled: 'bg-red-50 text-red-700',
 };
 
 export function statusMessage(status: string): string {
   switch (status) {
-    case 'Order Placed': return 'We have received your order.';
-    case 'Packed': return 'Your order is packed and waiting for pickup.';
+    case 'Pending': return 'We have received your order.';
+    case 'Confirmed': return 'Your order is confirmed and will be prepared soon.';
+    case 'Processing': return 'Your order is being packed at our warehouse.';
     case 'Shipped': return 'Your package is on its way to the local delivery hub.';
-    case 'Out for Delivery': return 'Your package is out for delivery today.';
     case 'Delivered': return 'Your package has been delivered.';
     case 'Cancelled': return 'This order was cancelled.';
     default: return '';

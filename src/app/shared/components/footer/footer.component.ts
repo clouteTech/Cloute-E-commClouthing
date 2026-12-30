@@ -1,7 +1,8 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { POLICY_LINKS, QUICK_LINKS, SHOP_LINKS } from '../../../core/data/navigation.data';
+import { ProductService } from '../../../core/services/product.service';
 import { ToastService } from '../../../core/services/toast.service';
 import { EMAIL_PATTERN } from '../../../core/utils/validators';
 
@@ -16,7 +17,12 @@ export class FooterComponent {
   private readonly toast = inject(ToastService);
 
   protected readonly quickLinks = QUICK_LINKS;
-  protected readonly shopLinks = SHOP_LINKS;
+  private readonly catalogue = inject(ProductService);
+  /** Follows Category Management, so a new category shows here at once. */
+  protected readonly shopLinks = computed(() => [
+    SHOP_LINKS[0],
+    ...this.catalogue.categories().map((c) => ({ label: c.navLabel, path: `/collections/${c.id}` })),
+  ]);
   protected readonly policyLinks = POLICY_LINKS;
   protected readonly socials = [
     { name: 'Facebook', icon: 'facebook', url: 'https://www.facebook.com' },

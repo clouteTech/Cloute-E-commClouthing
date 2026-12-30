@@ -19,6 +19,9 @@
   --header-line: #eaddd6;
   --pill-bg: #1f1a1c;
   --pill-text: #ffffff;
+  /* Active link underline and the header badges. */
+  --header-accent: var(--primary);
+  --header-accent-text: #ffffff;
   --footer-bg: #1f1a1c;
   --footer-text: #f8efe9;
   --footer-line: transparent;
@@ -41,6 +44,8 @@
   --header-line: transparent;
   --pill-bg: rgb(255 255 255 / 0.2);
   --pill-text: #ffffff;
+  --header-accent: #5eead4;
+  --header-accent-text: #04343a;
   --footer-bg: var(--primary);
   --footer-text: #ffffff;
   --footer-line: transparent;
@@ -63,6 +68,8 @@
   --header-line: #bccfc3;
   --pill-bg: #4f8a6e;
   --pill-text: #08130d;
+  --header-accent: #174d3b;
+  --header-accent-text: #ffffff;
   --footer-bg: #deeee4;
   --footer-text: #14201a;
   --footer-line: #bccfc3;
@@ -85,6 +92,8 @@
   --header-line: #d3bd9a;
   --pill-bg: #9a7052;
   --pill-text: #150c06;
+  --header-accent: #583722;
+  --header-accent-text: #ffffff;
   --footer-bg: var(--primary);
   --footer-text: #ffffff;
   --footer-line: transparent;
@@ -159,9 +168,17 @@
 [data-theme='rose'] app-header {
   --header-bg: #0e3b2d;
   --header-text: #ffffff;
-  --header-line: #1d5642;
-  --pill-bg: #2c6a53;
+  --header-line: #2b6a53;
+  --pill-bg: rgb(255 255 255 / 0.12);
   --pill-text: #ffffff;
+  --header-accent: #6ee7b7;
+  --header-accent-text: #063a2b;
+}
+
+/* Ocean Teal store header: dividers and a softer active background (the admin keeps its own). */
+[data-theme='ocean'] app-header {
+  --header-line: rgb(255 255 255 / 0.22);
+  --pill-bg: rgb(255 255 255 / 0.14);
 }
 
 /* Footer logo: white wordmark on the dark footers; Forest has a light footer. */

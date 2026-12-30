@@ -19,6 +19,8 @@
   --color-header-line: var(--header-line);
   --color-pill: var(--pill-bg);
   --color-on-pill: var(--pill-text);
+  --color-header-accent: var(--header-accent);
+  --color-on-header-accent: var(--header-accent-text);
   --color-footer: var(--footer-bg);
   --color-on-footer: var(--footer-text);
   --color-footer-line: var(--footer-line);
@@ -60,6 +62,23 @@
   .field-error { @apply mt-1 text-xs text-red-700; }
   .panel { @apply rounded-2xl border border-line bg-card; }
   .product-grid { @apply grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4; }
+
+  /* Main navigation: uppercase, a soft rounded background on the current page and a mint underline that grows on hover. */
+  .nav-link {
+    @apply relative block rounded-full px-4 py-2 text-[15px] font-semibold uppercase tracking-[0.06em] transition-colors duration-200 hover:bg-current/10 xl:px-3 xl:text-[13px] 2xl:px-4 2xl:text-[15px];
+    &::after {
+      content: '';
+      @apply absolute inset-x-4 bottom-0 hidden h-[3px] scale-x-0 rounded-full bg-header-accent transition-transform duration-200 xl:inset-x-3 xl:block 2xl:inset-x-4;
+    }
+    &:hover::after { @apply scale-x-100; }
+  }
+  .nav-link-active { @apply bg-pill text-on-pill hover:bg-pill; &::after { @apply scale-x-100; } }
+
+  /* Store header: outline icons with a label underneath (Profile, Wishlist, Cart) and their count badges. */
+  .header-icon { @apply relative flex min-w-9 flex-col items-center justify-center gap-1 rounded-xl px-1 py-1.5 sm:min-w-11 sm:px-1.5 transition-colors duration-200 hover:bg-current/10 md:min-w-16 md:px-2; }
+  .header-icon-active { @apply bg-pill text-on-pill hover:bg-pill; }
+  .header-icon-label { @apply hidden text-[11px] font-semibold uppercase leading-none tracking-[0.08em] md:block; }
+  .header-badge { @apply absolute -right-2.5 -top-2 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-header-accent px-1 text-[10px] font-bold leading-none text-on-header-accent ring-2 ring-header; }
 }
 
 @media (prefers-reduced-motion: reduce) {
