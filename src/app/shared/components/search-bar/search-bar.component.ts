@@ -44,7 +44,6 @@ export class SearchBarComponent {
   }
 
   /** ₹1,234: Intl, not CurrencyPipe, which would add Angular's locale code to the first page load. */
-  protected readonly price = (value: number) => `₹${value.toLocaleString('en-IN', { maximumFractionDigits: 0 })}`;
 
   protected categoryOf(product: Product): string {
     return this.products.categoryName(product.category);
