@@ -1,0 +1,7 @@
+{
+  "version": 1,
+  "warehouses": [
+    { "id": "WH-BLR", "name": "Bangalore Warehouse", "city": "Bangalore", "state": "Karnataka", "country": "India", "pincode": "560001", "status": "active" },
+    { "id": "WH-CHN", "name": "Chennai Warehouse", "city": "Chennai", "state": "Tamil Nadu", "country": "India", "pincode": "600001", "status": "active" }
+  ]
+}

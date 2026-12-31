@@ -1,9 +1,11 @@
 <div class="bg-deep text-[11px] text-white sm:text-xs">
   <div class="container-page flex h-9 items-center justify-between gap-3">
     <p class="flex items-center gap-2 whitespace-nowrap">
-      <a routerLink="/shipping" class="hover:underline">Free Shipping</a>
-      <span class="opacity-50" aria-hidden="true">|</span>
-      <a routerLink="/returns" class="hover:underline">Easy Returns &amp; Exchange</a>
+      <a routerLink="/returns" class="hidden hover:underline sm:inline">Easy Returns &amp; Exchange</a>
+      @if (site.supportEmail) {
+        <span class="hidden opacity-50 sm:inline" aria-hidden="true">|</span>
+        <a [href]="'mailto:' + site.supportEmail" class="hover:underline" data-testid="bar-email">{{ site.supportEmail }}</a>
+      }
     </p>
     <p class="flex items-center gap-2 whitespace-nowrap">
       <a routerLink="/track-order" class="hover:underline">Track Order</a>

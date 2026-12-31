@@ -9,7 +9,7 @@ export const ADMIN_PAGES: readonly (readonly [path: string, permission: string])
   ['/admin', 'dashboard:view'], ['/admin/users', 'users:view'], ['/admin/roles', 'roles:view'], ['/admin/orders', 'orders:view'],
   ['/admin/returns', 'returns:view'], ['/admin/products', 'products:view'], ['/admin/inventory', 'inventory:view'], ['/admin/customers', 'users:view'],
   ['/admin/payments', 'payments:view'], ['/admin/categories', 'categories:view'], ['/admin/reports', 'reports:view'],
-  ['/admin/settings', 'settings:view'], ['/admin/masters/bangalore', 'settings:view'], ['/admin/masters/chennai', 'settings:view'],
+  ['/admin/settings', 'settings:view'], ['/admin/masters/warehouses', 'settings:view'], ['/admin/masters/pincodes', 'settings:view'],
 ];
 
 /** Frontend permission checks. They hide and block screens; they are not security. */

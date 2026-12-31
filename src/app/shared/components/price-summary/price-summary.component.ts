@@ -16,8 +16,9 @@ export interface GstSplit {
   template: `
     @let t = totals();
     <dl class="space-y-3 text-sm">
-      <div class="flex justify-between"><dt class="text-muted">Subtotal</dt><dd data-testid="subtotal">{{ t.subtotal | currency: 'INR' : 'symbol' : '1.0-0' }}</dd></div>
+      <div class="flex justify-between"><dt class="text-muted">Product Subtotal</dt><dd data-testid="subtotal">{{ t.subtotal | currency: 'INR' : 'symbol' : '1.0-0' }}</dd></div>
       <div class="flex justify-between"><dt class="text-muted">Discount</dt><dd data-testid="discount" class="text-primary">− {{ t.discount | currency: 'INR' : 'symbol' : '1.0-0' }}</dd></div>
+      <div class="flex justify-between"><dt class="text-muted">Delivery Charges</dt><dd data-testid="delivery">{{ t.deliveryPending ? 'Enter pincode' : (t.delivery | currency: 'INR' : 'symbol' : '1.0-0') }}</dd></div>
       @if (t.tax !== undefined) {
         @if (split(); as s) {
           @if (s.supply === 'intra-state') {
@@ -30,9 +31,8 @@ export interface GstSplit {
           <div class="flex justify-between"><dt class="text-muted">GST</dt><dd data-testid="gst">+ {{ t.tax | currency: 'INR' : 'symbol' : '1.2-2' }}</dd></div>
         }
       }
-      <div class="flex justify-between"><dt class="text-muted">Delivery Charges</dt><dd data-testid="delivery">{{ t.deliveryPending ? 'Enter pincode' : t.delivery ? (t.delivery | currency: 'INR' : 'symbol' : '1.0-0') : 'FREE' }}</dd></div>
       <div class="flex items-center justify-between rounded-xl bg-primary/10 p-4 font-semibold">
-        <dt>Total Amount</dt><dd data-testid="total" class="text-xl font-bold">{{ t.total | currency: 'INR' : 'symbol' : '1.2-2' }}</dd>
+        <dt>Grand Total</dt><dd data-testid="total" class="text-xl font-bold">{{ t.total | currency: 'INR' : 'symbol' : '1.2-2' }}</dd>
       </div>
     </dl>
     @if (t.taxError) { <p class="mt-3 rounded-xl bg-red-50 p-3 text-xs font-semibold text-red-800" role="alert" data-testid="tax-error">{{ t.taxError }}</p> }

@@ -46,12 +46,12 @@
               <svg lucideUser [size]="24" [strokeWidth]="1.75"></svg>
               <span class="absolute -right-0.5 -top-0.5 size-2.5 rounded-full bg-header-accent ring-2 ring-header" aria-hidden="true"></span>
             </span>
-            <span class="header-icon-label max-w-[88px] truncate" data-testid="header-username">{{ auth.firstName() }}</span>
+            <span class="header-icon-label max-w-[88px] truncate" data-testid="header-username">{{ auth.firstName() || 'Account' }}</span>
             <span class="sr-only">, account menu</span>
           </button>
           @if (menuOpen()) {
             <div id="account-menu" class="panel absolute right-0 top-full z-50 mt-2 w-52 py-1 text-sm text-ink shadow-lg">
-              <p class="border-b border-line px-4 py-2.5 text-xs text-muted">Signed in as <strong class="block truncate text-sm text-ink">{{ user.name }}</strong></p>
+              <p class="border-b border-line px-4 py-2.5 text-xs text-muted">Signed in as <strong class="block truncate text-sm text-ink">{{ user.name || (user.mobile ? '+91 ' + user.mobile : user.email) }}</strong></p>
               <a routerLink="/account" class="block px-4 py-2 hover:bg-section" (click)="menuOpen.set(false)">My Profile</a>
               <a routerLink="/orders" class="block px-4 py-2 hover:bg-section" (click)="menuOpen.set(false)">My Orders</a>
               <button type="button" class="block w-full px-4 py-2 text-left hover:bg-section" (click)="logout()">Logout</button>
@@ -78,7 +78,9 @@
       <a routerLink="/cart" class="header-icon" [class.header-icon-active]="isActive('/cart')" [attr.aria-label]="'Cart, ' + cart.totalQuantity() + ' items'" data-testid="header-cart">
         <span class="relative">
           <svg lucideShoppingCart [size]="24" [strokeWidth]="1.75"></svg>
-          <span data-testid="cart-count" class="header-badge">{{ cart.totalQuantity() }}</span>
+          @if (cart.totalQuantity()) {
+            <span data-testid="cart-count" class="header-badge">{{ cart.totalQuantity() }}</span>
+          }
         </span>
         <span class="header-icon-label" aria-hidden="true">Cart</span>
       </a>

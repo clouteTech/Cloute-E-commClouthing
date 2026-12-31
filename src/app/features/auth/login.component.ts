@@ -58,8 +58,30 @@ export class LoginComponent implements OnInit {
     this.toast.success('Demo OTP ready');
   }
 
-  protected otpVerified(): Promise<void> {
-    return this.signIn(() => this.auth.loginWithMobile(this.sentTo()));
+  /**
+   * OTP verified: sign in to the account with this number, or create one when the number is new.
+   * A new account has no name yet, so it goes to My Account to complete the profile.
+   */
+  protected async otpVerified(): Promise<void> {
+    if (this.busy()) return;
+    this.busy.set(true);
+    this.error.set('');
+    this.toast.success('Mobile number verified');
+    try {
+      const result = await this.auth.signInWithVerifiedMobile(this.sentTo());
+      if (result === 'created') {
+        this.toast.success('Your Cloute account has been created. Add your name to complete your profile.');
+        await this.router.navigateByUrl('/account', { replaceUrl: true });
+        return;
+      }
+      this.toast.success(`Welcome, ${this.auth.firstName() || 'back'}`);
+      const back = safeReturnUrl(this.route.snapshot.queryParamMap.get('returnUrl'));
+      await this.router.navigateByUrl(back.startsWith('/admin') ? '/' : back);
+    } catch (e) {
+      this.error.set(e instanceof AuthError ? e.message : 'Could not log in. Please try again.');
+    } finally {
+      this.busy.set(false);
+    }
   }
 
   protected async submit(): Promise<void> {

@@ -12,7 +12,7 @@
           <div class="group relative flex flex-1 items-end justify-center gap-0.5">
             <span class="w-1/4 max-w-6 rounded-t bg-primary" [style.height.%]="(week.delivered / max()) * 100"></span>
             <span class="w-1/4 max-w-6 rounded-t bg-amber-500" [style.height.%]="(week.pending / max()) * 100"></span>
-            <span class="chart-tip left-1/2 top-1/3 hidden group-hover:block">{{ week.delivered }} delivered · {{ week.pending }} pending</span>
+            <span class="chart-tip left-1/2 top-1/3 hidden group-hover:block">{{ week.delivered }} delivered · {{ week.pending }} in progress</span>
           </div>
         }
       </div>
@@ -25,7 +25,7 @@
 
 <table class="sr-only">
   <caption>Weekly orders</caption>
-  <thead><tr><th>Week</th><th>Delivered</th><th>Pending</th></tr></thead>
+  <thead><tr><th>Week</th><th>Delivered</th><th>In progress</th></tr></thead>
   <tbody>
     @for (week of weeks(); track week.label) { <tr><th scope="row">{{ week.label }}</th><td>{{ week.delivered }}</td><td>{{ week.pending }}</td></tr> }
   </tbody>

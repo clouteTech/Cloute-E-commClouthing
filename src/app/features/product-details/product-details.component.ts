@@ -3,8 +3,13 @@ import { Component, ElementRef, computed, inject, input, linkedSignal, signal, v
 import { Router, RouterLink } from '@angular/router';
 import { LucideHeart, LucideRotateCcw, LucideRuler, LucideShieldCheck, LucideStar, LucideTruck, LucideZoomIn } from '@lucide/angular';
 import { discountPercent, isAvailable } from '../../core/models/product.model';
-import { CartService, MAX_QUANTITY } from '../../core/services/cart.service';
+import { CartService, MAX_QUANTITY, quantityLimit } from '../../core/services/cart.service';
+import { SIZE_OUT_OF_STOCK, availableFor } from '../../core/inventory/size-stock';
 import { ProductService } from '../../core/services/product.service';
+import { ReviewService } from '../../core/services/review.service';
+import { ProductReviewsComponent } from './product-reviews.component';
+import { keptChoice } from '../../core/utils/kept-choice';
+import { ToastService } from '../../core/services/toast.service';
 import { WishlistService } from '../../core/services/wishlist.service';
 import { PincodeCheckComponent } from '../../shared/components/pincode-check/pincode-check.component';
 import { ProductCardComponent } from '../../shared/components/product-card/product-card.component';
@@ -25,7 +30,7 @@ const SWATCHES: Record<string, string> = {
   selector: 'app-product-details',
   imports: [
     CurrencyPipe, RouterLink, LucideHeart, LucideRotateCcw, LucideRuler, LucideShieldCheck, LucideStar, LucideTruck, LucideZoomIn,
-    PincodeCheckComponent, ProductCardComponent, QuantitySelectorComponent, SizeGuideTableComponent,
+    PincodeCheckComponent, ProductCardComponent, ProductReviewsComponent, QuantitySelectorComponent, SizeGuideTableComponent,
   ],
   templateUrl: './product-details.component.html',
 })
@@ -33,14 +38,22 @@ export class ProductDetailsComponent {
   protected readonly catalogue = inject(ProductService);
   private readonly cart = inject(CartService);
   private readonly router = inject(Router);
+  private readonly toast = inject(ToastService);
   protected readonly wishlist = inject(WishlistService);
   private readonly zoom = viewChild<ElementRef<HTMLDialogElement>>('zoom');
   private readonly guide = viewChild<ElementRef<HTMLDialogElement>>('guide');
+  private readonly sizePicker = viewChild<ElementRef<HTMLElement>>('sizePicker');
 
   /** Bound from the :id route parameter. */
   readonly id = input.required<string>();
 
   protected readonly product = computed(() => this.catalogue.getById(this.id()));
+  private readonly reviewStore = inject(ReviewService);
+  /** Average and count with verified customer reviews counted in. */
+  protected readonly rating = computed(() => {
+    const product = this.product();
+    return product ? this.reviewStore.ratingOf(product) : { rating: 0, count: 0, verified: 0, breakdown: [] };
+  });
 
   /** Scrolls to the reviews on this page and moves focus there, without changing the URL. */
   protected showReviews(section: HTMLElement): void {
@@ -73,25 +86,44 @@ export class ProductDetailsComponent {
       .slice(0, 4);
   });
 
-  protected readonly stock = computed(() => this.product()?.stock ?? MAX_QUANTITY);
-  /** Inactive products are Out of Stock whatever their stock count. */
+  /** Units that can be bought: of the chosen size once one is chosen, else of the whole product. */
+  protected readonly stock = computed(() => {
+    const product = this.product();
+    if (!product) return MAX_QUANTITY;
+    const left = availableFor(product, this.size());
+    return Number.isFinite(left) ? left : MAX_QUANTITY;
+  });
+  /** Inactive products, and products whose every size has run out, are Out of Stock. */
   protected readonly inStock = computed(() => {
     const product = this.product();
     return !product || isAvailable(product);
   });
-  protected readonly maxQuantity = computed(() => Math.max(1, Math.min(MAX_QUANTITY, this.stock())));
-  protected readonly stockLabel = computed(() => (!this.inStock() ? 'Out of Stock' : this.stock() <= 10 ? `Only ${this.stock()} left in stock` : 'In stock'));
+  protected readonly maxQuantity = computed(() => {
+    const product = this.product();
+    return Math.max(1, product ? quantityLimit(product, this.size()) : MAX_QUANTITY);
+  });
+  protected readonly stockLabel = computed(() => {
+    if (!this.inStock()) return 'Out of Stock';
+    const size = this.size() && this.product()?.sizeStock?.length ? ` in size ${this.size()}` : '';
+    if (size && this.stock() <= 0) return `Out of stock${size}`;
+    return this.stock() <= 10 ? `Only ${this.stock()} left${size || ' in stock'}` : 'In stock';
+  });
+  /** "This size is currently out of stock." after a sold-out size is clicked. */
+  protected readonly sizeNotice = linkedSignal({ source: this.id, computation: () => '' });
+
+  /** True when this size has run out; the product's other sizes can still be bought. */
+  protected soldOut(size: string): boolean {
+    const product = this.product();
+    return !!product?.sizeStock?.length && availableFor(product, size) <= 0;
+  }
   protected readonly saved = computed(() => this.wishlist.has(this.id()));
   protected readonly stars = [1, 2, 3, 4, 5];
 
-  // Each selection resets when another product is opened.
-  protected readonly image = linkedSignal(() => this.gallery()[0]?.src);
-  protected readonly color = linkedSignal(() => this.details()?.colors?.[0]);
+  // Each selection resets when another product is opened, never when the catalogue refreshes in the background.
+  protected readonly image = keptChoice(() => this.id(), () => this.gallery().map((g) => g.src), (srcs) => srcs[0]);
+  protected readonly color = keptChoice(() => this.id(), () => this.details()?.colors ?? [], (colors) => colors[0]);
   /** The customer has to choose a size when there is more than one. */
-  protected readonly size = linkedSignal<string | undefined>(() => {
-    const sizes = this.details()?.sizes;
-    return sizes?.length === 1 ? sizes[0] : undefined;
-  });
+  protected readonly size = keptChoice(() => this.id(), () => this.details()?.sizes ?? [], (sizes) => (sizes.length === 1 ? sizes[0] : undefined));
   protected readonly quantity = linkedSignal({ source: this.id, computation: () => 1 });
   protected readonly sizeError = signal(false);
   protected readonly zooming = signal(false);
@@ -107,8 +139,15 @@ export class ProductDetailsComponent {
   }
 
   protected chooseSize(option: string): void {
+    if (this.soldOut(option)) {
+      this.sizeNotice.set(SIZE_OUT_OF_STOCK);
+      if (this.size() === option) this.size.set(undefined);
+      return;
+    }
+    this.sizeNotice.set('');
     this.size.set(option);
     this.sizeError.set(false);
+    this.quantity.update((q) => Math.min(q, this.maxQuantity()));
   }
 
   protected addToCart(): void {
@@ -116,8 +155,12 @@ export class ProductDetailsComponent {
     if (key) void this.router.navigate(['/added-to-cart'], { queryParams: { item: key } });
   }
 
+  /** Checks out just this product in the chosen size and quantity, without adding to what is already in the bag. */
   protected buyNow(): void {
-    if (this.add()) void this.router.navigate(['/checkout']);
+    const product = this.product();
+    if (!product || !this.inStock() || !this.hasSize()) return;
+    const key = this.cart.buyNow(product, Math.min(this.quantity(), this.maxQuantity()), { size: this.size(), color: this.color() });
+    if (key) void this.router.navigate(['/checkout']);
   }
 
   protected openZoom(): void {
@@ -135,11 +178,23 @@ export class ProductDetailsComponent {
 
   private add(): string | null {
     const product = this.product();
-    if (!product || !this.inStock()) return null;
-    if (this.details()?.sizes?.length && !this.size()) {
-      this.sizeError.set(true);
-      return null;
-    }
+    if (!product || !this.inStock() || !this.hasSize()) return null;
     return this.cart.add(product, Math.min(this.quantity(), this.maxQuantity()), { size: this.size(), color: this.color() });
+  }
+
+  /** True when a size is chosen or none is needed. Otherwise shows the size message, says so and brings the sizes into view. */
+  private hasSize(): boolean {
+    const chosen = this.size();
+    if (chosen && this.soldOut(chosen)) {
+      // Sold out since it was chosen (stock is re-read in the background).
+      this.sizeNotice.set(SIZE_OUT_OF_STOCK);
+      this.toast.error(SIZE_OUT_OF_STOCK);
+      return false;
+    }
+    if (!this.details()?.sizes?.length || chosen) return true;
+    this.sizeError.set(true);
+    this.toast.error('Please select a size before continuing.');
+    this.sizePicker()?.nativeElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    return false;
   }
 }

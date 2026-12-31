@@ -7,6 +7,8 @@ import { PRODUCTS } from '../data/products.data';
 import { Order } from '../models/order.model';
 import { Product } from '../models/product.model';
 import { readStorage, removeStorage, writeStorage } from '../utils/storage';
+import { summarize } from '../utils/pricing';
+import { DELIVERY_ZONES } from '../config/delivery-zones';
 import { ONLINE_PAYMENTS } from './payment-methods';
 import { CANCEL_REASONS, DELIVERY_STAGES, DeliveryRecord, StatusChange, forgetDeliveries } from './delivery-status';
 
@@ -47,6 +49,10 @@ const CITIES: [city: string, state: string, pincode: string][] = [
   ['Mumbai', 'Maharashtra', '400050'], ['Pune', 'Maharashtra', '411004'], ['New Delhi', 'Delhi', '110017'], ['Kolkata', 'West Bengal', '700019'],
   ['Ahmedabad', 'Gujarat', '380015'], ['Jaipur', 'Rajasthan', '302001'], ['Lucknow', 'Uttar Pradesh', '226010'], ['Chandigarh', 'Chandigarh', '160017'],
 ];
+/** Sample cities in the nearby delivery zone (Bengaluru and Chennai). */
+const NEARBY_CITIES = new Set(['Bengaluru', 'Chennai']);
+/** Delivery days the sample orders were generated with (they predate the Pincode Master's per-pincode days). */
+const SAMPLE_DELIVERY_DAYS = { nearby: 3, distant: 7 } as const;
 const STREETS = ['MG Road', 'Anna Nagar 2nd Street', 'Gandhi Street', 'Lake View Road', 'Temple Road', 'Park Avenue', 'Station Road', 'Market Street'];
 
 /** Small seeded generator, so the same browser always rebuilds the same set. */
@@ -126,20 +132,19 @@ function load(): Saved {
 }
 
 /** The hours after the order at which each of DELIVERY_STAGES is normally reached. */
-const STAGE_HOURS = [0, 1, 6, 20, 60];
+const STAGE_HOURS = [0, 6, 20, 60];
 const STAFF = 'Warehouse team';
 
-/** Index in DELIVERY_STAGES of a saved status 0–4. Status 1 (packing) is Confirmed or Processing, half each. */
-function stageOf(saved: number, id: string): number {
-  if (saved === 1) return id.charCodeAt(id.length - 1) % 2 ? 1 : 2;
-  return [0, 1, 3, 3, 4][saved] ?? 0; // out for delivery counts as Shipped
+/** Index in DELIVERY_STAGES of a saved status 0–4 (placed, packing, shipped, out for delivery, delivered). */
+function stageOf(saved: number): number {
+  return [0, 1, 2, 2, 3][saved] ?? 0; // shipped and out for delivery are both Courier Placed
 }
 
 /** The delivery record a sample order starts with: every stage up to its status, at plausible times. */
 function startingRecord(row: Row, placed: number, now: number): DeliveryRecord {
   const cancelled = row[9] === 5;
   // A cancelled order was cancelled before it shipped.
-  const reached = cancelled ? stageOf(row[0].charCodeAt(row[0].length - 1) % 3 === 0 ? 1 : 0, row[0]) : stageOf(row[9], row[0]);
+  const reached = cancelled ? stageOf(row[0].charCodeAt(row[0].length - 1) % 3 === 0 ? 1 : 0) : stageOf(row[9]);
   const age = Math.max(1, (now - placed) / 3_600_000);
   const scale = Math.min(1, (age * 0.9) / Math.max(1, STAGE_HOURS[reached] + (cancelled ? 2 : 0)));
   const at = (hours: number) => new Date(placed + hours * scale * 3_600_000).toISOString();
@@ -162,20 +167,23 @@ function toOrder(row: Row, now: number): Order {
   const [city, state, pincode] = CITIES[cityIndex % CITIES.length];
   const placed = minutes * 60_000;
   const net = product.price * quantity;
-  const delivery = net >= 500 ? 0 : 60;
+  // Charged once per order, by delivery zone, exactly like a real order (core/config/delivery-zones.ts).
+  const zoneName = NEARBY_CITIES.has(city) ? 'nearby' : 'distant';
+  const zone = DELIVERY_ZONES[zoneName];
+  const lines = [{ key: product.id, product, quantity, total: net }];
   results.set(id, PAYMENT_RESULTS[payment] ?? 'Paid');
   return {
     id,
     placedAt: new Date(placed).toISOString(),
-    lines: [{ key: product.id, product, quantity, total: net }],
-    summary: { subtotal: product.originalPrice * quantity, discount: (product.originalPrice - product.price) * quantity, delivery, total: net + delivery },
+    lines,
+    summary: summarize(lines, zone.charge),
     address: {
       id: '', label: 'Home', name: `${FIRST[first % FIRST.length]} ${LAST[last % LAST.length]}`,
       line: `${(minutes % 180) + 1}, ${STREETS[minutes % STREETS.length]}`, city, state, pincode,
       phone: `9${pad((minutes * 7919) % 1_000_000_000, 9)}`,
     },
     payment: ONLINE_PAYMENTS[method % ONLINE_PAYMENTS.length],
-    delivery: { pincode, distanceKm: 0, days: 3 },
+    delivery: { pincode, distanceKm: 0, days: SAMPLE_DELIVERY_DAYS[zoneName] },
     tracking: startingRecord(row, placed, now),
   };
 }

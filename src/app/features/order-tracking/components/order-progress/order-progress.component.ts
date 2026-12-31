@@ -1,14 +1,14 @@
 import { DatePipe } from '@angular/common';
 import { Component, input } from '@angular/core';
-import { LucideCheck, LucideCircleCheck, LucideMapPin, LucidePackage, LucideShoppingBag, LucideTruck } from '@lucide/angular';
+import { LucideCheck, LucideMapPin, LucidePackage, LucideShoppingBag, LucideTruck } from '@lucide/angular';
 import { orderProgress } from '../../../../core/utils/order-status';
 
 type Step = ReturnType<typeof orderProgress>[number];
 
-/** Five-stage delivery timeline (Pending to Delivered): completed stages have green checkmarks, the current one is highlighted; horizontal from md up, vertical on small screens. */
+/** Four-stage delivery timeline (Order Placed, Processing, Courier Placed, Delivered): completed stages have green checkmarks, the current one is highlighted; horizontal from md up, vertical on small screens. */
 @Component({
   selector: 'app-order-progress',
-  imports: [DatePipe, LucideCheck, LucideCircleCheck, LucideMapPin, LucidePackage, LucideShoppingBag, LucideTruck],
+  imports: [DatePipe, LucideCheck, LucideMapPin, LucidePackage, LucideShoppingBag, LucideTruck],
   templateUrl: './order-progress.component.html',
 })
 export class OrderProgressComponent {

@@ -26,7 +26,7 @@ export function buildSnapshot(order: Order, invoiceNumber: string, buyer?: AuthU
   const { company } = invoiceSettings;
   const saved = (order.address ?? {}) as Partial<Order['address']>;
   const address: InvoiceAddress = {
-    name: text(saved.name), line: text(saved.line), city: text(saved.city),
+    name: text(saved.name), line: [text(saved.line), text(saved.line2)].filter(Boolean).join(', '), city: text(saved.city),
     state: text(saved.state), pincode: text(saved.pincode), phone: text(saved.phone),
   };
   const supply = supplyTypeFor(company.state, address.state);

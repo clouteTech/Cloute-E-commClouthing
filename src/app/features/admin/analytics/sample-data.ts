@@ -25,7 +25,7 @@ const DECEMBER_ORDERS = [48, 70, 102, 68, 85, 108, 72, 98, 115, 185, 88, 100, 60
 
 /**
  * September to December 2026 match the design's Order Statistics:
- * 8,246 orders = 6,289 delivered, 1,237 shipped, 495 processing, 225 cancelled.
+ * 8,246 orders = 6,289 delivered, 1,237 with the courier, 495 processing, 225 cancelled.
  */
 const Q_ORDERS: Record<number, number> = { 32: 1831, 33: 1920, 34: 2077 };
 /** The same totals without December, for September to November. */
@@ -36,7 +36,7 @@ const DESIGN_ORDERS: { name: string; product: string; total: number; status: Ord
   { name: 'Sofia Rivera', product: 'Designer Evening Gown', total: 5999, status: 'Cancelled' },
   { name: 'Noah Kim', product: 'Traditional Necklace Set', total: 1899, status: 'Delivered' },
   { name: 'Maya Patel', product: 'Embroidered Kurta Set', total: 2799, status: 'Processing' },
-  { name: 'Ethan Brooks', product: 'Long Hooded Knit Cardigan', total: 3299, status: 'Shipped' },
+  { name: 'Ethan Brooks', product: 'Long Hooded Knit Cardigan', total: 3299, status: 'Courier Placed' },
   { name: 'Olivia Bennett', product: 'Traditional Silk Saree', total: 4499, status: 'Delivered' },
 ];
 const LAST_DAY = '2026-12-31';

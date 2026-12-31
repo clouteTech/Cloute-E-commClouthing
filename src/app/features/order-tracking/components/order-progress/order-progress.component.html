@@ -9,7 +9,7 @@
     >
       @if (!last) {
         <span
-          class="absolute left-4 top-8 h-full w-0.5 -translate-x-1/2 md:left-1/2 md:top-4 md:h-0.5 md:w-full md:-translate-y-1/2"
+          class="absolute left-4 top-8 h-full w-0.5 -translate-x-1/2 md:left-1/2 md:top-4 md:h-0.5 md:w-full md:translate-x-0 md:-translate-y-1/2"
           [class]="steps()[i + 1].done ? 'bg-green-600' : 'bg-line'"
           aria-hidden="true"
         ></span>
@@ -28,9 +28,8 @@
         } @else {
           @switch (i) {
             @case (0) { <svg lucideShoppingBag [size]="15"></svg> }
-            @case (1) { <svg lucideCircleCheck [size]="15"></svg> }
-            @case (2) { <svg lucidePackage [size]="15"></svg> }
-            @case (3) { <svg lucideTruck [size]="15"></svg> }
+            @case (1) { <svg lucidePackage [size]="15"></svg> }
+            @case (2) { <svg lucideTruck [size]="15"></svg> }
             @default { <svg lucideMapPin [size]="15"></svg> }
           }
         }
@@ -39,10 +38,10 @@
         {{ step.short }}
         @if (current && !cancelled()) { <span class="ml-1 rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide md:ml-0 md:mt-1 md:inline-block">Current</span> }
         <span class="block text-xs font-normal text-muted">
-          @if (step.reachedAt) { {{ step.reachedAt | date: 'd MMM, h:mm a' }} }
+          @if (step.reachedAt) { {{ step.reachedAt | date: 'd MMM y, h:mm a' }} }
           @else if (step.done) { Completed }
           @else if (cancelled()) { Not reached }
-          @else { Pending · expected {{ step.date | date: 'd MMM' }} }
+          @else { Upcoming · expected {{ step.date | date: 'd MMM' }} }
         </span>
       </p>
     </li>

@@ -2,13 +2,13 @@ import { Order } from '../../../core/models/order.model';
 import { orderStatus } from '../../../core/utils/order-status';
 import { OrderBucket, SampleOrder } from './analytics.models';
 
-/** Maps the store's seven order stages onto the four shown in the console. */
+/** Maps the store's delivery stages onto the four shown in the console. */
 export function orderBucket(order: Order): OrderBucket {
   const sample = (order as Partial<SampleOrder>).sampleStatus;
   if (sample) return sample;
   const status = orderStatus(order);
   if (status === 'Cancelled' || status === 'Delivered') return status;
-  return status === 'Shipped' ? 'Shipped' : 'Processing';
+  return status === 'Courier Placed' ? 'Courier Placed' : 'Processing';
 }
 
 /** Cancelled orders are never counted as money received. */

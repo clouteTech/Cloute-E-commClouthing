@@ -6,7 +6,7 @@ import { addDays, toKey } from './date.utils';
 import { isRevenue, orderBucket } from './order.utils';
 
 export function emptyDay(date: string): DailyRecord {
-  return { date, revenue: 0, orders: 0, status: { Delivered: 0, Shipped: 0, Processing: 0, Cancelled: 0 }, categories: {}, products: {} };
+  return { date, revenue: 0, orders: 0, status: { Delivered: 0, 'Courier Placed': 0, Processing: 0, Cancelled: 0 }, categories: {}, products: {} };
 }
 
 /** One record for every day from the first order (at least a year back) to today. */

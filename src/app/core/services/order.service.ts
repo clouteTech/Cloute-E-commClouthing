@@ -120,7 +120,7 @@ export class OrderService {
       const order = await firstValueFrom(this.http.post<Order>('/api/orders', { lines, address, payment }));
       if (!current()) return;
       placed = order;
-      startDelivery(order.id, order.placedAt); // tracked from Pending until Order Management moves it on
+      startDelivery(order.id, order.placedAt); // tracked from Order Placed until Order Management moves it on
       this.orders.update((list) => [order, ...list.filter((o) => o.id !== order.id)]);
       this.cart.removeKeys(new Set(chosen.map((l) => l.key)));
       void this.reload(); // picks up the address saved with the order

@@ -27,6 +27,11 @@ export interface Product {
   status?: ProductStatus;
   /** Units sold. */
   sold?: number;
+  /**
+   * Stock of each size (see core/inventory/size-stock.ts). With sizes, `stock` and `sold` above are their totals.
+   * Absent for products without sizes and on servers that do not keep it: then `stock` alone counts.
+   */
+  sizeStock?: import('../inventory/size-stock').SizeStock[];
   /** GST rate in per cent. Absent: the category's default for the price (core/tax/gst-config.ts). */
   gstRate?: number | null;
   /** HSN code for the invoice. Absent: the category's default. */

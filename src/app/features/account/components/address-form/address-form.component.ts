@@ -3,7 +3,8 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Address } from '../../../../core/models/order.model';
 import { CustomerService } from '../../../../core/services/customer.service';
 import { ToastService } from '../../../../core/services/toast.service';
-import { MOBILE_PATTERN, NOT_BLANK, PINCODE_PATTERN } from '../../../../core/utils/validators';
+import { NOT_BLANK, normalizeMobile } from '../../../../core/utils/validators';
+import { AddressLocationComponent } from '../../../../shared/components/address-location/address-location.component';
 import { ModalComponent } from '../../../../shared/components/modal/modal.component';
 import { MobileInputDirective } from '../../../../shared/directives/mobile-input.directive';
 
@@ -11,7 +12,7 @@ const required = [Validators.required, Validators.pattern(NOT_BLANK)];
 
 @Component({
   selector: 'app-address-form',
-  imports: [ReactiveFormsModule, ModalComponent, MobileInputDirective],
+  imports: [ReactiveFormsModule, ModalComponent, MobileInputDirective, AddressLocationComponent],
   templateUrl: './address-form.component.html',
 })
 export class AddressFormComponent implements OnInit {
@@ -27,11 +28,13 @@ export class AddressFormComponent implements OnInit {
   protected readonly form = inject(FormBuilder).nonNullable.group({
     label: ['Home', required],
     name: ['', required],
-    phone: ['', [Validators.required, Validators.pattern(MOBILE_PATTERN)]],
+    phone: ['', [Validators.required, Validators.pattern(/^[6-9]\d{9}$/)]],
     line: ['', required],
-    city: ['', required],
-    state: ['', required],
-    pincode: ['', [Validators.required, Validators.pattern(PINCODE_PATTERN)]],
+    line2: [''],
+    // Checked against the Pincode Master by <app-address-location>.
+    city: [''],
+    state: [''],
+    pincode: [''],
   });
 
   /** Home and Office, plus any other label an address already carries (e.g. from checkout). */
@@ -43,11 +46,11 @@ export class AddressFormComponent implements OnInit {
   ngOnInit(): void {
     const existing = this.address();
     if (existing) {
-      const { label, name, phone, line, city, state, pincode } = existing;
-      this.form.reset({ label, name, phone, line, city, state, pincode });
+      const { label, name, phone, line, line2, city, state, pincode } = existing;
+      this.form.reset({ label, name, phone: normalizeMobile(phone ?? ''), line, line2: line2 ?? '', city, state, pincode });
     } else {
       const { name, mobile } = this.customer();
-      this.form.reset({ label: 'Home', name, phone: mobile, line: '', city: '', state: '', pincode: '' });
+      this.form.reset({ label: 'Home', name, phone: mobile, line: '', line2: '', city: '', state: '', pincode: '' });
     }
   }
 
@@ -62,7 +65,8 @@ export class AddressFormComponent implements OnInit {
       this.toast.error('Please correct the highlighted fields');
       return;
     }
-    const value = this.form.getRawValue();
+    const raw = this.form.getRawValue();
+    const value = { ...raw, line: raw.line.trim(), line2: raw.line2.trim() };
     const existing = this.address();
     this.saved.emit({
       ...existing,

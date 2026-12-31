@@ -51,6 +51,10 @@ import { ReturnTimelineComponent } from './return-timeline.component';
             <div><dt class="text-xs text-muted">Replacement</dt><dd class="font-semibold">{{ replacement(r) }}</dd></div>
             <div><dt class="text-xs text-muted">Exchange requested on</dt><dd class="font-semibold">{{ r.createdAt | date: 'd MMM y' }}</dd></div>
           }
+          @if (r.courier; as c) {
+            <div data-testid="customer-courier"><dt class="text-xs text-muted">Courier pickup</dt><dd class="font-semibold">{{ c.partner }} · {{ c.pickupDate | date: 'EEE, d MMM y' }}<span class="block text-xs font-normal text-muted">Tracking (AWB) {{ c.trackingNumber }}</span></dd></div>
+            <div><dt class="text-xs text-muted">Pickup status</dt><dd class="font-semibold">{{ r.receivedAt ? 'Received at our warehouse' : r.pickedUpAt ? 'Picked up, on its way to our warehouse' : 'Waiting for the courier' }}</dd></div>
+          }
           <div><dt class="text-xs text-muted">Delivered on</dt><dd class="font-semibold">{{ r.deliveredOn | date: 'd MMM y' }}</dd></div>
           <div><dt class="text-xs text-muted">Return deadline was</dt><dd class="font-semibold">{{ r.deadlineOn | date: 'd MMM y' }}</dd></div>
         </dl>
@@ -96,10 +100,10 @@ export class ReturnDetailComponent {
   }
 
   protected refundStatus(r: ReturnRequest): string {
-    if (isRejected(r.status)) return 'Refund Rejected';
+    if (isRejected(r.status)) return 'No refund (request rejected)';
     if (r.status === 'Refund Completed') return 'Refund Completed';
-    if (r.status === 'Refund Processing') return 'Refund Processing';
-    return r.status === 'Product Received' ? 'Waiting to be processed' : 'Waiting for the product to be returned';
+    if (r.status === 'Refund Initiated') return 'Refund Initiated';
+    return r.status === 'Product Received' ? 'Product received; refund will be initiated' : 'Starts once the product reaches our warehouse';
   }
 
   private async load(id: string): Promise<void> {

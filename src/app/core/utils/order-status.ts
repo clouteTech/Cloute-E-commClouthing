@@ -8,10 +8,10 @@ import { Order } from '../models/order.model';
 const DEFAULT_DAYS = 4;
 const DAY_MS = 86_400_000;
 
-/** Planned day of each stage (Pending to Delivered), counted from the order date. */
+/** Planned day of each stage (Order Placed to Delivered), counted from the order date. */
 function plannedDays(order: Order): number[] {
   const days = order.delivery?.days ?? DEFAULT_DAYS;
-  return [0, 0, Math.min(1, days), Math.max(1, Math.round(days / 2)), days];
+  return [0, Math.min(1, days), Math.max(1, Math.round(days / 2)), days];
 }
 
 function plannedDates(order: Order): Date[] {
@@ -46,7 +46,7 @@ export function deliveryOf(order: Order, now = new Date()): DeliveryRecord {
   return record;
 }
 
-/** The five delivery stages, with the date each was reached or is expected, and whether it is done. */
+/** The four delivery stages, with the date each was reached or is expected, and whether it is done. */
 export function orderProgress(order: Order, now = new Date()) {
   const record = deliveryOf(order, now);
   const planned = plannedDates(order);
@@ -92,9 +92,9 @@ export function orderStatus(order: Order): DeliveryStatus {
 
 export const isCancelled = (order: Order) => orderStatus(order) === 'Cancelled';
 
-const CANCELLABLE: readonly DeliveryStatus[] = ['Pending', 'Confirmed', 'Processing'];
+const CANCELLABLE: readonly DeliveryStatus[] = ['Order Placed', 'Processing'];
 
-/** Business rule: a customer can cancel an order until it ships. */
+/** Business rule: a customer can cancel an order until it is handed to the courier. */
 export function canCancel(order: Order): boolean {
   return CANCELLABLE.includes(orderStatus(order));
 }
@@ -113,20 +113,18 @@ export function statusBadgeClass(status: string): string {
 
 /** Admin console badge colours, one per delivery status. */
 export const DELIVERY_BADGES: Record<DeliveryStatus, string> = {
-  Pending: 'bg-slate-100 text-slate-700',
-  Confirmed: 'bg-teal-50 text-teal-800',
+  'Order Placed': 'bg-slate-100 text-slate-700',
   Processing: 'bg-amber-50 text-amber-800',
-  Shipped: 'bg-blue-50 text-blue-700',
+  'Courier Placed': 'bg-blue-50 text-blue-700',
   Delivered: 'bg-green-50 text-green-700',
   Cancelled: 'bg-red-50 text-red-700',
 };
 
 export function statusMessage(status: string): string {
   switch (status) {
-    case 'Pending': return 'We have received your order.';
-    case 'Confirmed': return 'Your order is confirmed and will be prepared soon.';
-    case 'Processing': return 'Your order is being packed at our warehouse.';
-    case 'Shipped': return 'Your package is on its way to the local delivery hub.';
+    case 'Order Placed': return 'We have received your order.';
+    case 'Processing': return 'Your order is being prepared and packed at our warehouse.';
+    case 'Courier Placed': return 'Your package has been handed to our courier partner and is on its way.';
     case 'Delivered': return 'Your package has been delivered.';
     case 'Cancelled': return 'This order was cancelled.';
     default: return '';

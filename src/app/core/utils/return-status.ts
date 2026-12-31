@@ -5,7 +5,7 @@ import { orderProgress, orderStatus } from './order-status';
 export const RETURN_WINDOW_DAYS = 5;
 
 /** Statuses after which nothing more happens. */
-export const FINAL_STATUSES = ['Refund Completed', 'Refund Rejected', 'Exchange Completed', 'Exchange Rejected'];
+export const FINAL_STATUSES = ['Refund Completed', 'Return Rejected', 'Exchange Completed', 'Exchange Rejected'];
 
 export const isRejected = (status: string) => status.endsWith('Rejected');
 export const isFinished = (status: string) => FINAL_STATUSES.includes(status);
@@ -14,8 +14,27 @@ export const isFinished = (status: string) => FINAL_STATUSES.includes(status);
 export function returnBadge(status: string): string {
   if (isRejected(status)) return 'bg-red-50 text-red-700';
   if (status === 'Refund Completed' || status === 'Exchange Completed') return 'bg-green-50 text-green-700';
-  if (status === 'Refund Requested' || status === 'Exchange Requested') return 'bg-amber-50 text-amber-800';
+  if (status === 'Return Requested' || status === 'Exchange Requested') return 'bg-amber-50 text-amber-800';
+  if (status === 'Refund Initiated') return 'bg-violet-50 text-violet-700';
+  if (status === 'Courier Scheduled' || status === 'Product Picked Up') return 'bg-sky-50 text-sky-800';
   return 'bg-blue-50 text-blue-700';
+}
+
+/** Where the product is in the courier leg, for lists: booked, collected, delivered back, or not yet booked. */
+export function courierStatus(request: Pick<ReturnRequest, 'status' | 'courier' | 'receivedAt' | 'pickedUpAt' | 'flow'>): string {
+  if (request.receivedAt) return 'Delivered to warehouse';
+  if (request.pickedUpAt) return 'In transit to warehouse';
+  if (request.courier) return `Pickup on ${request.courier.pickupDate.split('-').reverse().join('-')}`;
+  return isRejected(request.status) ? '—' : 'Not booked';
+}
+
+/** Refund progress of a return, for lists. */
+export function refundStatus(request: Pick<ReturnRequest, 'type' | 'status' | 'refundInitiatedAt' | 'refundCompletedAt' | 'receivedAt'>): string {
+  if (request.type !== 'return') return '—';
+  if (request.refundCompletedAt || request.status === 'Refund Completed') return 'Completed';
+  if (request.refundInitiatedAt || request.status === 'Refund Initiated') return 'Initiated';
+  if (isRejected(request.status)) return 'Not applicable';
+  return request.receivedAt ? 'Ready to initiate' : 'After product is received';
 }
 
 export function returnLabel(request: Pick<ReturnRequest, 'type'>): string {
@@ -25,7 +44,7 @@ export function returnLabel(request: Pick<ReturnRequest, 'type'>): string {
 /** Action label for a request in My Orders. */
 export function trackLabel(request: ReturnRequest): string {
   if (request.type === 'exchange') return 'Track Exchange';
-  return ['Refund Processing', 'Refund Completed'].includes(request.status) ? 'Track Refund' : 'View Return Status';
+  return ['Refund Initiated', 'Refund Completed'].includes(request.status) ? 'Track Refund' : 'View Return Status';
 }
 
 export interface ReturnWindow {

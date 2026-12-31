@@ -21,7 +21,7 @@ export class AddedToCartComponent {
   );
   protected readonly delivery = inject(DeliveryService);
   protected readonly benefits = [
-    { title: 'Free local delivery', text: 'On eligible nearby orders' },
+    { title: 'Delivery date by pincode', text: 'Shown at checkout for your pincode' },
     { title: 'Secure payment', text: 'Protected checkout' },
     { title: 'Easy returns', text: 'Within 5 days of delivery' },
   ];

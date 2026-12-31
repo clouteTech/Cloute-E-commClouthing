@@ -1,0 +1,86 @@
+<div class="relative">
+  <label class="block text-xs font-semibold" [for]="listId + '-city'">City <span class="text-red-700" aria-hidden="true">*</span></label>
+  <input
+    class="field mt-1"
+    [id]="listId + '-city'"
+    type="text"
+    role="combobox"
+    autocomplete="off"
+    placeholder="Start typing your city"
+    aria-autocomplete="list"
+    [attr.aria-expanded]="open() && cityText().trim().length > 0"
+    [attr.aria-controls]="listId"
+    [attr.aria-activedescendant]="open() && suggestions().length ? listId + '-' + active() : null"
+    [attr.aria-invalid]="!!error('city')"
+    [attr.data-testid]="testPrefix() + 'city'"
+    [formControl]="controls.city"
+    (input)="typedCity($event)"
+    (focus)="open.set(true)"
+    (blur)="blurCity()"
+    (keydown)="keydown($event)"
+  />
+  @if (open() && cityText().trim()) {
+    <ul
+      [id]="listId"
+      role="listbox"
+      aria-label="City suggestions"
+      class="absolute inset-x-0 top-full z-30 mt-1 max-h-64 overflow-y-auto rounded-xl border border-line bg-card py-1 text-sm shadow-lg"
+      [attr.data-testid]="testPrefix() + 'city-list'"
+    >
+      @if (!master()) {
+        <li class="px-3 py-2 text-muted">{{ failed() ? 'Cities could not be loaded.' : 'Loading cities…' }}</li>
+      } @else {
+        @for (city of suggestions(); track city.name + city.state; let i = $index) {
+          <li
+            role="option"
+            [id]="listId + '-' + i"
+            [attr.aria-selected]="i === active()"
+            class="flex cursor-pointer items-baseline justify-between gap-3 px-3 py-2.5"
+            [class.bg-section]="i === active()"
+            [attr.data-testid]="testPrefix() + 'city-option'"
+            (mousedown)="$event.preventDefault()"
+            (mouseenter)="active.set(i)"
+            (click)="choose(city)"
+          >
+            <span class="font-medium">{{ city.name }}</span>
+            <span class="shrink-0 text-xs text-muted">{{ city.state }}</span>
+          </li>
+        } @empty {
+          <li class="px-3 py-2 text-muted" [attr.data-testid]="testPrefix() + 'city-none'">No matching city found. Check the spelling, or enter your pincode first.</li>
+        }
+      }
+    </ul>
+  }
+  @if (error('city'); as message) { <span class="field-error block" [attr.data-testid]="testPrefix() + 'city-error'">{{ message }}</span> }
+</div>
+
+<label class="block text-xs font-semibold">State <span class="text-red-700" aria-hidden="true">*</span>
+  <input
+    class="field mt-1 cursor-not-allowed bg-section/60"
+    type="text"
+    readonly
+    tabindex="-1"
+    placeholder="Filled from the city"
+    autocomplete="off"
+    [attr.aria-invalid]="!!error('state')"
+    [attr.data-testid]="testPrefix() + 'state'"
+    [formControl]="controls.state"
+  />
+  @if (error('state'); as message) { <span class="field-error block" [attr.data-testid]="testPrefix() + 'state-error'">{{ message }}</span> }
+</label>
+
+<label class="block text-xs font-semibold">Pincode <span class="text-red-700" aria-hidden="true">*</span>
+  <input
+    class="field mt-1"
+    type="text"
+    inputmode="numeric"
+    maxlength="6"
+    autocomplete="postal-code"
+    placeholder="6-digit pincode"
+    [attr.aria-invalid]="!!error('pincode')"
+    [attr.data-testid]="testPrefix() + 'pincode'"
+    [formControl]="controls.pincode"
+    (input)="typedPincode($event)"
+  />
+  @if (error('pincode'); as message) { <span class="field-error block" [attr.data-testid]="testPrefix() + 'pincode-error'">{{ message }}</span> }
+</label>

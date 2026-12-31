@@ -2,9 +2,17 @@ export interface DeliveryQuote {
   pincode: string;
   serviceable: boolean;
   message: string;
-  /** Bangalore or Chennai: the master the pincode is listed in. */
-  city?: 'Bangalore' | 'Chennai';
+  /** City of the pincode (Pincode Master); its district when no city is set. */
+  city?: string;
   locationName?: string;
+  /** Warehouse the Pincode Master assigns; customers are not shown it, the order records it. */
+  warehouseId?: string;
+  warehouseName?: string;
+  warehouseCity?: string;
+  /** Demo store: nearby (3 days) or distant (7 days), from config/delivery-zones.ts. */
+  zone?: 'nearby' | 'distant';
+  /** From the Pincode Master, when its file lists post offices. */
+  postOffice?: string;
   district?: string;
   state?: string;
   distanceKm?: number;

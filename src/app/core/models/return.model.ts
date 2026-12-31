@@ -43,10 +43,33 @@ export interface ReturnRequest {
   flow: string[];
   customer?: { id: string; name: string; email: string; mobile: string };
   events?: ReturnEvent[];
+  /** Warehouse the product goes back to: the one that dispatched the order, or the one chosen when booking the courier. */
+  warehouse?: ReturnWarehouse;
+  /** Courier booked for the pickup (Courier Scheduled). */
+  courier?: ReturnCourier;
+  pickedUpAt?: string;
+  /** When the warehouse confirmed it received and checked the product. */
+  receivedAt?: string;
+  refundInitiatedAt?: string;
+  refundCompletedAt?: string;
+}
+
+export interface ReturnWarehouse {
+  id: string;
+  name: string;
+  city: string;
+}
+
+export interface ReturnCourier {
+  partner: string;
+  trackingNumber: string;
+  /** yyyy-mm-dd */
+  pickupDate: string;
+  scheduledAt: string;
 }
 
 export interface AdminReturnDetail extends ReturnRequest {
-  order: { id: string; placedAt: string; payment: string; total: number; address: { name: string; line: string; city: string; state: string; pincode: string; phone: string } };
+  order: { id: string; placedAt: string; payment: string; total: number; address: { name: string; line: string; line2?: string; city: string; state: string; pincode: string; phone: string } };
   eligibilityAtRequest: { deliveredOn: string; deadlineOn: string; withinWindow: boolean };
 }
 
@@ -96,6 +119,9 @@ export interface ReturnSummary {
   refundProcessing: number;
   completed: number;
   exchanges: number;
+  /** Requests per return warehouse, for the warehouse tabs; `none` counts those without one yet. */
+  warehouses?: { id: string; name: string; city: string; active: boolean; total: number; open: number }[];
+  unassigned?: number;
 }
 
 export interface ReturnPage {

@@ -1,0 +1,91 @@
+<app-modal [heading]="existing() ? 'Edit your review' : 'Rate & Review'" (closed)="closed.emit()">
+    <form class="space-y-5" novalidate data-testid="review-form" (submit)="$event.preventDefault(); submit()">
+      <div class="flex items-center gap-3">
+        <img [src]="line().product.image" [alt]="line().product.name" class="size-14 shrink-0 rounded-xl bg-section object-contain" />
+        <div class="min-w-0 text-sm">
+          <p class="font-semibold">{{ line().product.name }}</p>
+          <p class="text-muted">Order #{{ order().id }}@if (line().size) { · Size {{ line().size }} }</p>
+        </div>
+      </div>
+
+      <fieldset>
+        <legend class="text-sm font-semibold">Your rating <span class="text-red-600" aria-hidden="true">*</span></legend>
+        <div class="mt-2 flex items-center gap-1" role="radiogroup" aria-label="Rating" (mouseleave)="hover.set(0)">
+          @for (star of stars; track star) {
+            <button
+              type="button"
+              role="radio"
+              class="rounded p-0.5 text-amber-500 transition hover:scale-110 focus-visible:outline-2 focus-visible:outline-primary"
+              [attr.aria-checked]="rating() === star"
+              [attr.aria-label]="star + (star === 1 ? ' star' : ' stars') + ' – ' + labels[star]"
+              [attr.data-testid]="'review-star-' + star"
+              (mouseenter)="hover.set(star)"
+              (click)="choose(star)"
+            >
+              <svg lucideStar [size]="30" [attr.fill]="star <= (hover() || rating()) ? 'currentColor' : 'none'"></svg>
+            </button>
+          }
+          <span class="ml-2 text-sm font-medium text-muted" aria-live="polite">{{ labels[hover() || rating()] }}</span>
+        </div>
+        @if (error('rating'); as message) { <p class="mt-1 text-xs text-red-600" data-testid="review-rating-error">{{ message }}</p> }
+      </fieldset>
+
+      <div>
+        <label for="review-text" class="text-sm font-semibold">Your review <span class="text-red-600" aria-hidden="true">*</span></label>
+        <textarea
+          id="review-text"
+          rows="4"
+          class="field mt-2 w-full resize-y"
+          [attr.maxlength]="settings.maxTextLength"
+          placeholder="What did you like? How was the fit, fabric and colour?"
+          data-testid="review-text"
+          [value]="text()"
+          (input)="text.set($any($event.target).value)"
+        ></textarea>
+        <p class="mt-1 flex justify-between gap-3 text-xs">
+          <span class="text-red-600" data-testid="review-text-error">{{ error('text') }}</span>
+          <span class="shrink-0 text-muted">{{ text().trim().length }} / {{ settings.maxTextLength }}</span>
+        </p>
+      </div>
+
+      <div>
+        <p class="text-sm font-semibold">Add photos <span class="font-normal text-muted">(optional)</span></p>
+        <p class="text-xs text-muted">Up to {{ settings.maxImages }} photos, {{ settings.imageTypeNames }}, {{ settings.maxImageMb }} MB each.</p>
+        <ul class="mt-2 flex flex-wrap gap-2" data-testid="review-previews">
+          @for (image of keep(); track image.id) {
+            <li class="relative size-20">
+              <img [src]="photoUrl(image.id)" [alt]="image.name" class="size-20 rounded-lg border border-line bg-section object-cover" data-testid="review-preview" />
+              <button type="button" class="absolute -right-2 -top-2 grid size-6 place-items-center rounded-full bg-ink text-white shadow" [attr.aria-label]="'Remove ' + image.name" data-testid="review-remove-photo" (click)="removeKept(image)">
+                <svg lucideX [size]="14"></svg>
+              </button>
+            </li>
+          }
+          @for (photo of added(); track photo.url) {
+            <li class="relative size-20">
+              <img [src]="photo.url" [alt]="photo.file.name" class="size-20 rounded-lg border border-line bg-section object-cover" data-testid="review-preview" />
+              <button type="button" class="absolute -right-2 -top-2 grid size-6 place-items-center rounded-full bg-ink text-white shadow" [attr.aria-label]="'Remove ' + photo.file.name" data-testid="review-remove-photo" (click)="removeNew(photo)">
+                <svg lucideX [size]="14"></svg>
+              </button>
+            </li>
+          }
+          @if (room() > 0) {
+            <li>
+              <label class="grid size-20 cursor-pointer place-items-center rounded-lg border border-dashed border-line text-center text-[11px] text-muted hover:border-primary hover:text-primary">
+                <span class="grid place-items-center gap-1"><svg lucideImagePlus [size]="20"></svg>Add photo</span>
+                <input #files type="file" class="sr-only" multiple [accept]="settings.accept" data-testid="review-photos" (change)="pick(files)" />
+              </label>
+            </li>
+          }
+        </ul>
+        @for (problem of photoErrors(); track problem) { <p class="mt-1 text-xs text-red-600" data-testid="review-photo-error">{{ problem }}</p> }
+        @if (error('images'); as message) { <p class="mt-1 text-xs text-red-600">{{ message }}</p> }
+      </div>
+
+      <div class="flex flex-wrap justify-end gap-3 border-t border-line pt-4">
+        <button type="button" class="btn-light" (click)="closed.emit()">Cancel</button>
+        <button type="submit" class="btn-primary disabled:opacity-60" [disabled]="saving()" data-testid="review-submit">
+          {{ saving() ? 'Saving…' : existing() ? 'Update Review' : 'Submit Review' }}
+        </button>
+      </div>
+    </form>
+</app-modal>

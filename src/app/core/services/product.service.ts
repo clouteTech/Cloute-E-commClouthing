@@ -7,6 +7,7 @@ import { PRODUCT_DETAILS } from '../data/product-details.data';
 import { PRODUCTS } from '../data/products.data';
 import { Category, CategoryEdit, CategoryId } from '../models/category.model';
 import { Product, ProductStatus } from '../models/product.model';
+import { sizeRowsFor } from '../inventory/size-stock';
 
 /** What the API stores and returns for a product: details are flattened onto the product. */
 export interface ProductRecord extends Omit<Product, 'details'> {
@@ -31,8 +32,12 @@ export interface ProductEdit {
   gstRate: number | null;
   /** HSN code; blank uses the category's default. */
   hsn: string;
+  /** Units available. For a product with sizes, the total available of its sizes. */
   stock: number;
+  /** Units sold. For a product with sizes, the total sold of its sizes. */
   sold: number;
+  /** Stock taken in for each size, in the order of `sizes`. Units sold per size are kept by the store, never sent. */
+  sizeStock: { size: string; stockQuantity: number; soldQuantity: number }[];
   /** 1 to 5 stars. */
   rating: number;
   status: ProductStatus;
@@ -229,15 +234,20 @@ export function toEdit(product: Product): ProductEdit {
     trending: product.trending,
     isNew: !!product.isNew,
     sizes: [...(d?.sizes ?? [])],
+    sizeStock: sizeRowsFor(d?.sizes ?? [], product.sizeStock, { stock: product.stock, sold: product.sold }).map(({ size, stockQuantity, soldQuantity }) => ({ size, stockQuantity, soldQuantity })),
     colors: [...(d?.colors ?? [])],
     specs: (d?.specs ?? []).map((s) => ({ ...s })),
     gallery: (d?.gallery ?? [{ src: product.image, label: 'Full look' }]).map((g) => ({ src: g.src, label: g.label })),
   };
 }
 
+/** The sizes a new garment starts with. */
+export const STANDARD_SIZES = ['XS', 'S', 'M', 'L', 'XL', 'XXL'] as const;
+
 /** A blank form for a new product. */
 export const emptyEdit = (): ProductEdit => ({
   name: '', category: 'dresses-gowns', description: '', price: 0, originalPrice: 0, gstRate: null, hsn: '', stock: 10, sold: 0, rating: 4,
   status: 'active', badge: '', type: '',
-  trending: false, isNew: true, sizes: ['XS', 'S', 'M', 'L', 'XL', 'XXL'], colors: [], specs: [], gallery: [],
+  trending: false, isNew: true, sizes: [...STANDARD_SIZES], sizeStock: STANDARD_SIZES.map((size) => ({ size, stockQuantity: 0, soldQuantity: 0 })),
+  colors: [], specs: [], gallery: [],
 });

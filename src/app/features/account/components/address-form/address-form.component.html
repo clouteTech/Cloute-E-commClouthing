@@ -15,24 +15,14 @@
       <input class="field mt-1 font-normal" appMobileInput formControlName="phone" placeholder="10-digit mobile number" autocomplete="tel" [attr.aria-invalid]="showError('phone')" />
       @if (showError('phone')) { <span class="field-error block font-normal">Enter a valid 10-digit Indian mobile number.</span> }
     </label>
-    <label class="block font-semibold">Street address
-      <input class="field mt-1 font-normal" formControlName="line" autocomplete="street-address" [attr.aria-invalid]="showError('line')" />
-      @if (showError('line')) { <span class="field-error block font-normal">Enter the street address.</span> }
+    <label class="block font-semibold">Address Line 1
+      <input class="field mt-1 font-normal" formControlName="line" autocomplete="address-line1" placeholder="House / flat number, building name, street" [attr.aria-invalid]="showError('line')" data-testid="address-line" />
+      @if (showError('line')) { <span class="field-error block font-normal">Address Line 1 is required.</span> }
     </label>
-    <div class="grid gap-4 sm:grid-cols-3">
-      <label class="block font-semibold">City
-        <input class="field mt-1 font-normal" formControlName="city" autocomplete="address-level2" [attr.aria-invalid]="showError('city')" />
-        @if (showError('city')) { <span class="field-error block font-normal">Enter the city.</span> }
-      </label>
-      <label class="block font-semibold">State
-        <input class="field mt-1 font-normal" formControlName="state" autocomplete="address-level1" [attr.aria-invalid]="showError('state')" />
-        @if (showError('state')) { <span class="field-error block font-normal">Enter the state.</span> }
-      </label>
-      <label class="block font-semibold">Postal code
-        <input class="field mt-1 font-normal" inputmode="numeric" formControlName="pincode" autocomplete="postal-code" [attr.aria-invalid]="showError('pincode')" />
-        @if (showError('pincode')) { <span class="field-error block font-normal">Enter a 6-digit postal code.</span> }
-      </label>
-    </div>
+    <label class="block font-semibold">Address Line 2 (optional)
+      <input class="field mt-1 font-normal" formControlName="line2" autocomplete="address-line2" placeholder="Area, locality, landmark" data-testid="address-line2" />
+    </label>
+    <app-address-location class="font-normal" [group]="form" [showAll]="attempted()" testPrefix="address-" />
     <div class="mt-1 flex flex-wrap justify-end gap-3">
       <button type="button" class="btn-light border border-line" (click)="closed.emit()">Cancel</button>
       <button type="submit" class="btn-primary">{{ address() ? 'Save address' : 'Add address' }}</button>

@@ -3,7 +3,8 @@ import { Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { LucideShoppingBag } from '@lucide/angular';
 
-import { CartService } from '../../core/services/cart.service';
+import { CartLine } from '../../core/models/product.model';
+import { CartService, quantityLimit } from '../../core/services/cart.service';
 import { ToastService } from '../../core/services/toast.service';
 import { DeliveryService } from '../../core/services/delivery.service';
 import { PincodeCheckComponent } from '../../shared/components/pincode-check/pincode-check.component';
@@ -26,6 +27,11 @@ import { QuantitySelectorComponent } from '../../shared/components/quantity-sele
   templateUrl: './shopping-bag.component.html',
 })
 export class ShoppingBagComponent {
+  /** The quantity buttons stop at what is left in the line's size (at least the current quantity, so it can be lowered). */
+  protected maxFor(line: CartLine): number {
+    return Math.max(1, quantityLimit(line.product, line.size));
+  }
+
   protected readonly cart = inject(CartService);
   private readonly toast = inject(ToastService);
 

@@ -13,6 +13,8 @@ export interface ReturnQuery {
   from: string;
   to: string;
   page: number;
+  /** A warehouse id, 'none' for requests without one yet, or '' for all. */
+  warehouse: string;
 }
 
 const POLL_MS = 30_000;
@@ -63,8 +65,14 @@ export class AdminReturnsStore {
 
   list(query: ReturnQuery): Promise<ReturnPage> {
     let params = new HttpParams().set('page', query.page).set('pageSize', 10);
-    for (const key of ['q', 'type', 'status', 'from', 'to'] as const) if (query[key]) params = params.set(key, query[key]);
+    for (const key of ['q', 'type', 'status', 'from', 'to', 'warehouse'] as const) if (query[key]) params = params.set(key, query[key]);
     return firstValueFrom(this.http.get<ReturnPage>('/api/admin/returns', { params }));
+  }
+
+  /** Summary counts for one warehouse ('' for all), for the cards of the Return & Refund Management page. */
+  summaryFor(warehouse: string): Promise<ReturnSummary> {
+    const params = warehouse ? new HttpParams().set('warehouse', warehouse) : undefined;
+    return firstValueFrom(this.http.get<ReturnSummary>('/api/admin/returns/summary', { params }));
   }
 
   detail(id: string): Promise<AdminReturnDetail> {
@@ -72,7 +80,7 @@ export class AdminReturnsStore {
   }
 
   /** The updated request, or null (error already shown) if the server refused the change. */
-  async act(id: string, action: 'approve' | 'reject' | 'status', body: Record<string, string>): Promise<AdminReturnDetail | null> {
+  async act(id: string, action: 'approve' | 'reject' | 'status', body: Record<string, string | boolean>): Promise<AdminReturnDetail | null> {
     try {
       await firstValueFrom(this.http.post(`/api/admin/returns/${id}/${action}`, body));
       const fresh = await this.detail(id);

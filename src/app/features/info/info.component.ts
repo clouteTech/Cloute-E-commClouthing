@@ -1,5 +1,8 @@
 import { Component, computed, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { DELIVERY_ZONES } from '../../core/config/delivery-zones';
+
+const { nearby, distant } = DELIVERY_ZONES;
 
 type Topic = 'help' | 'returns' | 'shipping' | 'privacy' | 'terms';
 
@@ -23,9 +26,9 @@ const CONTENT: Record<Topic, { title: string; items: { heading: string; text: st
   shipping: {
     title: 'Shipping Policy',
     items: [
-      { heading: 'Delivery charges', text: 'Charges depend on the distance to your pincode, from ₹40 nearby to ₹230 for the longest distances. Check your pincode on any product page.' },
-      { heading: 'Free shipping', text: 'Orders of ₹500 or more are delivered free within about 150 km of our warehouse.' },
-      { heading: 'Delivery time', text: 'From 1 to 7 days, depending on distance. Some locations are not serviced yet.' },
+      { heading: 'Delivery charges', text: `₹${nearby.charge} per order to ${nearby.label}, ₹${distant.charge} per order to other locations. There is no free delivery. The charge is shown in your bag and at checkout once you enter your pincode.` },
+      { heading: 'Delivery time', text: 'Orders are dispatched from our Bangalore and Chennai warehouses. The delivery time depends on your pincode: check it on any product page, and the expected delivery date is shown at checkout.' },
+      { heading: 'Pincodes we deliver to', text: 'We deliver to the pincodes our warehouses serve. If your pincode is not serviceable yet, delivery is not available there.' },
     ],
   },
   terms: {

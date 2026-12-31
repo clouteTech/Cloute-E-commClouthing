@@ -10,6 +10,8 @@ import { LucideX } from '@lucide/angular';
 })
 export class ModalComponent {
   readonly heading = input.required<string>();
+  /** 'wide' uses most of a large screen, for detailed records; the default suits short forms. */
+  readonly size = input<'default' | 'wide'>('default');
   readonly closed = output<void>();
   private readonly panel = viewChild.required<ElementRef<HTMLElement>>('panel');
 

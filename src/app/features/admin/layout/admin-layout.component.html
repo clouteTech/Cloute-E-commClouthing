@@ -33,7 +33,7 @@
         }
       </a>
     }
-    <!-- Masters: main menu with Bangalore Master and Chennai Master underneath. -->
+    <!-- Masters: Warehouse Master, the Bangalore and Chennai warehouses' pincodes, and Pincode Master. -->
     @if (showMasters()) {
     <div data-testid="masters-menu">
       <button
@@ -52,10 +52,12 @@
       </button>
       @if (mastersOpen()) {
         <div id="masters-sub" class="mt-1 flex flex-col gap-1 lg:ml-4 lg:border-l lg:border-current/20 lg:pl-2">
-          @for (child of masters.children; track child.path) {
+          @for (child of masters.children; track child.label) {
             <a
               class="flex items-center gap-3 rounded-lg px-3 py-2 text-[13px] font-medium transition hover:bg-current/10 md:justify-center lg:justify-start"
               [routerLink]="child.path"
+              [queryParams]="child.query"
+              [routerLinkActiveOptions]="exactMatch"
               routerLinkActive="!bg-pill !text-on-pill font-semibold"
               ariaCurrentWhenActive="page"
               [title]="child.label"

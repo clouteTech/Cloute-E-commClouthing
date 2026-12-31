@@ -1,6 +1,6 @@
 import { DOCUMENT, Injectable, computed, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
-import { AuthSession, AuthUser, Credentials, Registration } from '../models/auth.model';
+import { AuthError, AuthSession, AuthUser, Credentials, Registration } from '../models/auth.model';
 import { readStorage, removeStorage, writeStorage } from '../utils/storage';
 import { USERS_KEY } from '../accounts/account.store';
 import { AuthApiService } from './auth-api.service';
@@ -66,13 +66,29 @@ export class AuthService {
     this.start(await this.api.register(registration));
   }
 
-  /** Clears every stored trace of the user, ends the server session and returns to the login page. */
+  /**
+   * Call only after the OTP for this number was verified. Signs in the account that has the number; when there is none,
+   * creates a customer account for it (with this name, which may be empty until the profile is completed) and signs in.
+   * Never creates a second account for a registered number. Returns which of the two happened.
+   */
+  async signInWithVerifiedMobile(mobile: string, name = ''): Promise<'signed-in' | 'created'> {
+    try {
+      await this.loginWithMobile(mobile);
+      return 'signed-in';
+    } catch (error) {
+      if (!(error instanceof AuthError) || error.code !== 'NOT_FOUND') throw error;
+    }
+    await this.register({ name: name.trim(), mobile, email: '', password: '' });
+    return 'created';
+  }
+
+  /** Clears every stored trace of the user and ends the server session. A customer goes to the Home page, an admin to the admin login. */
   async logout(message = 'You have been logged out.'): Promise<void> {
     const token = this.token();
     this.clear();
     if (token) await this.api.logout(token).catch(() => undefined);
     this.toast.info(message);
-    await this.router.navigateByUrl(this.router.url.startsWith('/admin') ? '/admin/login' : '/login');
+    await this.router.navigateByUrl(this.router.url.startsWith('/admin') ? '/admin/login' : '/');
   }
 
   /** Re-reads storage, so a change made in another tab applies here. Returns whether a user is signed in. */

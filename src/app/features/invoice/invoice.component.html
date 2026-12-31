@@ -169,7 +169,7 @@
               }
               <div class="flex justify-between border-t border-gray-200 py-1 font-semibold"><dt>Total GST</dt><dd class="tabular-nums" data-testid="total-gst">{{ money(t.totalTax) }}</dd></div>
             }
-            <div class="flex justify-between py-1"><dt>Delivery Charges</dt><dd class="tabular-nums" data-testid="total-delivery">{{ t.shipping ? money(t.shipping) : 'FREE' }}</dd></div>
+            <div class="flex justify-between py-1"><dt>Delivery Charges</dt><dd class="tabular-nums" data-testid="total-delivery">{{ money(t.shipping) }}</dd></div>
             <div class="mt-1 flex justify-between bg-[#00565f]/10 px-2 py-2 text-base font-bold text-[#00565f] [print-color-adjust:exact]">
               <dt>Grand Total</dt><dd class="tabular-nums" data-testid="invoice-total">{{ money(t.grandTotal) }}</dd>
             </div>

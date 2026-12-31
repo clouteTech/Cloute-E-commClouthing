@@ -1,6 +1,7 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
+import { SITE } from '../../../core/config/site.config';
 import { POLICY_LINKS, QUICK_LINKS, SHOP_LINKS } from '../../../core/data/navigation.data';
 import { ProductService } from '../../../core/services/product.service';
 import { ToastService } from '../../../core/services/toast.service';
@@ -24,6 +25,7 @@ export class FooterComponent {
     ...this.catalogue.categories().map((c) => ({ label: c.navLabel, path: `/collections/${c.id}` })),
   ]);
   protected readonly policyLinks = POLICY_LINKS;
+  protected readonly site = SITE;
   protected readonly socials = [
     { name: 'Facebook', icon: 'facebook', url: 'https://www.facebook.com' },
     { name: 'Instagram', icon: 'instagram', url: 'https://www.instagram.com' },

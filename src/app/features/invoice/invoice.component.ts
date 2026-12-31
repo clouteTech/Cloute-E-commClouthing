@@ -37,7 +37,7 @@ export class InvoiceComponent {
   });
   protected readonly companyContact = computed(() => {
     const c = this.invoice()?.company;
-    return c ? [c.email, c.phone].filter(Boolean).join(' | ') : '';
+    return c ? [c.website, c.email, c.phone].filter(Boolean).join(' | ') : '';
   });
   protected readonly downloading = signal(false);
   protected readonly money = formatInr;

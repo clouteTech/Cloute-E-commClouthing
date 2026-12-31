@@ -3,7 +3,7 @@
   <address class="mt-4 text-sm not-italic">
     <p class="font-semibold">{{ address().name }}</p>
     <p class="mt-1 text-muted">
-      {{ address().line }}<br />{{ address().city }}, {{ address().state }} {{ address().pincode }}<br />{{ address().phone }}
+      {{ address().line }}<br />@if (address().line2) { {{ address().line2 }}<br />}{{ address().city }}, {{ address().state }} {{ address().pincode }}<br />{{ address().phone }}
       @if (address().email) { <br /><span class="break-all">{{ address().email }}</span> }
     </p>
   </address>

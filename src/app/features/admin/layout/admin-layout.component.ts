@@ -4,7 +4,7 @@ import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import {
   LucideChartColumn, LucideClipboardList, LucideCreditCard, LucideDynamicIcon, LucideLayoutDashboard, LucideLayoutGrid,
-  LucideBuilding2, LucideChevronDown, LucideHouse, LucideLogOut, LucideMapPin, LucidePackage, LucideSlidersHorizontal, LucideUndo2, LucideUsers, LucideUsersRound,
+  LucideBuilding2, LucideChevronDown, LucideHouse, LucideLogOut, LucideMapPin, LucideMapPinned, LucidePackage, LucideSlidersHorizontal, LucideUndo2, LucideUsers, LucideUsersRound,
 } from '@lucide/angular';
 import { filter, map } from 'rxjs';
 import { AuthService } from '../../../core/services/auth.service';
@@ -47,12 +47,16 @@ export class AdminLayoutComponent {
   protected readonly showMasters = computed(() => this.permissions.can('settings:view'));
 
   /** The Masters menu: a main item with two pages under it. */
+  /** Each sub-item is active only on its own page and warehouse filter. */
+  protected readonly exactMatch = { paths: 'exact', queryParams: 'exact', fragment: 'ignored', matrixParams: 'ignored' } as const;
   protected readonly masters = {
     label: 'Masters',
     icon: LucideMapPin,
     children: [
-      { path: '/admin/masters/bangalore', label: 'Bangalore Master', icon: LucideBuilding2 },
-      { path: '/admin/masters/chennai', label: 'Chennai Master', icon: LucideBuilding2 },
+      { path: '/admin/masters/warehouses', label: 'Warehouse Master', icon: LucideBuilding2, query: null },
+      { path: '/admin/masters/pincodes', label: 'Bangalore Warehouse', icon: LucideMapPinned, query: { warehouse: 'WH-BLR' } },
+      { path: '/admin/masters/pincodes', label: 'Chennai Warehouse', icon: LucideMapPinned, query: { warehouse: 'WH-CHN' } },
+      { path: '/admin/masters/pincodes', label: 'Pincode Master', icon: LucideMapPinned, query: null },
     ],
   };
   /** Closed by hand; always open while one of its pages is showing. */

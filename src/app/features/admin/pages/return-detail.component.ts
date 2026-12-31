@@ -5,9 +5,9 @@ import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { AdminReturnDetail } from '../../../core/models/return.model';
 import { errorMessage } from '../../../core/utils/http-error';
-import { isRejected, returnBadge } from '../../../core/utils/return-status';
+import { courierStatus, isRejected, refundStatus, returnBadge } from '../../../core/utils/return-status';
 import { ReturnTimelineComponent } from '../../returns/return-timeline.component';
-import { ReturnAction, ReturnActionDialogComponent } from '../components/return-action-dialog.component';
+import { ReturnAction, ReturnActionDialogComponent, actionLabel } from '../components/return-action-dialog.component';
 import { AdminReturnsStore } from '../data/admin-returns.store';
 
 /** /admin/returns/:id — everything about one request, its history, and the actions available at its current stage. */
@@ -78,19 +78,32 @@ import { AdminReturnsStore } from '../data/admin-returns.store';
               <div><dt class="text-xs text-muted">Return deadline</dt><dd>{{ r.deadlineOn | date: 'd MMM y' }}</dd></div>
               <div><dt class="text-xs text-muted">Return eligibility</dt>
                 <dd class="font-semibold" [class]="r.eligibilityAtRequest.withinWindow ? 'text-green-700' : 'text-red-700'">{{ r.eligibilityAtRequest.withinWindow ? 'Requested within the 5-day window' : 'Requested after the window' }}</dd></div>
-              <div class="sm:col-span-2"><dt class="text-xs text-muted">Delivery address</dt><dd>{{ r.order.address.name }}, {{ r.order.address.line }}, {{ r.order.address.city }}, {{ r.order.address.state }} {{ r.order.address.pincode }} · {{ r.order.address.phone }}</dd></div>
+              <div class="sm:col-span-2"><dt class="text-xs text-muted">Delivery address</dt><dd>{{ r.order.address.name }}, {{ r.order.address.line }}, @if (r.order.address.line2) { {{ r.order.address.line2 }}, }{{ r.order.address.city }}, {{ r.order.address.state }} {{ r.order.address.pincode }} · {{ r.order.address.phone }}</dd></div>
             </dl>
           </section>
         </div>
 
         <div class="grid content-start gap-4">
+          <section class="admin-card" data-testid="return-logistics">
+            <h2 class="admin-card-title mb-3">Courier &amp; warehouse</h2>
+            <dl class="grid gap-y-3 text-sm">
+              <div><dt class="text-xs text-muted">Return warehouse</dt><dd class="font-semibold" data-testid="detail-return-warehouse">{{ r.warehouse ? r.warehouse.name + ' (' + r.warehouse.city + ')' : 'Chosen when the courier is scheduled' }}</dd></div>
+              <div><dt class="text-xs text-muted">Courier</dt>
+                <dd class="font-semibold" data-testid="detail-courier">@if (r.courier; as c) { {{ c.partner }} · AWB {{ c.trackingNumber }}<span class="block text-xs font-normal text-muted">Pickup {{ c.pickupDate | date: 'EEE, d MMM y' }} · booked {{ c.scheduledAt | date: 'd MMM, h:mm a' }}</span> } @else { Not booked yet }</dd></div>
+              <div><dt class="text-xs text-muted">Courier status</dt><dd class="font-semibold">{{ courierText(r) }}@if (r.pickedUpAt) { <span class="block text-xs font-normal text-muted">Picked up {{ r.pickedUpAt | date: 'd MMM y, h:mm a' }}</span> }@if (r.receivedAt) { <span class="block text-xs font-normal text-muted">Received {{ r.receivedAt | date: 'd MMM y, h:mm a' }}</span> }</dd></div>
+              @if (r.type === 'return') {
+                <div><dt class="text-xs text-muted">Refund status</dt><dd class="font-semibold" data-testid="detail-refund">{{ refundText(r) }}@if (r.refundInitiatedAt) { <span class="block text-xs font-normal text-muted">Initiated {{ r.refundInitiatedAt | date: 'd MMM y, h:mm a' }}</span> }@if (r.refundCompletedAt) { <span class="block text-xs font-normal text-muted">Completed {{ r.refundCompletedAt | date: 'd MMM y, h:mm a' }}</span> }</dd></div>
+              }
+            </dl>
+          </section>
+
           <section class="admin-card">
             <h2 class="admin-card-title mb-3">Actions</h2>
             @if (r.nextStatuses.length && access.can('returns:edit')) {
               <div class="flex flex-wrap gap-2">
                 @for (s of r.nextStatuses; track s) {
                   @if (allowed(s)) {
-                  <button type="button" class="btn rounded-lg px-4 py-2 text-[13px] text-white" [class]="rejects(s) ? 'bg-red-700 hover:bg-red-800' : 'bg-primary hover:bg-secondary'" (click)="ask(s)">{{ label(r, s) }}</button>
+                  <button type="button" class="btn rounded-lg px-4 py-2 text-[13px] text-white" [class]="rejects(s) ? 'bg-red-700 hover:bg-red-800' : 'bg-primary hover:bg-secondary'" (click)="ask(s)" [attr.data-testid]="'act-' + s">{{ label(r, s) }}</button>
                   }
                 }
               </div>
@@ -103,7 +116,7 @@ import { AdminReturnsStore } from '../data/admin-returns.store';
                   <button type="button" class="btn-cancel" [disabled]="!picked()" (click)="ask(picked())">Update</button>
                 </span>
               </label>
-              <p class="mt-3 text-xs text-muted">Each change is recorded with your name and the time, and the customer is notified. Steps cannot be skipped.</p>
+              <p class="mt-3 text-xs text-muted">Each change is recorded with your name and the time, and the customer is notified. Steps cannot be skipped: a refund can only be initiated after the product is received at the warehouse.</p>
             } @else {
               <p class="text-sm text-muted">{{ r.nextStatuses.length ? 'Your role cannot change this request.' : 'This request is closed (' + r.status + '). No further actions are available.' }}</p>
             }
@@ -122,7 +135,7 @@ import { AdminReturnsStore } from '../data/admin-returns.store';
         </div>
       </div>
 
-      @if (acting(); as action) { <app-return-action-dialog [request]="r" [action]="action" (closed)="acting.set(null)" (done)="data.set($event)" /> }
+      @if (acting(); as action) { <app-return-action-dialog [request]="r" [action]="action" [warehouses]="choices()" (closed)="acting.set(null)" (done)="data.set($event)" /> }
     } @else {
       <p class="admin-card text-center text-muted">Loading…</p>
     }
@@ -137,6 +150,9 @@ export class AdminReturnDetailComponent {
   }
   private readonly store = inject(AdminReturnsStore);
   readonly id = input.required<string>();
+  protected readonly choices = computed(() => (this.store.summary().warehouses ?? []).map((w) => ({ id: w.id, name: w.name, active: w.active })));
+  protected readonly courierText = courierStatus;
+  protected readonly refundText = refundStatus;
 
   protected readonly data = signal<AdminReturnDetail | null>(null);
   protected readonly failure = signal('');
@@ -172,9 +188,7 @@ export class AdminReturnDetailComponent {
     if (status === 'Return Approved') return 'Approve Return';
     if (status === 'Exchange Approved') return 'Approve Exchange';
     if (isRejected(status)) return r.type === 'exchange' ? 'Reject Exchange' : 'Reject Return';
-    if (status === 'Refund Processing') return 'Approve Refund';
-    if (status === 'Refund Completed') return 'Process Refund (mark paid)';
-    return `Mark as ${status}`;
+    return actionLabel(r, status);
   }
 
   protected ask(status: string): void {

@@ -169,7 +169,7 @@ function paymentOf(order: Order, status: DeliveryStatus): OrderPayment {
                 <td class="whitespace-nowrap">{{ row.order.placedAt | date: 'dd MMM yyyy' }}<span class="block text-[11px] text-muted">{{ row.order.placedAt | date: 'h:mm a' }}</span></td>
                 <td class="max-w-[140px] truncate" [title]="row.product">{{ row.product }}</td>
                 <td class="text-right">{{ row.quantity }}</td>
-                <td class="max-w-[180px] text-[12px]" data-testid="row-address" [title]="row.address"><span class="line-clamp-2">{{ row.address }}</span></td>
+                <td class="max-w-[180px] text-[12px]" data-testid="row-address" [title]="row.address"><span class="line-clamp-2">{{ row.address }}</span>@if (row.order.delivery?.warehouseName; as wh) { <span class="mt-0.5 block text-[11px] text-muted" data-testid="row-warehouse">From {{ wh }}</span> }</td>
                 <td class="text-right">{{ row.order.summary.total | rupees }}</td>
                 <td><span class="inline-block whitespace-nowrap rounded-md px-2 py-1 text-xs font-semibold" [class]="paymentBadges[row.payment]">{{ row.payment }}</span></td>
                 <td class="whitespace-nowrap">
@@ -394,7 +394,7 @@ export class AdminOrdersComponent {
         /** The account holder; older orders only have the delivery name. */
         customer: order.customer?.name || order.address.name,
         email: order.customer?.email || order.address.email || '',
-        address: [order.address.line, order.address.city, `${order.address.state} ${order.address.pincode}`.trim()].filter(Boolean).join(', '),
+        address: [order.address.line, order.address.line2, order.address.city, `${order.address.state} ${order.address.pincode}`.trim()].filter(Boolean).join(', '),
         sample: isSampleOrder(order.id),
       };
     });

@@ -7,13 +7,13 @@ import { signal } from '@angular/core';
 import { readStorage, writeStorage } from '../utils/storage';
 
 /** The way to the customer's door, in order. Track Order shows them as a progress line. */
-export const DELIVERY_STAGES = ['Pending', 'Confirmed', 'Processing', 'Shipped', 'Delivered'] as const;
+export const DELIVERY_STAGES = ['Order Placed', 'Processing', 'Courier Placed', 'Delivered'] as const;
 export type DeliveryStage = (typeof DELIVERY_STAGES)[number];
 export type DeliveryStatus = DeliveryStage | 'Cancelled';
-/** The six statuses of Order Management. */
+/** The five statuses of Order Management: the four stages and Cancelled. */
 export const DELIVERY_STATUSES: readonly DeliveryStatus[] = [...DELIVERY_STAGES, 'Cancelled'];
 /** The statuses Order Management can apply to many orders at once. */
-export const BULK_STATUSES = ['Confirmed', 'Processing', 'Shipped'] as const satisfies readonly DeliveryStage[];
+export const BULK_STATUSES = ['Processing', 'Courier Placed'] as const satisfies readonly DeliveryStage[];
 
 export const CANCEL_REASONS = [
   'Customer requested cancellation',
@@ -59,11 +59,17 @@ function isRecord(value: unknown): value is DeliveryRecord {
   );
 }
 
-/** Statuses saved by earlier versions, as the closest of today's six. */
+/**
+ * Statuses saved by earlier versions, as the closest of today's stages. Pending was the order just received;
+ * Confirmed and Packed meant the warehouse had started on it; Shipped and Out for Delivery meant a courier had it.
+ * Return statuses are kept on the return request itself, so the delivery shows Delivered.
+ */
 const RENAMED: Record<string, DeliveryStatus> = {
-  'Order Placed': 'Pending',
+  Pending: 'Order Placed',
+  Confirmed: 'Processing',
   Packed: 'Processing',
-  'Out for Delivery': 'Shipped',
+  Shipped: 'Courier Placed',
+  'Out for Delivery': 'Courier Placed',
   'Return Requested': 'Delivered',
   Returned: 'Delivered',
   Refunded: 'Delivered',
@@ -111,7 +117,7 @@ export function nextStage(status: DeliveryStatus): DeliveryStage | null {
 }
 
 /**
- * Business rules: an order moves forward, never back, and may skip stages (Pending straight to Shipped).
+ * Business rules: an order moves forward, never back, and may skip stages (Order Placed straight to Courier Placed).
  * It can be cancelled until it is delivered. Delivered and Cancelled are final.
  * Returns why a change is not allowed, or null when it is.
  */
@@ -154,8 +160,8 @@ export function forgetDeliveries(orderIds: Iterable<string>): void {
   writeStorage(KEY, next);
 }
 
-/** Starts tracking a new order at Pending. */
+/** Starts tracking a new order at Order Placed. */
 export function startDelivery(orderId: string, placedAt: string, by = 'Customer'): void {
   if (records()[orderId]) return;
-  saveDeliveries({ [orderId]: { status: 'Pending', updatedAt: placedAt, history: [{ status: 'Pending', at: placedAt, by }] } });
+  saveDeliveries({ [orderId]: { status: 'Order Placed', updatedAt: placedAt, history: [{ status: 'Order Placed', at: placedAt, by }] } });
 }

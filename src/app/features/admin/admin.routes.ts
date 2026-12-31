@@ -4,15 +4,25 @@ import { AdminLayoutComponent } from './layout/admin-layout.component';
 
 const page = (title: string) => `${title} | CLOUTE Admin`;
 
-/** List, add, view and edit pages of one delivery master (Masters menu). The city is passed to the pages as route data. */
-const masterRoutes = (city: 'bangalore' | 'chennai', title: string): Routes => {
-  const list = () => import('./pages/master-list.component').then((m) => m.MasterListComponent);
-  const form = () => import('./pages/master-form.component').then((m) => m.MasterFormComponent);
+/** Masters menu: Warehouse Master and the centralised Pincode Master, each with list, add, view and edit pages. */
+const masterRoutes = (): Routes => {
+  const warehouses = () => import('./pages/warehouse-list.component').then((m) => m.WarehouseListComponent);
+  const warehouse = () => import('./pages/warehouse-form.component').then((m) => m.WarehouseFormComponent);
+  const pincodes = () => import('./pages/pincode-list.component').then((m) => m.PincodeListComponent);
+  const pincode = () => import('./pages/pincode-form.component').then((m) => m.PincodeFormComponent);
   return [
-    { path: `masters/${city}`, title: page(title), data: { city }, loadComponent: list },
-    { path: `masters/${city}/new`, title: page(`Add ${title} Pincode`), data: { city, mode: 'new' }, loadComponent: form },
-    { path: `masters/${city}/:id`, title: page(`View ${title} Pincode`), data: { city, mode: 'view' }, loadComponent: form },
-    { path: `masters/${city}/:id/edit`, title: page(`Edit ${title} Pincode`), data: { city, mode: 'edit' }, loadComponent: form },
+    { path: 'masters/warehouses', title: page('Warehouse Master'), loadComponent: warehouses },
+    { path: 'masters/warehouses/new', title: page('Add Warehouse'), data: { mode: 'new' }, loadComponent: warehouse },
+    { path: 'masters/warehouses/:id', title: page('View Warehouse'), data: { mode: 'view' }, loadComponent: warehouse },
+    { path: 'masters/warehouses/:id/edit', title: page('Edit Warehouse'), data: { mode: 'edit' }, loadComponent: warehouse },
+    { path: 'masters/pincodes', title: page('Pincode Master'), loadComponent: pincodes },
+    { path: 'masters/pincodes/new', title: page('Add Pincode'), data: { mode: 'new' }, loadComponent: pincode },
+    { path: 'masters/pincodes/:code', title: page('View Pincode'), data: { mode: 'view' }, loadComponent: pincode },
+    { path: 'masters/pincodes/:code/edit', title: page('Edit Pincode'), data: { mode: 'edit' }, loadComponent: pincode },
+    // The old city masters are now one Pincode Master; old links open it filtered by that city's warehouse.
+    { path: 'masters/bangalore', redirectTo: () => '/admin/masters/pincodes?warehouse=WH-BLR' },
+    { path: 'masters/chennai', redirectTo: () => '/admin/masters/pincodes?warehouse=WH-CHN' },
+    { path: 'masters/:old/:rest', redirectTo: '/admin/masters/pincodes' },
   ];
 };
 
@@ -45,8 +55,7 @@ export const ADMIN_ROUTES: Routes = [
       { path: 'products/new', title: page('Add Product'), data: { mode: 'new' }, loadComponent: () => import('./pages/product-form.component').then((m) => m.ProductFormComponent) },
       { path: 'products/:id', title: page('View Product'), data: { mode: 'view' }, loadComponent: () => import('./pages/product-form.component').then((m) => m.ProductFormComponent) },
       { path: 'products/:id/edit', title: page('Edit Product'), data: { mode: 'edit' }, loadComponent: () => import('./pages/product-form.component').then((m) => m.ProductFormComponent) },
-      ...masterRoutes('bangalore', 'Bangalore Master'),
-      ...masterRoutes('chennai', 'Chennai Master'),
+      ...masterRoutes(),
       { path: 'customers', title: page('Customers'), loadComponent: () => import('./pages/customers.component').then((m) => m.CustomersComponent) },
       { path: 'users', title: page('User Management'), loadComponent: () => import('./pages/users.component').then((m) => m.UsersComponent) },
       { path: 'users/new', title: page('Add New User'), loadComponent: () => import('./pages/user-form.component').then((m) => m.UserFormComponent) },

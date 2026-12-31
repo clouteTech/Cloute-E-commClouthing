@@ -68,10 +68,12 @@ export class RegisterComponent {
     return normalizeMobile(this.mobileForm.getRawValue().mobile);
   }
 
-  protected otpVerified(): void {
+  /** The account is created as soon as the OTP is verified; the button on the verified step is only a retry. */
+  protected otpVerified(): Promise<void> {
     this.verifiedMobile.set(normalizeMobile(this.mobileForm.getRawValue().mobile));
     this.step.set('verified');
     this.toast.success('Mobile number verified');
+    return this.createWithMobile();
   }
 
   protected changeNumber(): void {
@@ -79,9 +81,25 @@ export class RegisterComponent {
     this.step.set('details');
   }
 
-  protected createWithMobile(): Promise<void> {
-    if (!this.verifiedMobile()) return Promise.resolve();
-    return this.create({ name: this.mobileForm.getRawValue().name, mobile: this.verifiedMobile(), email: '', password: '' });
+  /** A number that already has an account signs in to it: no second account is made. */
+  protected async createWithMobile(): Promise<void> {
+    const mobile = this.verifiedMobile();
+    if (!mobile || this.busy()) return;
+    this.busy.set(true);
+    this.error.set('');
+    try {
+      const result = await this.auth.signInWithVerifiedMobile(mobile, this.mobileForm.getRawValue().name);
+      this.toast.success(
+        result === 'created'
+          ? `Your Cloute account has been created. Welcome, ${this.auth.firstName()}`
+          : `This number already has an account. Welcome back, ${this.auth.firstName() || 'there'}`,
+      );
+      await this.router.navigateByUrl('/', { replaceUrl: true });
+    } catch (e) {
+      this.error.set(e instanceof AuthError ? e.message : 'Could not create the account. Please try again.');
+    } finally {
+      this.busy.set(false);
+    }
   }
 
   protected async createWithEmail(): Promise<void> {

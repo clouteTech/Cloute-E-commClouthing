@@ -6,6 +6,15 @@
         <img src="/assets/images/logo/cloute-technologies.svg" alt="Cloute Technologies Pvt Ltd" width="233" height="44" class="footer-logo-dark h-10 w-auto sm:h-12" />
       </a>
       <p class="mt-3 max-w-xs text-sm opacity-80">Women's fashion &amp; jewellery, thoughtfully chosen. Elegance begins with you.</p>
+      <ul class="mt-4 space-y-1.5 text-sm" aria-label="Customer support" data-testid="footer-support">
+        <li><span class="opacity-70">Website:&nbsp;</span><a [href]="site.url" class="font-semibold hover:underline" data-testid="footer-website">{{ site.domain }}</a></li>
+        @if (site.supportEmail) {
+          <li><span class="opacity-70">Support:&nbsp;</span><a [href]="'mailto:' + site.supportEmail" class="font-semibold hover:underline" data-testid="footer-email">{{ site.supportEmail }}</a></li>
+        }
+        @if (site.supportPhone) {
+          <li><span class="opacity-70">Call us:&nbsp;</span><a [href]="'tel:' + site.supportPhoneHref" class="font-semibold hover:underline" data-testid="footer-phone">{{ site.supportPhone }}</a></li>
+        }
+      </ul>
     </div>
 
     <nav aria-label="Quick links">
@@ -58,6 +67,6 @@
     </div>
   </div>
   <div class="bg-deep text-white">
-    <p class="container-page py-8 text-center text-sm text-white/85">© 2026 CLOUTE. All rights reserved.</p>
+    <p class="container-page py-8 text-center text-sm text-white/85">© 2026 CLOUTE · {{ site.domain }}. All rights reserved.</p>
   </div>
 </footer>

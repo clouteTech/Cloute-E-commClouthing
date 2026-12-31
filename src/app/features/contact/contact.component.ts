@@ -1,15 +1,18 @@
 import { Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { RouterLink } from '@angular/router';
+import { SITE } from '../../core/config/site.config';
 import { ToastService } from '../../core/services/toast.service';
 import { EMAIL_PATTERN } from '../../core/utils/validators';
 
 @Component({
   selector: 'app-contact',
-  imports: [ReactiveFormsModule],
+  imports: [ReactiveFormsModule, RouterLink],
   templateUrl: './contact.component.html',
 })
 export class ContactComponent {
   private readonly toast = inject(ToastService);
+  protected readonly site = SITE;
 
   protected readonly form = inject(FormBuilder).nonNullable.group({
     name: ['', Validators.required],

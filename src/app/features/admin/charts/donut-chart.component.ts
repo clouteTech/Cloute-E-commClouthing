@@ -6,7 +6,7 @@ import { count, pointIn } from './chart.utils';
 
 export const STATUS_COLORS: Record<OrderBucket, string> = {
   Delivered: 'var(--chart-bar)',
-  Shipped: '#46a3b4',
+  'Courier Placed': '#46a3b4',
   Processing: '#e9a93d',
   Cancelled: '#93a7bd',
 };

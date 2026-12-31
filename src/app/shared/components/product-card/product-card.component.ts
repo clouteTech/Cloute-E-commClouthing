@@ -4,6 +4,7 @@ import { Router, RouterLink } from '@angular/router';
 import { LucideEye, LucideHeart, LucideShoppingBag, LucideStar } from '@lucide/angular';
 import { Product, discountPercent, isAvailable } from '../../../core/models/product.model';
 import { CartService } from '../../../core/services/cart.service';
+import { ReviewService } from '../../../core/services/review.service';
 import { WishlistService } from '../../../core/services/wishlist.service';
 import { QuickViewComponent } from '../quick-view/quick-view.component';
 
@@ -24,8 +25,11 @@ export class ProductCardComponent {
   protected readonly saved = computed(() => this.wishlist.has(this.product().id));
   protected readonly discount = computed(() => discountPercent(this.product()));
   protected readonly soldOut = computed(() => !isAvailable(this.product()));
+  private readonly reviewStore = inject(ReviewService);
+  /** Catalogue rating with verified customer reviews counted in, as on the product page. */
+  protected readonly score = computed(() => this.reviewStore.ratingOf(this.product()));
   protected readonly reviewLabel = computed(() => {
-    const count = this.product().reviews;
+    const count = this.score().count;
     return count >= 1000 ? `${(count / 1000).toFixed(1)}k` : `${count}`;
   });
 

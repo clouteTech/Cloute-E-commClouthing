@@ -21,7 +21,10 @@ export interface Address {
   id: string;
   name: string;
   label: string;
+  /** Address Line 1: house or flat number, building and street. */
   line: string;
+  /** Address Line 2 (optional): area, locality, landmark. Older addresses have none. */
+  line2?: string;
   city: string;
   state: string;
   pincode: string;
@@ -69,9 +72,31 @@ export interface Order {
   /** Courier details. Not captured at checkout yet: filled in once an order ships. */
   shipment?: Shipment;
   returnRequest?: ReturnRequest;
-  delivery?: { pincode: string; distanceKm: number; days: number };
+  /**
+   * Where the order goes and how, saved when it is placed from the Pincode Master and never recalculated, so later
+   * master edits do not change past orders. Orders placed before warehouses existed have no warehouse fields.
+   */
+  delivery?: {
+    pincode: string;
+    city?: string;
+    district?: string;
+    state?: string;
+    warehouseId?: string;
+    warehouseName?: string;
+    warehouseCity?: string;
+    /** Distance from the warehouse. */
+    distanceKm: number;
+    days: number;
+    /** yyyy-mm-dd, India time. */
+    expectedDate?: string;
+  };
   /** Sample orders: their delivery status before an administrator changes it. Real orders start from their order date. */
   tracking?: import('../delivery/delivery-status').DeliveryRecord;
+  /**
+   * Demo mode: when the order took its units out of stock, and when a cancellation put them back. Each happens once,
+   * so stock is never taken or returned twice. Absent on sample orders and orders placed before it was recorded.
+   */
+  inventory?: { deductedAt: string; restoredAt?: string };
   /** Demo mode: the invoice as issued, kept with the order so later edits never change it. */
   invoice?: import('../demo/demo-invoice').InvoiceSnapshot;
 }

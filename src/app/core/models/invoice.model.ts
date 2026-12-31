@@ -36,6 +36,8 @@ export interface InvoiceCompany {
   gstin: string;
   email: string;
   phone: string;
+  /** The store's web address, e.g. cloute.in. Older invoices have none. */
+  website?: string;
 }
 
 export interface InvoiceAddress {

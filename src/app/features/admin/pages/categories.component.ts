@@ -42,7 +42,7 @@ type Editing = { mode: 'new' } | { mode: 'edit'; category: Category };
     <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
       @for (category of categories(); track category.id) {
         <div class="admin-card flex items-center gap-3 hover:border-primary" [attr.data-category]="category.id">
-          <a class="flex min-w-0 flex-1 items-center gap-4" routerLink="/admin/inventory" [queryParams]="{ q: category.name }">
+          <a class="flex min-w-0 flex-1 items-center gap-4" routerLink="/admin/inventory" [queryParams]="{ category: category.id }">
             <svg [lucideIcon]="category.icon" [size]="28" class="shrink-0 text-primary"></svg>
             <span class="min-w-0">
               <span class="block font-semibold leading-snug">{{ category.name }}</span>

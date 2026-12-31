@@ -1,6 +1,6 @@
 import { Order } from '../../../core/models/order.model';
 
-export const ORDER_BUCKETS = ['Delivered', 'Shipped', 'Processing', 'Cancelled'] as const;
+export const ORDER_BUCKETS = ['Delivered', 'Courier Placed', 'Processing', 'Cancelled'] as const;
 export type OrderBucket = (typeof ORDER_BUCKETS)[number];
 
 export const PERIODS = ['day', 'week', 'month', 'year'] as const;

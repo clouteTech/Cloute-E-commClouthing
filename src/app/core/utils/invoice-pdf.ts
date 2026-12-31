@@ -79,7 +79,7 @@ const companyLines = (invoice: Invoice) => {
     [c.addressLine, c.city, c.state, c.pincode].filter(Boolean).join(', '),
     hasGst(invoice) ? `State: ${state ? stateWithCode(state) : c.state || 'Not configured'}` : '',
     hasGst(invoice) ? `GSTIN: ${sellerGstin(invoice)}` : c.gstin ? `GSTIN: ${c.gstin}` : '',
-    [c.email, c.phone].filter(Boolean).join('  |  '),
+    [c.website, c.email, c.phone].filter(Boolean).join('  |  '),
   ].filter(Boolean);
 };
 
@@ -273,7 +273,7 @@ export async function buildInvoicePdf(invoice: Invoice): Promise<jsPDF> {
       ['Subtotal (MRP)', formatInr(t.subtotal)],
       ['Discount', t.discount ? `-${formatInr(t.discount)}` : formatInr(0)],
       ...(exclusive ? gstBlock : []),
-      ['Delivery Charges', t.shipping ? formatInr(t.shipping) : 'FREE'],
+      ['Delivery Charges', formatInr(t.shipping ?? 0)],
       [{ content: 'Grand Total', styles: emphasis }, { content: formatInr(t.grandTotal), styles: emphasis }],
       ...(!exclusive && t.totalTax
         ? [[{ content: 'GST INCLUDED IN THE TOTAL', colSpan: 2, styles: { fontSize: 8, fontStyle: 'bold' as const, textColor: MUTED } }] as Row, ...gstBlock]

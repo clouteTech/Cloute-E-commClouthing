@@ -29,7 +29,7 @@
     <p class="mt-3 text-right font-bold">Order total: {{ order.summary.total | currency: 'INR' : 'symbol' : '1.2-2' }} · {{ order.payment }}</p>
 
     <div class="mt-4 grid gap-4 sm:grid-cols-2">
-      <section class="rounded-2xl bg-section p-5"><h2 class="font-semibold">Delivering to {{ order.address.city }}</h2><p class="mt-1 text-sm text-muted">{{ order.address.name }}, {{ order.address.line }}, {{ order.address.city }} {{ order.address.state }} {{ order.address.pincode }}</p></section>
+      <section class="rounded-2xl bg-section p-5"><h2 class="font-semibold">Delivering to {{ order.address.city }}</h2><p class="mt-1 text-sm text-muted">{{ order.address.name }}, {{ order.address.line }}, @if (order.address.line2) { {{ order.address.line2 }}, }{{ order.address.city }} {{ order.address.state }} {{ order.address.pincode }}</p></section>
       <section class="rounded-2xl bg-section p-5"><h2 class="font-semibold">We're here for you</h2><p class="mt-1 text-sm text-muted">Questions? Visit our <a routerLink="/help" class="underline">Help Center</a>.</p></section>
     </div>
 

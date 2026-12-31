@@ -2,22 +2,22 @@
 import invoiceSettings from '../../../../server/config/invoice.json';
 import { GST_SLABS } from '../tax/gst-config';
 import { isGstSlab, isHsn } from '../tax/gst';
-import deliverySettings from '../../../../server/config/delivery.json';
 import { CATEGORIES } from '../data/categories.data';
 import { AuthUser } from '../models/auth.model';
 import { Category } from '../models/category.model';
 import { Order, OrderDateChange } from '../models/order.model';
 import { isCancelled } from '../utils/order-status';
-import { ReturnError, ReturnsData, handleReturns } from './demo-returns';
+import { SizeStock, sizeRow, sizeRowsFor, sizeTotals } from '../inventory/size-stock';
+import type { ReturnsData } from './demo-returns';
+import type { DirectoryData } from './demo-pincodes';
 
 export type DemoRecord = Record<string, any>;
 
-export interface AdminData extends ReturnsData {
+export interface AdminData extends ReturnsData, DirectoryData {
   /** The catalogue as the admin last saved it. Filled from server/data on first use. */
   products?: DemoRecord[];
   /** Absent until first needed; then the built-in six plus any an administrator added. */
   categories?: Category[];
-  locations?: DemoRecord[];
   dateChanges?: Record<string, OrderDateChange[]>;
 }
 
@@ -30,7 +30,7 @@ export class DemoError extends Error {
 /** The permission a change needs. Reading is open to any admin, so shared screens keep working. */
 function needed(method: string, path: string): string | undefined {
   if (/^\/admin\/orders\/[^/]+\/invoice$/.test(path)) return 'invoices:view';
-  if (/^\/admin\/masters\//.test(path)) return method === 'GET' ? 'settings:view' : 'settings:edit';
+  if (/^\/admin\/(warehouses|pincodes)/.test(path)) return method === 'GET' ? 'settings:view' : 'settings:edit';
   if (method === 'GET') return undefined;
   if (path.startsWith('/admin/categories')) return method === 'POST' ? 'categories:create' : method === 'DELETE' ? 'categories:delete' : 'categories:edit';
   if (path.startsWith('/admin/products')) return method === 'POST' ? 'products:create' : method === 'DELETE' ? 'products:delete' : 'products:edit';
@@ -42,14 +42,44 @@ const fail = (message: string, status = 400): never => {
   throw new DemoError(status, 'REJECTED', message);
 };
 
-const withComputed = (p: DemoRecord): DemoRecord => ({
-  ...p,
-  status: p['status'] ?? 'active',
-  sold: p['sold'] ?? 0,
-  stock: p['stock'] ?? 10,
-  available: (p['status'] ?? 'active') === 'active' && (p['stock'] ?? 10) > 0,
-  discount: p['originalPrice'] > 0 ? Math.round((1 - p['price'] / p['originalPrice']) * 100) : 0,
-});
+/**
+ * A product record with its derived fields worked out again: one stock row per size (older records get theirs
+ * shared out from the overall numbers, see sizeRowsFor), and the overall stock (units available) and sold as
+ * the totals of those rows. Running it twice changes nothing.
+ */
+export const withComputed = (p: DemoRecord): DemoRecord => {
+  const { sizeStock: saved, ...rest } = p;
+  const status = p['status'] ?? 'active';
+  const sizes: string[] = Array.isArray(p['sizes']) ? p['sizes'] : [];
+  const rows = sizeRowsFor(sizes, saved, { stock: p['stock'], sold: p['sold'] });
+  const totals = rows.length ? sizeTotals(rows) : null;
+  const stock = totals ? totals.available : Math.max(0, p['stock'] ?? 10);
+  return {
+    ...rest,
+    ...(rows.length ? { sizeStock: rows } : {}),
+    status,
+    sold: totals ? totals.sold : Math.max(0, p['sold'] ?? 0),
+    stock,
+    available: status === 'active' && stock > 0,
+    discount: p['originalPrice'] > 0 ? Math.round((1 - p['price'] / p['originalPrice']) * 100) : 0,
+  };
+};
+
+/**
+ * Records units of a product as sold (positive) or returned to stock (negative), in the size ordered. Never takes a
+ * count below zero. The record is changed in place, so the caller saves the store afterwards.
+ */
+export function adjustStock(record: DemoRecord, size: string | undefined, sold: number): void {
+  const rows: SizeStock[] | undefined = record['sizeStock'];
+  const row = size ? rows?.find((r) => r.size === size) : undefined;
+  if (rows?.length && row) {
+    record['sizeStock'] = rows.map((r) => (r === row ? sizeRow(r.size, r.stockQuantity, Math.max(0, r.soldQuantity + sold)) : r));
+  } else {
+    record['stock'] = Math.max(0, (record['stock'] ?? 0) - sold);
+    record['sold'] = Math.max(0, (record['sold'] ?? 0) + sold);
+  }
+  Object.assign(record, withComputed(record));
+}
 
 /** The store's categories, starting from the built-in six. */
 export function ensureCategories(db: AdminData): Category[] {
@@ -77,40 +107,39 @@ function categoryFrom(body: Record<string, any>, others: readonly Category[]): O
   return { name, navLabel, description, image, icon, subcategories: subcategories.length ? subcategories : ['Other'] };
 }
 
+/**
+ * The size rows the admin form sends, checked against what was sold. The stock of each size comes from the form;
+ * units sold always come from the store's own record, so orders placed while the form was open are never lost.
+ * Null for a product without sizes.
+ */
+function sizeStockFrom(body: Record<string, any>, current: DemoRecord | undefined): SizeStock[] | null {
+  const sizes: string[] = Array.isArray(body['sizes']) ? body['sizes'].map((s: unknown) => String(s).trim()).filter(Boolean) : [];
+  if (!sizes.length) return null;
+  if (new Set(sizes.map((s) => s.toLowerCase())).size !== sizes.length) fail('Each size can only be listed once.');
+  const before: SizeStock[] = current?.['sizeStock'] ?? [];
+  const sent: Record<string, unknown>[] = Array.isArray(body['sizeStock']) ? body['sizeStock'] : [];
+  for (const old of before) {
+    if (old.soldQuantity > 0 && !sizes.includes(old.size)) fail(`Size ${old.size} has ${old.soldQuantity} sold, so it cannot be removed. Set its stock to ${old.soldQuantity} to stop selling it.`);
+  }
+  return sizes.map((size) => {
+    const row = sent.find((r) => r?.['size'] === size);
+    const stock = Number(row?.['stockQuantity'] ?? before.find((r) => r.size === size)?.stockQuantity ?? 0);
+    const sold = before.find((r) => r.size === size)?.soldQuantity ?? 0;
+    if (!Number.isInteger(stock) || stock < 0) fail(`Enter the stock of size ${size} as a whole number, 0 or more.`);
+    if (stock > 1_000_000) fail(`The stock of size ${size} is too large.`);
+    if (stock < sold) fail(`Size ${size} has ${sold} sold, so its stock cannot be less than ${sold}.`);
+    return sizeRow(size, stock, sold);
+  });
+}
+
 export async function ensureProducts(db: AdminData): Promise<DemoRecord[]> {
   if (!db.products) {
     const seed = (await import('../../../../server/data/catalogue.json')).default as unknown as DemoRecord[];
     db.products = seed.map((p) => withComputed(structuredClone(p)));
+  } else if (db.products.some((p) => Array.isArray(p['sizes']) && p['sizes'].length && !p['sizeStock'])) {
+    db.products = db.products.map(withComputed); // saved before sizes had their own stock: totals are kept
   }
   return db.products;
-}
-
-// Same defaults as server/src/config.js.
-const WAREHOUSE = '560001';
-const ROAD_FACTOR = 1.3;
-
-const CITIES: Record<string, { name: string; prefix: RegExp }> = {
-  bangalore: { name: 'Bangalore', prefix: /^56[0-2]\d{3}$/ },
-  chennai: { name: 'Chennai', prefix: /^60[0-3]\d{3}$/ },
-};
-
-/** Same starting list as the server: every Bangalore and Chennai pincode, with its distance from the warehouse. */
-async function ensureLocations(db: AdminData): Promise<DemoRecord[]> {
-  if (db.locations) return db.locations;
-  const pincodes = (await import('../../../../server/data/pincodes.json')).default as unknown as Record<string, [number, number, string, string]>;
-  const rad = (d: number) => (d * Math.PI) / 180;
-  const [lat1, lon1] = pincodes[WAREHOUSE];
-  const now = new Date().toISOString();
-  const list: DemoRecord[] = [];
-  for (const [pincode, [lat2, lon2, district]] of Object.entries(pincodes)) {
-    const city = /^Bengaluru/.test(district) ? 'Bangalore' : district === 'Chennai' ? 'Chennai' : null;
-    if (!city) continue;
-    const h = Math.sin(rad(lat2 - lat1) / 2) ** 2 + Math.cos(rad(lat1)) * Math.cos(rad(lat2)) * Math.sin(rad(lon2 - lon1) / 2) ** 2;
-    const distanceKm = pincode === WAREHOUSE ? 0 : Math.round(12742 * Math.asin(Math.sqrt(h)) * ROAD_FACTOR);
-    const slab = deliverySettings.slabs.find((s) => distanceKm <= s.maxKm) ?? deliverySettings.slabs.at(-1)!;
-    list.push({ id: list.length + 1, city, locationName: `${district} ${pincode}`, pincode, distanceKm, deliveryDays: slab.days, status: 'active', updatedAt: now });
-  }
-  return (db.locations = list);
 }
 
 const day = (iso: string) => new Date(iso).toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
@@ -173,34 +202,16 @@ export async function handleAdmin(
     const base = String(body['name']).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'product';
     let newId = base;
     for (let n = 2; list.some((p) => p['id'] === newId); n++) newId = `${base}-${n}`;
-    const saved = withComputed({ reviews: 0, ...current, ...body, id: id ?? newId, image: body['gallery'][0].src });
+    const sizeStock = sizeStockFrom(body, current);
+    const saved = withComputed({ reviews: 0, ...current, ...body, ...(sizeStock ? { sizeStock } : {}), id: id ?? newId, image: body['gallery'][0].src });
+    if (!sizeStock) delete saved['sizeStock'];
     db.products = id ? list.map((p) => (p['id'] === id ? saved : p)) : [...list, saved];
     return { result: saved };
   }
 
-  const master = path.match(/^\/admin\/masters\/(bangalore|chennai)(?:\/(\d+))?$/);
-  if (master) {
-    const list = await ensureLocations(db);
-    const city = CITIES[master[1]];
-    const id = master[2] ? Number(master[2]) : undefined;
-    const current = list.find((l) => l['id'] === id && l['city'] === city.name);
-    if (id !== undefined && !current) fail('Location not found.', 404);
-    if (method === 'GET') return { result: id !== undefined ? current : list.filter((l) => l['city'] === city.name) };
-    if (method === 'DELETE') {
-      db.locations = list.filter((l) => l['id'] !== id);
-      return { result: {} };
-    }
-    const pincode = String(body['pincode'] ?? '').trim();
-    if (!city.prefix.test(pincode)) fail(`Enter a valid ${city.name} pincode.`);
-    const taken = list.find((l) => l['pincode'] === pincode && l['id'] !== id);
-    if (taken) fail(`Pincode ${pincode} already exists in the ${taken!['city']} master.`, 409);
-    const saved = {
-      ...body, pincode, city: city.name, updatedAt: new Date().toISOString(),
-      id: id ?? Math.max(0, ...list.map((l) => l['id'])) + 1,
-    };
-    db.locations = id !== undefined ? list.map((l) => (l['id'] === id ? saved : l)) : [...list, saved];
-    return { result: saved };
-  }
+  // Warehouse Master and Pincode Master (loaded only when an admin opens them).
+  const directory = await (await import('./demo-pincodes')).handleDirectory(db, method, path, body, query);
+  if (directory) return directory;
 
   if (path === '/admin/orders') return { result: orders().sort((a, b) => b.placedAt.localeCompare(a.placedAt)) };
   const history = path.match(/^\/admin\/orders\/([^/]+)\/date-history$/);
@@ -238,8 +249,10 @@ export async function handleAdmin(
   }
 
   if (path.startsWith('/admin/returns')) {
+    const { ReturnError, handleReturns } = await import('./demo-returns'); // returns code loads only when needed
     try {
-      const reply = handleReturns(db, await ensureProducts(db), method, path, query, body, admin.name);
+      const { warehouses } = await (await import('./demo-pincodes')).ensureDirectory(db);
+      const reply = await handleReturns(db, method, path, query, body, admin.name, warehouses);
       if (reply) return reply;
     } catch (error) {
       if (error instanceof ReturnError) fail(error.message, error.status);

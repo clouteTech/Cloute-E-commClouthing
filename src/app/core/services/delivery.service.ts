@@ -3,6 +3,7 @@ import { Injectable, effect, inject, signal, untracked, computed } from '@angula
 import { firstValueFrom } from 'rxjs';
 import { DeliveryQuote } from '../models/delivery.model';
 import { PINCODE_PATTERN } from '../utils/validators';
+import { PINCODE_MESSAGES } from '../delivery/pincode-directory';
 import { AuthService } from './auth.service';
 
 const PINCODE_KEY = 'cloute.pincode';
@@ -42,7 +43,7 @@ export class DeliveryService {
     const request = ++this.request;
     if (!PINCODE_PATTERN.test(code)) {
       this.checking.set(false);
-      this.quote.set({ pincode: code, serviceable: false, message: 'Enter a valid 6-digit pincode.' });
+      this.quote.set({ pincode: code, serviceable: false, message: code ? PINCODE_MESSAGES.format : PINCODE_MESSAGES.required });
       return this.quote();
     }
     if (!quiet) this.checking.set(true);
@@ -60,11 +61,14 @@ export class DeliveryService {
     return result;
   }
 
-  /** Charge for a bag of this value, or null until a serviceable pincode is known. */
-  chargeFor(amount: number): number | null {
+  /**
+   * Delivery charge for the order, or null until a serviceable pincode is known. It depends on the location only
+   * (config/delivery-zones.ts): there is no free delivery, whatever the order value.
+   */
+  chargeFor(_amount: number): number | null {
     const quote = this.quote();
     if (!quote?.serviceable) return null;
-    return quote.freeEligible && amount >= (quote.freeFrom ?? Infinity) ? 0 : (quote.standardCharge ?? 0);
+    return quote.standardCharge ?? quote.charge ?? 0;
   }
 
   clear(): void {

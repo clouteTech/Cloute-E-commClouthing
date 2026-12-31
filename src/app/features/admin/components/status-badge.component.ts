@@ -3,7 +3,7 @@ import { OrderBucket } from '../analytics/analytics.models';
 
 const CLASSES: Record<OrderBucket, string> = {
   Delivered: 'bg-green-50 text-green-700',
-  Shipped: 'bg-blue-50 text-blue-700',
+  'Courier Placed': 'bg-blue-50 text-blue-700',
   Processing: 'bg-orange-50 text-orange-700',
   Cancelled: 'bg-red-50 text-red-700',
 };

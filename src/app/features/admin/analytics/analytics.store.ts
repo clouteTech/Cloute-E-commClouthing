@@ -221,7 +221,7 @@ export class AnalyticsStore {
 }
 
 function sum(days: readonly DailyRecord[]) {
-  const total = { revenue: 0, orders: 0, status: { Delivered: 0, Shipped: 0, Processing: 0, Cancelled: 0 } };
+  const total = { revenue: 0, orders: 0, status: { Delivered: 0, 'Courier Placed': 0, Processing: 0, Cancelled: 0 } };
   for (const day of days) {
     total.revenue += day.revenue;
     total.orders += day.orders;
