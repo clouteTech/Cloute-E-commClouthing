@@ -1,0 +1,1 @@
+import{H as s}from"./chunk-BNFHIYUD.js";var a=class e{message=null;set(t){this.message=t}take(){let t=this.message;return this.message=null,t}static \u0275fac=function(n){return new(n||e)};static \u0275prov=s({token:e,factory:e.\u0275fac,providedIn:"root"})};export{a};

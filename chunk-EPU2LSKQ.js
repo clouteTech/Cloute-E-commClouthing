@@ -1,0 +1,1 @@
+async function o(t){if(!globalThis.crypto?.subtle)return`plain:${btoa(encodeURIComponent(t))}`;let n=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(t));return Array.from(new Uint8Array(n),r=>r.toString(16).padStart(2,"0")).join("")}var e=/^(?=.*\d)(?=.*[^A-Za-z0-9]).{8,}$/;export{o as a,e as b};

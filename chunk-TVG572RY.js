@@ -1,0 +1,1 @@
+async function c(i,h=900,n=.75){let a=await createImageBitmap(i),e=Math.min(1,h/Math.max(a.width,a.height)),t=document.createElement("canvas");return t.width=Math.round(a.width*e),t.height=Math.round(a.height*e),t.getContext("2d").drawImage(a,0,0,t.width,t.height),t.toDataURL("image/jpeg",n)}export{c as a};

@@ -1,0 +1,1 @@
+function n(t){let e=new Date(t);return`${e.getFullYear()}-${String(e.getMonth()+1).padStart(2,"0")}`}var r=new Intl.NumberFormat("en-IN",{style:"currency",currency:"INR",maximumFractionDigits:0}),o=t=>r.format(t);export{n as a,o as b};

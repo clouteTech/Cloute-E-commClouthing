@@ -1,0 +1,1 @@
+import{b as i}from"./chunk-6VUJNV3L.js";import{Ja as t}from"./chunk-BNFHIYUD.js";var p=class r{transform(e){return i(e)}static \u0275fac=function(m){return new(m||r)};static \u0275pipe=t({name:"rupees",type:r,pure:!0})};export{p as a};
